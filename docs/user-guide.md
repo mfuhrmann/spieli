@@ -293,8 +293,8 @@ There is also an info card the size of a business card, to hand out or leave lyi
 ## Privacy
 
 - No spieli accounts, no analytics, no cookies. A few settings are kept in your browser itself (for example whether mapping detail is on).
-- By default your browser only talks to the spieli site you opened. Search, the background map, photos and reviews are fetched by that server for you, so those services never see your address.
-- The exceptions: street-level photo thumbnails (and the photo or 360° viewer, once you open it) come from Panoramax directly, and a hint goes to OpenStreetMap when you send it. Sending one is the only thing that needs a login: your own OpenStreetMap account, and the hint is public under its user name. spieli keeps the login only until you close the tab ([details](#your-openstreetmap-login)).
+- By default your browser only talks to the spieli site you opened. Search, the background map, photos (street-level ones too) and reviews are fetched by that server for you, so those services never see your address.
+- The exceptions: a 360° street-level photo opens in Panoramax's own viewer, which loads from Panoramax directly (only once you open it), and a hint goes to OpenStreetMap when you send it. Sending one is the only thing that needs a login: your own OpenStreetMap account, and the hint is public under its user name. spieli keeps the login only until you close the tab ([details](#your-openstreetmap-login)).
 - The server keeps no log of what you look at or search for.
 
 How and why: [Privacy by design](concepts/privacy.md). The full list of services: [External Services](reference/external-services.md).
