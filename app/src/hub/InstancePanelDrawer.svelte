@@ -28,7 +28,7 @@
     `--detail-partial: ${COMPLETENESS_BASE.partial};` +
     `--detail-missing: ${COMPLETENESS_BASE.missing};`;
 
-  /** @type {Array<{ url: string, name: string, version: string|null, loading: boolean, error: string|null, playgroundCount: number, dataAgeSec: number|null, osmDataAgeSec: number|null, lastReachable: string|null, healthUp: boolean|null, observationStale: boolean }>} */
+  /** @type {Array<{ url: string, name: string, version: string|null, loading: boolean, error: string|null, playgroundCount: number|null, dataAgeSec: number|null, osmDataAgeSec: number|null, lastReachable: string|null, healthUp: boolean|null, observationStale: boolean }>} */
   export let backends;
   /** @type {string | null} */
   export let registryError;
@@ -226,7 +226,7 @@
                 </span>
               {/if}
             </div>
-          {:else if !b.bbox && !b.nominalCentroid}
+          {:else if !b.bbox && !b.nominalCentroid && !b.importing}
             <div class="instance-status text-warning">
               <i class="bi bi-exclamation-triangle-fill me-1"></i>
               {$_('hub.noPosition')}
@@ -235,10 +235,14 @@
               </span>
             </div>
           {:else}
-            <div class="instance-status text-muted">
-              <i class="bi bi-geo-alt-fill me-1"></i>
-              {$_('hub.playgroundCount', { values: { count: b.playgroundCount } })}
-            </div>
+            <!-- Unknown (null) while a backend that was never loaded imports
+                 (#1095): show nothing rather than "0 playgrounds". -->
+            {#if b.playgroundCount != null}
+              <div class="instance-status text-muted">
+                <i class="bi bi-geo-alt-fill me-1"></i>
+                {$_('hub.playgroundCount', { values: { count: b.playgroundCount } })}
+              </div>
+            {/if}
             {#if b.completeness}
               {@const { complete, partial, missing } = b.completeness}
               {@const total = complete + partial + missing}

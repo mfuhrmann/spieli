@@ -116,6 +116,26 @@ docker compose --profile <mode> up -d importer
 
 ---
 
+## Importer exits with "Another importer is already running in daemon mode"
+
+**Symptom:** `docker compose --profile <mode> run --rm importer` prints `Another importer is already running in daemon mode (container …)` and exits non-zero. Or the `importer` service restart-loops with that message.
+
+**Cause:** With `REIMPORT_INTERVAL_MIN_DAYS` / `_MAX_DAYS` in `.env`, the importer runs as a daemon, and only one daemon per database is allowed. A second daemon would not import now; it would schedule its own run and import independently of the first, and the two can overlap. The running daemon holds a database lock, and the named container is the one holding it. Older images started the second daemon without warning (#1096).
+
+**Fix:**
+
+- **To import right now**, follow [Refresh Data → Daemon mode](refresh-data.md#daemon-mode): stop the daemon, run a one-shot import with the interval variables emptied, start the daemon again.
+- **If the service itself loops**, a stray daemon started with `run --rm` is still running. Find and stop it:
+
+    ```bash
+    docker ps --filter name=importer-run
+    docker stop <container>
+    ```
+
+    The service starts normally on its next restart. After a container was killed rather than stopped, the database can take up to about 40 seconds to notice and release the lock.
+
+---
+
 ## Map loads but shows no playgrounds
 
 **Symptom:** Map tiles appear (streets and buildings visible) but no playground polygons are drawn, or the detail panel is empty.
@@ -175,8 +195,9 @@ docker compose --profile <mode> up -d importer
 
 ```bash
 docker compose run --rm importer sh -c "rm -f /data/*.pbf"
-docker compose --profile data-node-ui run --rm importer
 ```
+
+Then run the import again as in [Refresh Data](refresh-data.md): with automatic updates (daemon mode) use the stop / one-shot / start procedure there, otherwise `docker compose --profile <mode> run --rm importer`.
 
 The importer validates the source PBF with `osmium fileinfo` before using it and will re-download a corrupt file automatically. If the re-download fails, check `PBF_URL` in `.env` — make sure the URL is reachable and returns a valid PBF.
 
@@ -329,11 +350,7 @@ ALTER ROLE your_user SUPERUSER;
 \q
 ```
 
-Then re-run the importer:
-
-```bash
-docker compose -f compose.yml --profile <mode> run --rm importer
-```
+Then re-run the importer as in [Refresh Data](refresh-data.md): with automatic updates (daemon mode) use the stop / one-shot / start procedure there, otherwise `docker compose -f compose.yml --profile <mode> run --rm importer`.
 
 ---
 
