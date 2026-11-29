@@ -500,6 +500,38 @@ jobs:
             *)         echo "FAIL: importer exited non-zero ($state) — restart loop (#759)."; exit 1 ;;
           esac
 
+      - name: Assert a second daemon refuses to start (#1096)
+        # `run --rm importer` on a daemon-mode stack used to start a second
+        # daemon next to the running one, which then imported on its own
+        # schedule. The probe above holds the daemon lock; a second daemon
+        # must exit non-zero with the message, and the probe must survive.
+        run: |
+          # The second daemon is expected to fail; capture its status instead
+          # of letting the step's default `bash -e` abort on it.
+          set +e -u
+          out=$(docker compose --profile import run --rm \
+            -e REIMPORT_INTERVAL_MIN_DAYS=2 \
+            -e REIMPORT_INTERVAL_MAX_DAYS=10 \
+            -e REIMPORT_STARTUP_JITTER_MAX_HOURS=0 \
+            -e OSM_BBOX=9.5,50.4,9.9,50.7 \
+            -e PBF_URL=http://127.0.0.1:9/nonexistent.osm.pbf \
+            importer 2>&1)
+          rc=$?
+          echo "----- second daemon log -----"
+          echo "$out"
+          echo "-----------------------------"
+          [ "$rc" -ne 0 ] || { echo "FAIL: second daemon exited 0."; exit 1; }
+          echo "$out" | grep -q 'Another importer is already running in daemon mode' \
+            || { echo "FAIL: second daemon did not explain the refusal."; exit 1; }
+          if echo "$out" | grep -qE 'Downloading|Checking for updated PBF'; then
+            echo "FAIL: second daemon went on to import."
+            exit 1
+          fi
+          state=$(docker inspect -f '{{.State.Status}}' spieli-daemon-probe)
+          [ "$state" = running ] || { echo "FAIL: probe daemon is $state."; exit 1; }
+          echo "OK: second daemon refused, probe still running."
+        timeout-minutes: 3
+
       - name: Tear down
         if: always()
         run: docker rm -f spieli-daemon-probe || true

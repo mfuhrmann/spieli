@@ -116,6 +116,78 @@ _wait_for_db() {
     echo "[importer] PostgreSQL is ready."
 }
 
+# Daemon lock (#1096): one daemon per database. With the interval variables in
+# .env, `docker compose run --rm importer` starts a second daemon next to the
+# running service, not an import. It schedules its own run and sleeps, and the
+# two then import independently and can overlap. The daemon therefore holds a
+# session-level advisory lock for its lifetime, from a background psql session
+# named after its container. A second daemon that finds the lock held refuses
+# to start. The key differs from api.sql's apply lock (800800800).
+#
+# The holder loops so a database restart, which drops the session and the
+# lock, is followed by a reconnect. The lock is released when the container
+# stops, because its connection closes.
+_DAEMON_LOCK_KEY=800800801
+_DAEMON_APP_PREFIX="spieli-importer-daemon"
+
+# Helper: print the application_name of the session holding the daemon lock,
+# empty when none. A bigint advisory key below 2^32 appears in pg_locks as
+# classid 0, objid <key>, objsubid 1. Fails (non-zero) when the query fails.
+_daemon_lock_owner() {
+    psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+        -At -v ON_ERROR_STOP=1 -c "
+        SELECT coalesce(a.application_name, '')
+          FROM pg_locks l
+          JOIN pg_stat_activity a ON a.pid = l.pid
+         WHERE l.locktype = 'advisory' AND l.granted
+           AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())
+           AND l.classid = 0 AND l.objid = ${_DAEMON_LOCK_KEY} AND l.objsubid = 1
+         LIMIT 1" 2>/dev/null
+}
+
+# Helper: refuse to run as a second daemon, otherwise take the lock in the
+# background. Fails open: if the check itself cannot run, the daemon starts as
+# before rather than restart-looping over a monitoring query.
+_claim_daemon_lock() {
+    _ME="${_DAEMON_APP_PREFIX} $(cat /etc/hostname 2>/dev/null || echo unknown)"
+    if ! _OWNER=$(_daemon_lock_owner); then
+        echo "[importer] WARNING: could not check for another importer daemon — starting anyway." >&2
+        _OWNER=""
+    fi
+    if [ -n "$_OWNER" ]; then
+        _OTHER=${_OWNER#"$_DAEMON_APP_PREFIX" }
+        cat >&2 <<EOF
+[importer] Another importer is already running in daemon mode (container ${_OTHER}).
+[importer] Not starting a second one: it would only schedule its own import next to the first.
+[importer] To import right now, stop the daemon, run a one-shot import, then start the daemon again:
+[importer]   docker compose --profile <mode> stop importer
+[importer]   docker compose --profile <mode> run --rm -e REIMPORT_INTERVAL_MIN_DAYS= -e REIMPORT_INTERVAL_MAX_DAYS= importer
+[importer]   docker compose --profile <mode> up -d importer
+[importer] See docs/ops/refresh-data.md.
+EOF
+        exit 1
+    fi
+    # A killed container does not always close its connection: its network
+    # namespace can vanish before the FIN goes out, and the server then keeps
+    # the session, and the lock, until TCP gives up, which takes hours. Server
+    # keepalives detect the dead peer within ~30 s, and
+    # client_connection_check_interval (PostgreSQL 14+) makes the sleeping
+    # backend notice it and end, releasing the lock.
+    _HOLD_OPTS="-c tcp_keepalives_idle=15 -c tcp_keepalives_interval=5 -c tcp_keepalives_count=3"
+    _PGVER=$(psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+        -At -c "SHOW server_version_num" 2>/dev/null || echo 0)
+    [ "${_PGVER:-0}" -ge 140000 ] 2>/dev/null && _HOLD_OPTS="$_HOLD_OPTS -c client_connection_check_interval=10s"
+    (
+        while :; do
+            PGOPTIONS="$_HOLD_OPTS" PGAPPNAME="$_ME" psql -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" \
+                -U "$POSTGRES_USER" -d "$POSTGRES_DB" -q \
+                -c "SELECT pg_advisory_lock(${_DAEMON_LOCK_KEY})" \
+                -c "SELECT pg_sleep(2147483)" >/dev/null 2>&1 || true
+            sleep 10
+        done
+    ) &
+}
+
 # Helper: has an import ever completed successfully against this database?
 #
 # api.import_status is created near the end of api.sql — after every
@@ -725,9 +797,14 @@ elif [ -n "$REIMPORT_INTERVAL_MIN_DAYS" ] && [ -n "$REIMPORT_INTERVAL_MAX_DAYS" 
         echo "[importer] WARNING: REIMPORT_INTERVAL_MIN_DAYS = MAX_DAYS and REIMPORT_JITTER_HOURS=0 — each import starts a fixed interval after the previous one finished, so stacks with similar import times that once imported together keep doing so (#882)." >&2
     fi
 
+    # One daemon per database (#1096). Checked before anything writes: a second
+    # daemon used to reset the importing flag of a running import here.
+    _wait_for_db
+    _claim_daemon_lock
+
     # Clear any stuck importing flag left by a previously SIGKILL'd container.
     # POSIX sh EXIT traps don't fire on SIGKILL, so this startup reset is the
-    # reliable fallback. Ignored if the DB isn't up yet (|| true).
+    # reliable fallback.
     _clear_importing
 
     # Apply api.sql on startup so schema changes from a new image take effect
@@ -875,7 +952,16 @@ elif [ -n "$REIMPORT_INTERVAL_MIN_DAYS" ] && [ -n "$REIMPORT_INTERVAL_MAX_DAYS" 
     done
 else
     # ── One-shot mode (default, backward-compatible) ─────────────────────── #
-    # Clear any stuck importing flag from a previously crashed container.
-    _clear_importing
+    # A one-shot next to a running daemon is allowed (cron setups, and the
+    # documented stop-then-one-shot procedure has no daemon left), but it is
+    # worth a warning: the daemon still imports on its own schedule (#1096).
+    _wait_for_db
+    if _OWNER=$(_daemon_lock_owner) && [ -n "$_OWNER" ]; then
+        echo "[importer] WARNING: an importer daemon is running (container ${_OWNER#"$_DAEMON_APP_PREFIX" }). It will still import on its own schedule; stop it first next time (docs/ops/refresh-data.md)." >&2
+        # Leave the importing flag alone: it may belong to the daemon's run.
+    else
+        # Clear any stuck importing flag from a previously crashed container.
+        _clear_importing
+    fi
     run_import
 fi

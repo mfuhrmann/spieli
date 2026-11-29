@@ -37,7 +37,7 @@ docker compose --profile <mode> run --rm importer
 
 When `REIMPORT_INTERVAL_MIN_DAYS` and `REIMPORT_INTERVAL_MAX_DAYS` are set, the importer container runs in a loop. On startup it checks `last_import_at` in the database — if the last import was recent (within a randomly chosen interval), it sleeps until the next scheduled time rather than importing again.
 
-This means **restarting the container does not force an immediate re-import** unless the data is already overdue. Do not use the one-shot command above here: with the interval variables in `.env`, `run --rm importer` starts a **second daemon** next to the running one.
+This means **restarting the container does not force an immediate re-import** unless the data is already overdue. Do not use the one-shot command above here: with the interval variables in `.env`, `run --rm importer` starts a **second daemon** next to the running one. The importer refuses that: the second daemon exits with `Another importer is already running in daemon mode` and prints the commands below.
 
 To force a re-import right now:
 
