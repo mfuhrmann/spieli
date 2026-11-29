@@ -377,6 +377,49 @@ jobs:
           SQL
         timeout-minutes: 2
 
+      - name: Assert get_meta answers during an import (#1095)
+        # osm2pgsql recreates planet_osm_*, which cascades away
+        # playground_stats until api.sql rebuilds it. get_meta used to fail
+        # for that whole window (PostgREST 404), so the hub showed the
+        # backend as offline and never as importing. The import window is
+        # simulated inside a rolled-back transaction.
+        run: |
+          set -euo pipefail
+          docker compose exec -T db psql -U osm -d osm -v ON_ERROR_STOP=1 <<'SQL'
+          DO $meta$
+          DECLARE m json;
+          BEGIN
+            m := api.get_meta();
+            IF m->>'playground_count' IS NULL OR m->'bbox' IS NULL OR m->'importing' IS NULL THEN
+              RAISE EXCEPTION 'healthy get_meta lacks playground_count/bbox/importing: %', m;
+            END IF;
+          END
+          $meta$;
+
+          BEGIN;
+          INSERT INTO api.import_status (id, last_import_at, importing)
+            VALUES (1, now() - interval '2 days', true)
+            ON CONFLICT (id) DO UPDATE SET importing = true;
+          DROP MATERIALIZED VIEW public.playground_stats CASCADE;
+          DO $meta$
+          DECLARE m json := api.get_meta();
+          BEGIN
+            IF (m->>'importing')::boolean IS NOT TRUE THEN
+              RAISE EXCEPTION 'get_meta during an import: importing is not true: %', m;
+            END IF;
+            IF m->>'playground_count' IS NOT NULL OR m->>'bbox' IS NOT NULL OR m->>'name' IS NOT NULL THEN
+              RAISE EXCEPTION 'get_meta during an import: OSM-derived fields are not null: %', m;
+            END IF;
+            IF m->>'last_import_at' IS NULL OR m->>'version' IS NULL THEN
+              RAISE EXCEPTION 'get_meta during an import: import status or version missing: %', m;
+            END IF;
+            RAISE NOTICE 'OK: get_meta answers during an import';
+          END
+          $meta$;
+          ROLLBACK;
+          SQL
+        timeout-minutes: 2
+
   daemon-bootstrap:
     name: Daemon mode bootstraps a fresh database
     runs-on: ubuntu-latest

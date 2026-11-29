@@ -12,6 +12,7 @@ import { registryUrl, hubPollInterval } from '../lib/config.js';
 import { fetchMeta } from '../lib/api.js';
 import { startFederationHealthPoll, stopFederationHealthPoll } from './federationHealth.js';
 import { parseNominalCentroid } from './centroid.js';
+import { metaPatch } from './metaPatch.js';
 import { normaliseSlug, parseCountry, usableEntries } from './registryEntry.js';
 import booleanContains from '@turf/boolean-contains';
 
@@ -27,7 +28,7 @@ import booleanContains from '@turf/boolean-contains';
  *   version: string | null,
  *   region: string | null,
  *   bbox: [minLon, minLat, maxLon, maxLat] | null,
- *   playgroundCount: number,                          // from get_meta.playground_count (P1)
+ *   playgroundCount: number | null,                   // from get_meta.playground_count (P1); null = unknown
  *   completeness: { complete, partial, missing } | null, // from get_meta (P1)
  * }
  *
@@ -78,36 +79,13 @@ export function createRegistry() {
       try {
         const meta = await fetchMeta(backend.url);
 
-        const patch = { loading: false };
-        if (meta) {
-          patch.version         = meta.version ?? null;
-          patch.region          = meta.name    ?? null;
-          patch.bbox            = Array.isArray(meta.bbox) && meta.bbox.length === 4 && meta.bbox.every(Number.isFinite) ? meta.bbox : null;
-          patch.playgroundCount = meta.playground_count ?? 0;
-          // Pre-P1 backends omit the three completeness fields. Use a null
-          // sentinel for `completeness` in that case so the macro view can
-          // render a "no completeness data" treatment instead of an
-          // all-zero ring (which would look like a healthy empty region).
-          //
-          // The `Number.isFinite` check (rather than `k in meta`) also
-          // collapses `null` and `NaN` sentinels into the unknown branch
-          // — without it, a backend that ships `{ complete: null, partial:
-          // null, missing: null }` would pass the `in` test, then poison
-          // the macro renderer's `quantiseSegments` with NaN tenths and
-          // produce an invisible ring with no error surface.
-          const hasCompleteness = ['complete', 'partial', 'missing'].every(k => Number.isFinite(meta[k]));
-          patch.completeness = hasCompleteness
-            ? { complete: meta.complete, partial: meta.partial, missing: meta.missing }
-            : null;
-          // ISO timestamp of the backend's last successful import. Null on
-          // pre-#301 backends that don't yet ship api.import_status. Used by
-          // the polygon-tier dedup to pick the fresher copy when two backends
-          // return the same osm_id.
-          patch.lastImportAt = backend._lastImportAtOverride ?? meta.last_import_at ?? null;
-          patch.relationId   = meta.relation_id ?? null;
-          patch.regionGeom   = meta.region_geom ?? null;
-          if (!backend.name && patch.region) patch.name = patch.region;
-        }
+        // The meta -> patch rule lives in metaPatch.js so it can be tested
+        // without a fetch mock; it keeps known region data while a backend
+        // reports `importing` (#1095).
+        // patchBackend replaces entries, so `backend` is the object from before
+        // the fetch; read the current one for the values to keep.
+        const current = backends.find(b => b.url === backend.url) ?? backend;
+        const patch = meta ? { loading: false, ...metaPatch(meta, current) } : { loading: false };
 
         patchBackend(backend.url, patch);
       } catch (err) {
@@ -135,7 +113,7 @@ export function createRegistry() {
           version:          null,
           region:           null,
           bbox:             null,
-          playgroundCount:  0,
+          playgroundCount:  null,  // unknown until get_meta answers (#1095)
           completeness:     null,  // populated after get_meta lands; see status-shape JSDoc
           lastImportAt:     null,  // from get_meta.last_import_at; used by polygon-tier dedup (#202)
           relationId:       null,  // from get_meta.relation_id; used for region-URL → backend matching (#661)

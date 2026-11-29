@@ -1819,9 +1819,61 @@ DROP FUNCTION IF EXISTS api.get_meta(bigint);
 
 CREATE OR REPLACE FUNCTION api.get_meta(relation_id bigint DEFAULT ${OSM_RELATION_ID})
 RETURNS json
-LANGUAGE sql STABLE SECURITY DEFINER
+LANGUAGE plpgsql STABLE SECURITY DEFINER
 SET search_path = public, api
 AS $$
+DECLARE
+  meta jsonb;
+  osm  jsonb;
+BEGIN
+  -- Part 1: fields that do not depend on the OSM-derived tables. They come
+  -- from api.import_status and the envsubst constants, so they stay readable
+  -- while an import has those tables dropped (#1095).
+  SELECT jsonb_build_object(
+    'relation_id',           relation_id,
+    -- NULL when no import has run yet (table empty); callers must handle NULL.
+    'last_import_at',        s.last_import_at,
+    'data_age_seconds',      EXTRACT(EPOCH FROM (now() - s.last_import_at))::int,
+    -- `osm_data_timestamp` is the moment OSM last produced the data this
+    -- backend serves (PBF replication timestamp); `osm_data_age_seconds`
+    -- is the user-facing "how old is this data?" derived value.
+    'osm_data_timestamp',    s.osm_data_timestamp,
+    'osm_data_age_seconds',  EXTRACT(EPOCH FROM (now() - s.osm_data_timestamp))::int,
+    'importing',             COALESCE(s.importing, false),
+    'version',               '${SPIELI_VERSION}',
+    -- Legal URLs: IMPRESSUM_URL / PRIVACY_URL take priority; fall back to SITE_URL+path.
+    -- envsubst fills these placeholders at import time (same pipeline as OSM_RELATION_ID).
+    -- NULL when neither override nor SITE_URL is configured.
+    'impressum_url',         CASE
+                               WHEN '${IMPRESSUM_URL}' <> '' THEN '${IMPRESSUM_URL}'
+                               WHEN '${SITE_URL}' <> ''      THEN '${SITE_URL}' || '/impressum'
+                               ELSE NULL
+                             END,
+    'privacy_url',           CASE
+                               WHEN '${PRIVACY_URL}' <> '' THEN '${PRIVACY_URL}'
+                               WHEN '${SITE_URL}' <> ''    THEN '${SITE_URL}' || '/datenschutz'
+                               ELSE NULL
+                             END,
+    -- true when legal content is stored in api.legal_content (data-node path).
+    -- Hub uses this to decide whether to show § / 🔒 icons even when impressum_url / privacy_url are null.
+    -- to_regclass guard: returns false on older backends where the table doesn't exist yet.
+    'has_legal',             CASE
+                               WHEN to_regclass('api.legal_content') IS NOT NULL
+                               THEN EXISTS(SELECT 1 FROM api.legal_content)
+                               ELSE false
+                             END
+  )
+  INTO meta
+  FROM (SELECT 1) AS one
+  LEFT JOIN api.import_status s ON s.id = 1;
+
+  -- Part 2: fields read from the OSM-derived tables. osm2pgsql recreates
+  -- planet_osm_*, which cascades away playground_stats until api.sql rebuilds
+  -- it, so for a minute or two of every import these relations are missing.
+  -- Without this handler the whole call failed (PostgREST 404), and the hub
+  -- recorded the backend as offline, never as importing (#1095). Only a
+  -- missing relation is caught: any other error still fails the call.
+  BEGIN
   WITH region AS (
     -- Prefer the polygon table (osm2pgsql assembles the state boundary relation
     -- into a polygon when all member ways form a closed ring). Fall back to
@@ -1866,56 +1918,31 @@ AS $$
       SUM(CASE WHEN ps.completeness = 'partial'  THEN 1 ELSE 0 END)::int   AS partial,
       SUM(CASE WHEN ps.completeness = 'missing'  THEN 1 ELSE 0 END)::int   AS missing
     FROM public.playground_stats ps
-  ),
-  import_status AS (
-    -- NULL when no import has run yet (table empty); callers must handle NULL.
-    SELECT last_import_at, osm_data_timestamp, importing FROM api.import_status WHERE id = 1
   )
-  SELECT json_build_object(
-    'relation_id',           relation_id,
-    'name',                  (SELECT name FROM region),
-    'playground_count',      (SELECT playground_count FROM counts),
-    'complete',              (SELECT complete         FROM counts),
-    'partial',               (SELECT partial          FROM counts),
-    'missing',               (SELECT missing          FROM counts),
-    'bbox',                  ARRAY[
-                               ST_XMin((SELECT bbox_geom FROM region)),
-                               ST_YMin((SELECT bbox_geom FROM region)),
-                               ST_XMax((SELECT bbox_geom FROM region)),
-                               ST_YMax((SELECT bbox_geom FROM region))
-                             ],
-    'last_import_at',        (SELECT last_import_at FROM import_status),
-    'data_age_seconds',      (SELECT EXTRACT(EPOCH FROM (now() - last_import_at))::int FROM import_status),
-    -- `osm_data_timestamp` is the moment OSM last produced the data this
-    -- backend serves (PBF replication timestamp); `osm_data_age_seconds`
-    -- is the user-facing "how old is this data?" derived value.
-    'osm_data_timestamp',    (SELECT osm_data_timestamp FROM import_status),
-    'osm_data_age_seconds',  (SELECT EXTRACT(EPOCH FROM (now() - osm_data_timestamp))::int FROM import_status),
-    'importing',             COALESCE((SELECT importing FROM import_status), false),
-    'version',               '${SPIELI_VERSION}',
-    -- Legal URLs: IMPRESSUM_URL / PRIVACY_URL take priority; fall back to SITE_URL+path.
-    -- envsubst fills these placeholders at import time (same pipeline as OSM_RELATION_ID).
-    -- NULL when neither override nor SITE_URL is configured.
-    'impressum_url',         CASE
-                               WHEN '${IMPRESSUM_URL}' <> '' THEN '${IMPRESSUM_URL}'
-                               WHEN '${SITE_URL}' <> ''      THEN '${SITE_URL}' || '/impressum'
-                               ELSE NULL
-                             END,
-    'privacy_url',           CASE
-                               WHEN '${PRIVACY_URL}' <> '' THEN '${PRIVACY_URL}'
-                               WHEN '${SITE_URL}' <> ''    THEN '${SITE_URL}' || '/datenschutz'
-                               ELSE NULL
-                             END,
-    -- true when legal content is stored in api.legal_content (data-node path).
-    -- Hub uses this to decide whether to show § / 🔒 icons even when impressum_url / privacy_url are null.
-    -- to_regclass guard: returns false on older backends where the table doesn't exist yet.
-    'has_legal',             CASE
-                               WHEN to_regclass('api.legal_content') IS NOT NULL
-                               THEN EXISTS(SELECT 1 FROM api.legal_content)
-                               ELSE false
-                             END,
-    'region_geom',           (SELECT region_geom FROM region)
-  );
+    SELECT jsonb_build_object(
+      'name',             (SELECT name FROM region),
+      'playground_count', (SELECT playground_count FROM counts),
+      'complete',         (SELECT complete         FROM counts),
+      'partial',          (SELECT partial          FROM counts),
+      'missing',          (SELECT missing          FROM counts),
+      'bbox',             to_jsonb(ARRAY[
+                            ST_XMin((SELECT bbox_geom FROM region)),
+                            ST_YMin((SELECT bbox_geom FROM region)),
+                            ST_XMax((SELECT bbox_geom FROM region)),
+                            ST_YMax((SELECT bbox_geom FROM region))
+                          ]),
+      'region_geom',      (SELECT region_geom FROM region)
+    )
+    INTO osm;
+  EXCEPTION WHEN undefined_table THEN
+    osm := jsonb_build_object(
+      'name', NULL, 'playground_count', NULL, 'complete', NULL,
+      'partial', NULL, 'missing', NULL, 'bbox', NULL, 'region_geom', NULL
+    );
+  END;
+
+  RETURN (meta || osm)::json;
+END;
 $$;
 
 GRANT EXECUTE ON FUNCTION api.get_meta(bigint) TO web_anon;
