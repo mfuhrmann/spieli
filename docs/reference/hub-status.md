@@ -51,7 +51,7 @@ How to watch them — uptime checks, Prometheus alerts, the bundled Grafana dash
 | `backends.<slug>.complete` | Playgrounds with detailed mapping: play equipment and info (opening_hours, surface or access). `null` on backends older than v0.4.9. |
 | `backends.<slug>.partial` | Playgrounds with basic mapping: play equipment or info, not both. `null` on backends older than v0.4.9. |
 | `backends.<slug>.missing` | Playgrounds with no details yet: neither play equipment nor info. `null` on backends older than v0.4.9. |
-| `backends.<slug>.importing` | `true` while the backend's importer is running osm2pgsql. `false` on backends that predate the field. |
+| `backends.<slug>.importing` | `true` from just before osm2pgsql starts until the import's schema apply has finished (about a minute or two), with `up: true`. During that window the count fields are `null`. Backends before #1095 failed `get_meta` for that window, so they show `up: false, importing: false` instead. `false` on backends that predate the field. |
 | `backends.<slug>.version` | The spieli release the backend runs, from its `get_meta`. `null` when down or unknown. |
 | `backends.<slug>.impressum_url` / `privacy_url` | The backend's legal pages, from its `get_meta`. `null` when not configured. |
 | `backends.<slug>.has_legal` | `true` when the backend stores generated legal text (`api.legal_content`); the hub then shows the legal links even without URLs. |
@@ -104,4 +104,4 @@ spielplatz_backend_playgrounds_missing{backend="fulda",url="https://fulda.exampl
 spielplatz_poll_generated_timestamp 1745668800
 ```
 
-`spielplatz_backend_data_age_seconds`, `spielplatz_backend_osm_data_age_seconds` and the four completeness gauges are omitted for a backend when the field is `null` (backend down, backend older than v0.4.9, or no import yet). `spielplatz_backend_importing` is always emitted when the backend is reachable; it defaults to `0` for older backends that predate the `importing` field in `get_meta`.
+`spielplatz_backend_data_age_seconds`, `spielplatz_backend_osm_data_age_seconds` and the four completeness gauges are omitted for a backend when the field is `null` (backend down, backend older than v0.4.9, or no import yet). `spielplatz_backend_importing` is always emitted when the backend is reachable; it defaults to `0` for older backends that predate the `importing` field in `get_meta`. While a backend imports, it reports `up 1, importing 1` and the four completeness gauges are omitted for those polls, because `get_meta` returns the counts as `null` then (#1095).

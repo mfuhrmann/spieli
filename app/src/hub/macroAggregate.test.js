@@ -137,4 +137,15 @@ import { sumClusterBuckets, deriveMacroRing } from './macroAggregate.js';
   assert.deepEqual([r.count, r.complete, r.partial, r.missing, r.restricted], [4, 4, undefined, undefined, 0]);
 }
 
+// Importing backend whose count is still unknown (#1095): importing style,
+// count 0 for the renderer, never NaN, and not flagged degraded ("no data").
+{
+  const r = deriveMacroRing({ url: 'a', healthUp: true, importing: true, playgroundCount: null, completeness: null });
+  assert.equal(r.importing, true);
+  assert.equal(r.offline, false);
+  assert.equal(r.degraded, false);
+  assert.equal(r.count, 0);
+  assert.ok([r.complete, r.partial, r.missing, r.restricted].every(Number.isFinite));
+}
+
 console.log('macroAggregate.test.js OK');
