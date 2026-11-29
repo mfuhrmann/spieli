@@ -3253,7 +3253,7 @@
 </tr>
 <tr>
 <td><code>backends.&lt;slug&gt;.importing</code></td>
-<td><code>true</code> while the backend's importer is running osm2pgsql. <code>false</code> on backends that predate the field.</td>
+<td><code>true</code> from just before osm2pgsql starts until the import's schema apply has finished (about a minute or two), with <code>up: true</code>. During that window the count fields are <code>null</code>. Backends before #1095 failed <code>get_meta</code> for that window, so they show <code>up: false, importing: false</code> instead. <code>false</code> on backends that predate the field.</td>
 </tr>
 <tr>
 <td><code>backends.&lt;slug&gt;.version</code></td>
@@ -3312,7 +3312,7 @@
 <a id="__codelineno-1-38" name="__codelineno-1-38" href="#__codelineno-1-38"></a># TYPE spielplatz_poll_generated_timestamp gauge
 <a id="__codelineno-1-39" name="__codelineno-1-39" href="#__codelineno-1-39"></a>spielplatz_poll_generated_timestamp 1745668800
 </code></pre></div>
-<p><code>spielplatz_backend_data_age_seconds</code>, <code>spielplatz_backend_osm_data_age_seconds</code> and the four completeness gauges are omitted for a backend when the field is <code>null</code> (backend down, backend older than v0.4.9, or no import yet). <code>spielplatz_backend_importing</code> is always emitted when the backend is reachable; it defaults to <code>0</code> for older backends that predate the <code>importing</code> field in <code>get_meta</code>.</p>
+<p><code>spielplatz_backend_data_age_seconds</code>, <code>spielplatz_backend_osm_data_age_seconds</code> and the four completeness gauges are omitted for a backend when the field is <code>null</code> (backend down, backend older than v0.4.9, or no import yet). <code>spielplatz_backend_importing</code> is always emitted when the backend is reachable; it defaults to <code>0</code> for older backends that predate the <code>importing</code> field in <code>get_meta</code>. While a backend imports, it reports <code>up 1, importing 1</code> and the four completeness gauges are omitted for those polls, because <code>get_meta</code> returns the counts as <code>null</code> then (#1095).</p>
 
 
 

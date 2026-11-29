@@ -4085,7 +4085,7 @@
 </tr>
 <tr>
 <td><code>importing</code></td>
-<td><code>true</code> while <code>osm2pgsql</code> is actively running (data partially rebuilt); <code>false</code> at all other times. <code>false</code> on older backends that pre-date this field. The Hub drawer shows an "updating" badge while this is <code>true</code>.</td>
+<td><code>true</code> from just before <code>osm2pgsql</code> starts until the import's schema apply has finished; <code>false</code> at all other times. <code>false</code> on older backends that pre-date this field. The Hub shows the region as updating while this is <code>true</code> (blue macro ring, badge in the instance drawer).</td>
 </tr>
 <tr>
 <td><code>version</code></td>
@@ -4109,6 +4109,7 @@
 </tr>
 </tbody>
 </table>
+<p><strong>During an import</strong> the OSM-derived tables are briefly missing: <code>osm2pgsql</code> recreates <code>planet_osm_*</code>, which drops <code>playground_stats</code> until <code>api.sql</code> rebuilds it. That takes about a minute or two, almost all of it the schema apply. <code>get_meta</code> still answers <code>200</code> then, with <code>importing: true</code>, the import timestamps, <code>relation_id</code>, <code>version</code> and the legal fields, and with <code>name</code>, <code>bbox</code>, <code>region_geom</code>, <code>playground_count</code>, <code>complete</code>, <code>partial</code> and <code>missing</code> set to <code>null</code>. Any other database error still fails the call. Backends before #1095 answered <code>404</code> (<code>42P01</code>) for that window, so the hub showed them as offline rather than updating. The hub keeps a region's last known name, bbox and counts while it reports <code>importing</code>.</p>
 <p>The hub reads the import timestamps and <code>importing</code> through its own <code>/federation-status.json</code> (written every 60 seconds by the hub's cron poll, see <a href="../../ops/monitoring/">Monitoring</a>); counts, <code>bbox</code> and <code>region_geom</code> come from each browser's direct <code>get_meta</code> call.</p>
 <p><strong>Example</strong></p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span><span class="s1">'https://example.com/api/rpc/get_meta'</span>
