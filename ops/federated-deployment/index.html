@@ -3474,42 +3474,50 @@
 <p>No <code>APP_MODE</code>, no <code>REGISTRY_URL</code> — the frontend on a data-node runs in its default standalone mode purely so nginx can serve <code>/api/</code> with CORS. <code>API_BASE_URL</code> stays at its default <code>/api</code>.</p>
 <h3 id="start-the-backend-and-import">Start the backend and import<a class="headerlink" href="#start-the-backend-and-import" title="Permanent link">&para;</a></h3>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>data-node-ui<span class="w"> </span>up<span class="w"> </span>-d
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>data-node-ui<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
 </code></pre></div>
-<p>The first command starts <code>db</code>, <code>postgrest</code>, and the <code>app</code> container (which hosts nginx in front of PostgREST). The second runs the importer once — see <a href="../../reference/sizing/#import-duration">Sizing → Import duration</a> for timings, and <a href="../../contributing/import-pipeline/">Import Pipeline</a> for what it does.</p>
+<p>This starts <code>db</code>, <code>postgrest</code>, and the <code>app</code> container (which hosts nginx in front of PostgREST). Then start the import, depending on how the stack runs:</p>
+<ul>
+<li><strong>With automatic updates</strong> (daemon mode, <code>REIMPORT_INTERVAL_*</code> set in <code>.env</code>): nothing to do. On an empty database the daemon starts the import by itself; follow it with <code>docker compose logs -f importer</code>. Do not also run the importer by hand: on a daemon-mode stack <code>run --rm importer</code> starts a second daemon, not an import, and the importer refuses that.</li>
+<li>
+<p><strong>Without automatic updates:</strong> run it once:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>data-node-ui<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
+</code></pre></div>
+</li>
+</ul>
+<p>See <a href="../../reference/sizing/#import-duration">Sizing → Import duration</a> for timings, and <a href="../../contributing/import-pipeline/">Import Pipeline</a> for what the import does. To refresh the data later, see <a href="../refresh-data/">Refresh Data</a>.</p>
 <h3 id="expose-api-to-the-hub">Expose <code>/api/</code> to the Hub<a class="headerlink" href="#expose-api-to-the-hub" title="Permanent link">&para;</a></h3>
 <p>Because the Hub's browser clients hit <code>/api/</code> cross-origin, each data-node must be reachable at a stable URL (e.g. <code>https://fulda.example.com/api</code>) and respond with CORS headers. The shipped nginx config in <code>data-node-ui</code> mode adds <code>Access-Control-Allow-Origin: *</code> and the right methods on <code>/api/</code> automatically — no extra configuration needed. In production, front <code>APP_PORT</code> with an HTTPS-terminating reverse proxy.</p>
 <p>Verify from a machine that is <strong>not</strong> the data-node itself:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>curl<span class="w"> </span>-i<span class="w"> </span>https://fulda.example.com/api/rpc/get_meta
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="c1"># expect 200 OK, JSON body with { relation_id, name, playground_count, bbox }</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="c1"># response should also include: Access-Control-Allow-Origin: *</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>curl<span class="w"> </span>-i<span class="w"> </span>https://fulda.example.com/api/rpc/get_meta
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="c1"># expect 200 OK, JSON body with { relation_id, name, playground_count, bbox }</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="c1"># response should also include: Access-Control-Allow-Origin: *</span>
 </code></pre></div>
 <h2 id="step-2-prepare-registryjson">Step 2 — Prepare <code>registry.json</code><a class="headerlink" href="#step-2-prepare-registryjson" title="Permanent link">&para;</a></h2>
 <p>The Hub discovers its data-nodes by fetching a <code>registry.json</code> from its own origin. Create the file you'll deploy with the Hub:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"instances"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fulda"</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w">  </span><span class="s2">"https://fulda.example.com/api"</span><span class="p">,</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fulda"</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="p">},</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"neuhof"</span><span class="p">,</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w">  </span><span class="s2">"https://neuhof.example.com/api"</span><span class="p">,</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Neuhof"</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"instances"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"fulda"</span><span class="p">,</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w">  </span><span class="s2">"https://fulda.example.com/api"</span><span class="p">,</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Fulda"</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"neuhof"</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w">  </span><span class="s2">"https://neuhof.example.com/api"</span><span class="p">,</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Neuhof"</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-4-14" name="__codelineno-4-14" href="#__codelineno-4-14"></a><span class="p">}</span>
 </code></pre></div>
 <p>Every entry needs a <code>url</code>; set a <code>name</code> (otherwise the URL is shown) and a <code>slug</code> for stable deep links. Field rules, slug validation and the fields the hub fills in itself: <a href="../../reference/registry-json/"><code>registry.json</code> reference</a>.</p>
 <p>The file is served from the <strong>Hub's own origin</strong> under <code>/registry.json</code> (the default value of <code>REGISTRY_URL</code>). It is <em>not</em> fetched from one of the data-nodes. CORS is not needed for the registry file itself, only for the data-node APIs it points at (handled in Step 1).</p>
 <h2 id="step-3-stand-up-the-hub">Step 3 — Stand up the Hub<a class="headerlink" href="#step-3-stand-up-the-hub" title="Permanent link">&para;</a></h2>
 <h3 id="hub-env">Hub <code>.env</code><a class="headerlink" href="#hub-env" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>DEPLOY_MODE=ui
-<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>APP_MODE=hub
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>REGISTRY_URL=/registry.json
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>HUB_POLL_INTERVAL=300
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>APP_PORT=8080
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>DEPLOY_MODE=ui
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>APP_MODE=hub
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>REGISTRY_URL=/registry.json
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>HUB_POLL_INTERVAL=300
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>APP_PORT=8080
 </code></pre></div>
 <p>Notes:</p>
 <ul>
@@ -3523,16 +3531,16 @@
 <p>If you set the Hub up with the installer and kept <code>REGISTRY_URL=/registry.json</code>, this is already done: it writes <code>registry.json</code> next to <code>compose.yml</code> and enables the bind-mount below. Otherwise pick one of the following — <strong>neither is optional</strong>:</p>
 <p><strong>Option A — bind-mount via <code>compose.override.yml</code> (recommended, no rebuild)</strong></p>
 <p>Create <code>compose.override.yml</code> alongside <code>compose.yml</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">services</span><span class="p">:</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">app</span><span class="p">:</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./registry.json:/usr/share/nginx/html/registry.json:ro</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nt">services</span><span class="p">:</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">app</span><span class="p">:</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./registry.json:/usr/share/nginx/html/registry.json:ro</span>
 </code></pre></div>
 <p>Docker Compose merges this file automatically — no extra <code>-f</code> flags needed, and it survives future <code>compose.yml</code> upgrades.</p>
 <p><strong>Option B — custom image</strong></p>
 <p>Bake your <code>registry.json</code> into your own image; see <a href="../customise-image/#a-built-in-registryjson">Customise your own image → A built-in registry.json</a>.</p>
 <h3 id="start-the-hub">Start the Hub<a class="headerlink" href="#start-the-hub" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>ui<span class="w"> </span>up<span class="w"> </span>-d
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>ui<span class="w"> </span>up<span class="w"> </span>-d
 </code></pre></div>
 <p>No rebuild required; nginx serves the file immediately.</p>
 <p>The Hub has no importer, no database, no <code>run --rm importer</code> step.</p>

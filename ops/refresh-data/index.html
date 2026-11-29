@@ -3314,7 +3314,7 @@
 </code></pre></div>
 <h2 id="daemon-mode">Daemon mode<a class="headerlink" href="#daemon-mode" title="Permanent link">&para;</a></h2>
 <p>When <code>REIMPORT_INTERVAL_MIN_DAYS</code> and <code>REIMPORT_INTERVAL_MAX_DAYS</code> are set, the importer container runs in a loop. On startup it checks <code>last_import_at</code> in the database — if the last import was recent (within a randomly chosen interval), it sleeps until the next scheduled time rather than importing again.</p>
-<p>This means <strong>restarting the container does not force an immediate re-import</strong> unless the data is already overdue. Do not use the one-shot command above here: with the interval variables in <code>.env</code>, <code>run --rm importer</code> starts a <strong>second daemon</strong> next to the running one.</p>
+<p>This means <strong>restarting the container does not force an immediate re-import</strong> unless the data is already overdue. Do not use the one-shot command above here: with the interval variables in <code>.env</code>, <code>run --rm importer</code> starts a <strong>second daemon</strong> next to the running one. The importer refuses that: the second daemon exits with <code>Another importer is already running in daemon mode</code> and prints the commands below.</p>
 <p>To force a re-import right now:</p>
 <p><strong>Step 1 — Stop the running daemon</strong>, so the import is the only writer:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>stop<span class="w"> </span>importer

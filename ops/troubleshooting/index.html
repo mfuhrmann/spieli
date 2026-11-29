@@ -1478,6 +1478,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importer-exits-with-another-importer-is-already-running-in-daemon-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importer exits with "Another importer is already running in daemon mode"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#map-loads-but-shows-no-playgrounds" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3352,6 +3363,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#importer-exits-with-another-importer-is-already-running-in-daemon-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Importer exits with "Another importer is already running in daemon mode"
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#map-loads-but-shows-no-playgrounds" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3609,16 +3631,31 @@
 <p><code>api.sql</code> cannot be applied before the first import. Current images exit with <code>No completed import on record — nothing to apply yet.</code> instead of failing inside <code>api.sql</code>, so the <code>API_ONLY=1</code> step of a sequential upgrade sweep (<a href="https://github.com/mfuhrmann/spieli/blob/main/scripts/upgrade-stacks.sh"><code>scripts/upgrade-stacks.sh</code></a>) is no longer aborted by a stack that has never imported. The <code>get_meta</code> verification that follows also no longer aborts the sweep: such a stack has no <code>api</code> schema, so <code>get_meta</code> answers <code>404</code>, which the script reports as "most likely never completed an import" and records rather than treating as fatal. The remaining stacks are still upgraded, and the sweep exits non-zero at the end with the list of stacks whose verification was inconclusive.</p>
 </div>
 <hr />
+<h2 id="importer-exits-with-another-importer-is-already-running-in-daemon-mode">Importer exits with "Another importer is already running in daemon mode"<a class="headerlink" href="#importer-exits-with-another-importer-is-already-running-in-daemon-mode" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>docker compose --profile &lt;mode&gt; run --rm importer</code> prints <code>Another importer is already running in daemon mode (container …)</code> and exits non-zero. Or the <code>importer</code> service restart-loops with that message.</p>
+<p><strong>Cause:</strong> With <code>REIMPORT_INTERVAL_MIN_DAYS</code> / <code>_MAX_DAYS</code> in <code>.env</code>, the importer runs as a daemon, and only one daemon per database is allowed. A second daemon would not import now; it would schedule its own run and import independently of the first, and the two can overlap. The running daemon holds a database lock, and the named container is the one holding it. Older images started the second daemon without warning (#1096).</p>
+<p><strong>Fix:</strong></p>
+<ul>
+<li><strong>To import right now</strong>, follow <a href="../refresh-data/#daemon-mode">Refresh Data → Daemon mode</a>: stop the daemon, run a one-shot import with the interval variables emptied, start the daemon again.</li>
+<li>
+<p><strong>If the service itself loops</strong>, a stray daemon started with <code>run --rm</code> is still running. Find and stop it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>ps<span class="w"> </span>--filter<span class="w"> </span><span class="nv">name</span><span class="o">=</span>importer-run
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>docker<span class="w"> </span>stop<span class="w"> </span>&lt;container&gt;
+</code></pre></div>
+<p>The service starts normally on its next restart. After a container was killed rather than stopped, the database can take up to about 40 seconds to notice and release the lock.</p>
+</li>
+</ul>
+<hr />
 <h2 id="map-loads-but-shows-no-playgrounds">Map loads but shows no playgrounds<a class="headerlink" href="#map-loads-but-shows-no-playgrounds" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> Map tiles appear (streets and buildings visible) but no playground polygons are drawn, or the detail panel is empty.</p>
 <p><strong>Possible causes:</strong></p>
 <ol>
 <li><strong>Import not run or still running</strong> — With automatic updates (daemon mode) the importer starts the first import by itself; follow it with <code>docker compose logs -f importer</code>. Without them, run it once:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
 </code></pre></div></li>
 <li><strong>Wrong relation ID</strong> — Check <code>OSM_RELATION_ID</code> in <code>.env</code>. The importer uses it to cut your region out of the extract, and <code>get_meta</code> uses it for the region's name and bounding box, so a wrong ID shows up as a missing or wrong <code>name</code> in <code>get_meta</code>, or as playgrounds from a different area. For a state you can check which boundary is in the database (the relation ID with a minus sign):
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>osm<span class="w"> </span>osm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT osm_id, name FROM planet_osm_polygon WHERE boundary='administrative' AND admin_level='4';"</span>
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>compose<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-u<span class="w"> </span>postgres<span class="w"> </span>db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>osm<span class="w"> </span>osm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>-c<span class="w"> </span><span class="s2">"SELECT osm_id, name FROM planet_osm_polygon WHERE boundary='administrative' AND admin_level='4';"</span>
 </code></pre></div>
    Several commonly cited IDs for German states are off; confirmed values: Mecklenburg-Vorpommern <strong>28322</strong>, Sachsen-Anhalt <strong>62607</strong>, Schleswig-Holstein <strong>51529</strong>. Verify at <a href="https://nominatim.openstreetmap.org">nominatim.openstreetmap.org</a>, fix <code>.env</code>, then run a <strong>full</strong> import (<a href="../refresh-data/">Refresh Data</a>) — the data was cut out with the wrong area.</li>
 <li><strong>PBF doesn't cover the relation</strong> — The PBF extract must geographically contain the relation. If <code>OSM_RELATION_ID</code> is a large region (e.g. a whole state), the <code>PBF_URL</code> must point to a matching extract — a district or city PBF will silently produce 0 playgrounds. Check <a href="https://download.geofabrik.de">download.geofabrik.de</a> for the right extract.</li>
@@ -3651,9 +3688,9 @@
 <h2 id="import-fails-partway-through-with-a-pbf-error">Import fails partway through with a PBF error<a class="headerlink" href="#import-fails-partway-through-with-a-pbf-error" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> The importer exits with <code>osmium</code> or <code>osm2pgsql</code> reporting a corrupt or truncated file.</p>
 <p><strong>Fix:</strong> The cached PBF may be corrupt (interrupted download). Delete the cached files and re-run:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s2">"rm -f /data/*.pbf"</span>
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>data-node-ui<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer<span class="w"> </span>sh<span class="w"> </span>-c<span class="w"> </span><span class="s2">"rm -f /data/*.pbf"</span>
 </code></pre></div>
+<p>Then run the import again as in <a href="../refresh-data/">Refresh Data</a>: with automatic updates (daemon mode) use the stop / one-shot / start procedure there, otherwise <code>docker compose --profile &lt;mode&gt; run --rm importer</code>.</p>
 <p>The importer validates the source PBF with <code>osmium fileinfo</code> before using it and will re-download a corrupt file automatically. If the re-download fails, check <code>PBF_URL</code> in <code>.env</code> — make sure the URL is reachable and returns a valid PBF.</p>
 <hr />
 <h2 id="hub-shows-all-backends-as-red-unreachable">Hub shows all backends as red / unreachable<a class="headerlink" href="#hub-shows-all-backends-as-red-unreachable" title="Permanent link">&para;</a></h2>
@@ -3661,8 +3698,8 @@
 <p><strong>Possible causes:</strong></p>
 <ol>
 <li><strong>CORS not configured</strong> — The Hub's browser must be able to reach each data-node's <code>/api/</code> cross-origin over HTTPS. Verify with:
-   <div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>curl<span class="w"> </span>-I<span class="w"> </span>https://your-data-node.example.com/api/rpc/get_meta
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="c1"># must include: Access-Control-Allow-Origin: *</span>
+   <div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl<span class="w"> </span>-I<span class="w"> </span>https://your-data-node.example.com/api/rpc/get_meta
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="c1"># must include: Access-Control-Allow-Origin: *</span>
 </code></pre></div></li>
 <li><strong>registry.json not updated</strong> — The Hub still has the bundled dev <code>registry.json</code> pointing at <code>/api</code> and <code>/api2</code>. See <a href="../federated-deployment/#step-3-stand-up-the-hub">Federated Deployment</a> for how to replace it.</li>
 <li><strong>Data-node not reachable from browser</strong> — The Hub serves the app; the Hub's <em>browser</em> must reach each data-node, not the Hub host. Test from a browser (not the server) by opening each data-node's <code>https://…/api/rpc/get_meta</code> URL directly.</li>
@@ -3672,7 +3709,7 @@
 <h2 id="hub-shows-a-backend-as-reachable-but-with-0-playgrounds">Hub shows a backend as reachable but with 0 playgrounds<a class="headerlink" href="#hub-shows-a-backend-as-reachable-but-with-0-playgrounds" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> A data-node appears in the Hub instance drawer with a green or yellow indicator, but its playground count is 0 and no playgrounds are drawn from that backend.</p>
 <p><strong>Hub operator — diagnose remotely:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
 </code></pre></div>
 <p>If <code>playground_count</code> is <code>0</code> and <code>bbox</code> is <code>[null,null,null,null]</code>, the database has no playground data. Pass the findings to the data-node operator.</p>
 <p>If <code>playground_count</code> is <code>&gt; 0</code> and <code>bbox</code> contains real coordinates, the data-node is healthy and the hub has stale cached state — see the next step.</p>
@@ -3686,15 +3723,15 @@
 <p><strong>Check whether the hub health poller marked the backend down.</strong> The hub container runs a 60-second cron that writes <code>federation-status.json</code>; backends that exceed the 3-second curl timeout are marked <code>up: false</code> and the hub orchestrator skips them even when <code>get_meta</code> succeeds from the browser:</p>
 </li>
 </ol>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>curl<span class="w"> </span>https://your-hub.example.com/federation-status.json<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.backends | to_entries[] | select(.value.up == false) | .key'</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>curl<span class="w"> </span>https://your-hub.example.com/federation-status.json<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="p">|</span><span class="w"> </span>jq<span class="w"> </span><span class="s1">'.backends | to_entries[] | select(.value.up == false) | .key'</span>
 </code></pre></div>
 <p>If the backend slug appears, it is being skipped by the orchestrator. Check whether the backend is slow to respond:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>curl<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{time_total}s\n'</span><span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-sf<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span>https://the-data-node.example.com/api/rpc/get_meta
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>curl<span class="w"> </span>-w<span class="w"> </span><span class="s1">'%{time_total}s\n'</span><span class="w"> </span>-o<span class="w"> </span>/dev/null<span class="w"> </span>-sf<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a><span class="w">  </span>https://the-data-node.example.com/api/rpc/get_meta
 </code></pre></div>
 <p>Response times consistently above 3 seconds will flip <code>up: false</code> on the next hub poll cycle. Investigate slow PostgREST response times on the data-node side (see <a href="#map-loads-but-shows-no-playgrounds">Map loads but shows no playgrounds</a> for database health checks). If the latency is transient, the hub recovers by itself once the backend is fast again: the cron rewrites the status every 60 seconds, and browsers re-read it every <code>HUB_POLL_INTERVAL</code> (default 300 s). If the hub container is stuck showing a backend as down despite it being healthy, restart it:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>app<span class="w">   </span><span class="c1"># run on the hub host</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>restart<span class="w"> </span>app<span class="w">   </span><span class="c1"># run on the hub host</span>
 </code></pre></div>
 <p><strong>Data-node operator — possible causes:</strong></p>
 <ol>
@@ -3708,54 +3745,52 @@
 <p><strong>Symptom:</strong> The Hub instance drawer auto-opens and a backend shows a warning: "No position set" with a link to troubleshooting docs.</p>
 <p><strong>Cause:</strong> The backend entry in <code>registry.json</code> has neither a <code>centroid</code> field nor a valid <code>bbox</code> from its <code>get_meta</code> response. Without position data, the backend cannot be placed on the macro view map.</p>
 <p><strong>Fix:</strong> Add a <code>centroid</code> field to the backend's entry in <code>registry.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="p">{</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">"instances"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"your-region"</span><span class="p">,</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://your-backend.example.com/api"</span><span class="p">,</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Your Region"</span><span class="p">,</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">      </span><span class="nt">"centroid"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">10.5</span><span class="p">,</span><span class="w"> </span><span class="mf">51.2</span><span class="p">]</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-17-10" name="__codelineno-17-10" href="#__codelineno-17-10"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="p">{</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="nt">"instances"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">      </span><span class="nt">"slug"</span><span class="p">:</span><span class="w"> </span><span class="s2">"your-region"</span><span class="p">,</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://your-backend.example.com/api"</span><span class="p">,</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Your Region"</span><span class="p">,</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="w">      </span><span class="nt">"centroid"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">10.5</span><span class="p">,</span><span class="w"> </span><span class="mf">51.2</span><span class="p">]</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="p">}</span>
 </code></pre></div>
 <p>The <code>centroid</code> should be the approximate geographic center of the region in WGS84 coordinates <code>[lon, lat]</code>. Once the first import completes, the <code>bbox</code> from <code>get_meta</code> takes over and the <code>centroid</code> is only used as a fallback.</p>
 <p><strong>See also:</strong> <a href="../../reference/registry-json/">registry.json Reference</a> for the full schema.</p>
 <hr />
 <h2 id="hub-backend-returns-function-not-found-errors">Hub backend returns "function not found" errors<a class="headerlink" href="#hub-backend-returns-function-not-found-errors" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> The hub operator checks the data-node API and gets:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="p">{</span><span class="nt">"code"</span><span class="p">:</span><span class="s2">"PGRST202"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"Could not find the function api.get_playgrounds_bbox(bbox) in the schema cache."</span><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a><span class="p">{</span><span class="nt">"code"</span><span class="p">:</span><span class="s2">"PGRST202"</span><span class="p">,</span><span class="nt">"message"</span><span class="p">:</span><span class="s2">"Could not find the function api.get_playgrounds_bbox(bbox) in the schema cache."</span><span class="p">}</span>
 </code></pre></div>
 <p>The Hub shows 0 playgrounds for that backend.</p>
 <p><strong>Hub operator — diagnose remotely:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
-<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a><span class="c1"># check "version" — if older than v0.4.9, the image needs updating</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
+<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="c1"># check "version" — if older than v0.4.9, the image needs updating</span>
 </code></pre></div>
 <p><strong>Data-node operator — fix:</strong></p>
 <p>The image predates the tiered-fetch functions added in v0.4.9. Update and re-import, replacing <code>&lt;mode&gt;</code> with the stack's <code>DEPLOY_MODE</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">cd</span><span class="w"> </span>~/spieli<span class="w">   </span><span class="c1"># or wherever spieli was installed</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>pull
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>down
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>up<span class="w"> </span>-d
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="nb">cd</span><span class="w"> </span>~/spieli<span class="w">   </span><span class="c1"># or wherever spieli was installed</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>docker<span class="w"> </span>compose<span class="w"> </span>pull
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>down
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a>docker<span class="w"> </span>compose<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>up<span class="w"> </span>-d
 </code></pre></div>
 <p>Then run a full import as in <a href="../refresh-data/">Refresh Data</a> (the daemon form if automatic updates are on).</p>
 <p><strong>Hub operator — verify after the data-node operator confirms the update:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="c1"># playground_count should now be &gt; 0</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>curl<span class="w"> </span>https://the-data-node.example.com/api/rpc/get_meta
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># playground_count should now be &gt; 0</span>
 </code></pre></div>
 <hr />
 <h2 id="importer-fails-with-permission-denied-on-schema-apply">Importer fails with "permission denied" on schema apply<a class="headerlink" href="#importer-fails-with-permission-denied-on-schema-apply" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> <code>psql</code> reports <code>permission denied</code> when the importer runs <code>api.sql</code>.</p>
 <p><strong>Cause:</strong> The SQL runs as the database user configured in <code>.env</code>. This user needs <code>SUPERUSER</code> or at minimum <code>pg_signal_backend</code> (to terminate PostgREST connections) and <code>CREATE</code> on the <code>public</code> schema. The default user (<code>osm</code>) is a superuser — if you changed <code>POSTGRES_USER</code>, verify the role has these privileges.</p>
 <p><strong>Fix:</strong></p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>osm<span class="w"> </span>osm
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="c1"># in psql:</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>ALTER<span class="w"> </span>ROLE<span class="w"> </span>your_user<span class="w"> </span>SUPERUSER<span class="p">;</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="se">\q</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.yml<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>db<span class="w"> </span>psql<span class="w"> </span>-U<span class="w"> </span>osm<span class="w"> </span>osm
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="c1"># in psql:</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a>ALTER<span class="w"> </span>ROLE<span class="w"> </span>your_user<span class="w"> </span>SUPERUSER<span class="p">;</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="se">\q</span>
 </code></pre></div>
-<p>Then re-run the importer:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>-f<span class="w"> </span>compose.yml<span class="w"> </span>--profile<span class="w"> </span>&lt;mode&gt;<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>importer
-</code></pre></div>
+<p>Then re-run the importer as in <a href="../refresh-data/">Refresh Data</a>: with automatic updates (daemon mode) use the stop / one-shot / start procedure there, otherwise <code>docker compose -f compose.yml --profile &lt;mode&gt; run --rm importer</code>.</p>
 <hr />
 <h2 id="database-volume-is-very-large-after-repeated-imports">Database volume is very large after repeated imports<a class="headerlink" href="#database-volume-is-very-large-after-repeated-imports" title="Permanent link">&para;</a></h2>
 <p><strong>Symptom:</strong> The <code>pgdata</code> Docker volume grows beyond expectations over time.</p>
