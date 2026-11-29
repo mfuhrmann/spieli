@@ -53,10 +53,18 @@ No `APP_MODE`, no `REGISTRY_URL` — the frontend on a data-node runs in its def
 
 ```bash
 docker compose --profile data-node-ui up -d
-docker compose --profile data-node-ui run --rm importer
 ```
 
-The first command starts `db`, `postgrest`, and the `app` container (which hosts nginx in front of PostgREST). The second runs the importer once — see [Sizing → Import duration](../reference/sizing.md#import-duration) for timings, and [Import Pipeline](../contributing/import-pipeline.md) for what it does.
+This starts `db`, `postgrest`, and the `app` container (which hosts nginx in front of PostgREST). Then start the import, depending on how the stack runs:
+
+- **With automatic updates** (daemon mode, `REIMPORT_INTERVAL_*` set in `.env`): nothing to do. On an empty database the daemon starts the import by itself; follow it with `docker compose logs -f importer`. Do not also run the importer by hand: on a daemon-mode stack `run --rm importer` starts a second daemon, not an import, and the importer refuses that.
+- **Without automatic updates:** run it once:
+
+    ```bash
+    docker compose --profile data-node-ui run --rm importer
+    ```
+
+See [Sizing → Import duration](../reference/sizing.md#import-duration) for timings, and [Import Pipeline](../contributing/import-pipeline.md) for what the import does. To refresh the data later, see [Refresh Data](refresh-data.md).
 
 ### Expose `/api/` to the Hub
 
