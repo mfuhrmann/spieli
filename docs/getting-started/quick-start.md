@@ -7,7 +7,7 @@ The easiest way to deploy spieli is with the interactive installer. It downloads
 | You want to… | Setup | Go to |
 |---|---|---|
 | Run a playground map for your region | `data-node-ui` + `standalone` (the installer's defaults) | this page |
-| Put your region on spieli.eu or another hub | `data-node` or `data-node-ui` | [Host a Region for spieli.eu](host-a-region.md) — the steps are the same for any hub |
+| Put your region on spieli.app or another hub | `data-node` or `data-node-ui` | [Host a Region for spieli.app](host-a-region.md) — the steps are the same for any hub |
 | Combine several regions on one map | a hub: `ui` + `hub`, plus a `registry.json` | [Federated Deployment](../ops/federated-deployment.md) |
 
 All five combinations of deployment mode and app mode: [Deployment modes](../reference/deployment-modes.md). Why spieli is split this way: [Federation: one map, many owners](../concepts/federation.md).

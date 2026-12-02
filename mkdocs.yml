@@ -1,5 +1,5 @@
 site_name: spieli
-site_url: https://mfuhrmann.github.io/spieli/
+site_url: https://spieli.eu/docs/
 repo_url: https://github.com/mfuhrmann/spieli
 repo_name: mfuhrmann/spieli
 edit_uri: edit/main/docs/
@@ -8,17 +8,12 @@ docs_dir: docs
 
 theme:
   name: material
+  # spieli's pixel look (web/docs-theme): one colour scheme, the frame turns to night by the
+  # visitor's clock instead. Fonts are self-hosted there, so Material must not fetch Google Fonts.
+  custom_dir: web/docs-theme
+  font: false
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      toggle:
-        icon: material/brightness-7
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      toggle:
-        icon: material/brightness-4
-        name: Switch to light mode
+    scheme: default
   features:
     - navigation.tabs
     - navigation.sections
@@ -38,7 +33,7 @@ nav:
       - Mapping Detail: reference/completeness.md
   - Run spieli:
       - Get started:
-          - Host a Region for spieli.eu: getting-started/host-a-region.md
+          - Host a Region for spieli.app: getting-started/host-a-region.md
           - Quick Start: getting-started/quick-start.md
           - HTTPS Setup: ops/https-setup.md
       - Configure & secure:
@@ -80,6 +75,7 @@ nav:
           - Update Generated Assets: contributing/generated-assets.md
           - Build the Poster: contributing/poster.md
           - Build the Shirt Print: contributing/shirt.md
+          - The Website: contributing/website.md
       - Maintain:
           - Maintainer Guide: contributing/maintaining.md
           - Translation Workflow: contributing/translations.md
@@ -101,6 +97,9 @@ nav:
           - External Services: reference/external-services.md
           - Paths and ports: reference/paths.md
       - Glossary: reference/glossary.md
+
+extra_css:
+  - assets/spieli/spieli.css
 
 markdown_extensions:
   - admonition

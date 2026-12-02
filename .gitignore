@@ -27,9 +27,10 @@ docs/project-scan-report.json
 .claude/skills/
 
 # MkDocs
-site/
+/site/
 .venv
 /spieli/
+web/docs-theme/assets/spieli/mermaid.min.js
 
 # shirt mock-up frames (make shirt FRAME=1): for the shop preview only, never ordered
 marketing/shirt/*-frame.png

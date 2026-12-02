@@ -33,7 +33,7 @@ Suggestions appear once you have typed two characters. You can work the list ent
 
 > **Note:** Showing your location only works on a secure (`https://`) address and with your browser's permission. If the button does nothing, check your browser's location settings.
 
-**Region links:** Visit a region by name in the URL — e.g. `spieli.eu/fulda` frames the map on Fulda. spieli looks the name up and shows that area; this works on every spieli map. Share these links like any other address.
+**Region links:** Visit a region by name in the URL — e.g. `spieli.app/fulda` frames the map on Fulda. spieli looks the name up and shows that area; this works on every spieli map. Share these links like any other address.
 
 ### Filters
 
@@ -148,7 +148,7 @@ Each playground has a unique URL. When you open a playground, the address in you
 
 ## The all-regions map
 
-[spieli.eu](https://spieli.eu) combines many regional maps into one. Each region comes from its own server (why: [Federation: one map, many owners](concepts/federation.md)). Most things work exactly as on a single region's map; a few are added:
+[spieli.app](https://spieli.app) combines many regional maps into one. Each region comes from its own server (why: [Federation: one map, many owners](concepts/federation.md)). Most things work exactly as on a single region's map; a few are added:
 
 - **One circle per region when zoomed far out.** Its number is the region's playground count. Tap it to zoom into that region; for a region that is offline or has no data, a short note opens instead. Zoom in further and the circles give way to the usual playground circles and pins.
 - **A circle can look different** when a region is not answering normally. The label tells you why: **offline** (the region's server cannot be reached; the number is the last one known), **updating** (it is importing fresh data), **no data** (it answers but has no playgrounds yet). With a filter active, **no match** means none of its playgrounds fit the filter, and **unfiltered** means the region cannot apply your filter (for example because it runs an older version), so all of its playgrounds are counted.
