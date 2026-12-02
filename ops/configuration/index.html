@@ -3399,7 +3399,7 @@
 <td><code>APP_NAME</code></td>
 <td><code>spieli</code></td>
 <td>app</td>
-<td>Name of the installed app (Chrome/Edge "Install app", Safari "Add to Dock", iOS "Add to Home Screen") — what the Dock, start menu and home screen show. Each stack installs as its own app, so give each region its own, e.g. <code>spieli Fulda</code>. Written into <code>/manifest.webmanifest</code> at container start.</td>
+<td>Name of the installed app (Chrome/Edge "Install app", Safari "Add to Dock", iOS "Add to Home Screen") — what the Dock, start menu and home screen show. Each stack installs as its own app, so give each region its own, e.g. <code>spieli Fulda</code>. Written into <code>/manifest.webmanifest</code> at container start. Also the title of the link preview messengers show for a shared link.</td>
 </tr>
 <tr>
 <td><code>DEFAULT_LOCALE</code></td>
@@ -3747,7 +3747,7 @@
 <td><code>SITE_URL</code></td>
 <td><em>(unset)</em></td>
 <td>app, importer</td>
-<td>Public base URL of this instance (e.g. <code>https://spieli.example.com</code>). Used to construct absolute <code>impressum_url</code> and <code>privacy_url</code> in <code>get_meta()</code> so the Hub can discover legal pages without an operator-supplied override URL. <code>get_meta()</code> emits the legacy paths <code>SITE_URL + /impressum</code> and <code>+ /datenschutz</code>, which the app permanently redirects to the canonical <code>/legal/impressum</code> and <code>/legal/datenschutz</code>. Leave unset for purely local testing.</td>
+<td>Public base URL of this instance (e.g. <code>https://spieli.example.com</code>). Used to construct absolute <code>impressum_url</code> and <code>privacy_url</code> in <code>get_meta()</code> so the Hub can discover legal pages without an operator-supplied override URL. Also makes the link preview's image absolute (<code>og:image</code>, the 512 px pin): without it, messengers show only the small app icon for a shared link. <code>get_meta()</code> emits the legacy paths <code>SITE_URL + /impressum</code> and <code>+ /datenschutz</code>, which the app permanently redirects to the canonical <code>/legal/impressum</code> and <code>/legal/datenschutz</code>. Leave unset for purely local testing.</td>
 </tr>
 <tr>
 <td><code>IMPRESSUM_NAME</code></td>
