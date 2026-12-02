@@ -105,6 +105,7 @@ while IFS="	" read -r SLUG URL; do
     COMPLETE_VAL="null"
     PARTIAL_VAL="null"
     MISSING_VAL="null"
+    BBOX_VAL="null"
     if [ "$UP" = "1" ] && [ -f "$META_TMP" ]; then
         RAW=$(cat "$META_TMP")
         # api.get_meta returns a JSON object directly (PostgREST scalar-RPC),
@@ -123,6 +124,10 @@ while IFS="	" read -r SLUG URL; do
         PRIVACY_URL_VAL=$(printf '%s' "$RAW" | jq '.privacy_url // null' 2>/dev/null || echo null)
         HAS_LEGAL_VAL=$(printf '%s' "$RAW" | jq '.has_legal // false' 2>/dev/null || echo false)
         VERSION_VAL=$(printf '%s' "$RAW" | jq '.version // null' 2>/dev/null || echo null)
+        # [minLon, minLat, maxLon, maxLat] in WGS84, only when it is exactly that: the landing
+        # page places each region's pin from it (#1112). null during an import (#1095).
+        BBOX_VAL=$(printf '%s' "$RAW" | jq -c '.bbox | if type == "array" and length == 4 and all(type == "number") then . else null end' 2>/dev/null || echo null)
+        [ -n "$BBOX_VAL" ] || BBOX_VAL="null"
         if [ -n "$LAST_IMPORT_AT" ]; then
             LAST_IMPORT_AT_JSON=$(printf '%s' "$LAST_IMPORT_AT" | jq -Rs .)
         fi
@@ -177,6 +182,7 @@ while IFS="	" read -r SLUG URL; do
     BACKENDS_JSON="${BACKENDS_JSON}\"privacy_url\":${PRIVACY_URL_VAL},"
     BACKENDS_JSON="${BACKENDS_JSON}\"has_legal\":${HAS_LEGAL_VAL},"
     BACKENDS_JSON="${BACKENDS_JSON}\"version\":${VERSION_VAL},"
+    BACKENDS_JSON="${BACKENDS_JSON}\"bbox\":${BBOX_VAL},"
     BACKENDS_JSON="${BACKENDS_JSON}\"playground_count\":${PLAYGROUND_COUNT_VAL},"
     BACKENDS_JSON="${BACKENDS_JSON}\"complete\":${COMPLETE_VAL},"
     BACKENDS_JSON="${BACKENDS_JSON}\"partial\":${PARTIAL_VAL},"
