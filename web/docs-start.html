@@ -128,7 +128,10 @@ body.home{background:var(--sky)}
 .opening .path{position:absolute;left:50%;bottom:0;width:58px;height:102px;translate:-50% 0;background:color-mix(in srgb,var(--dirt) 62%,var(--grass));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);transition:background .5s}
 .leaf{position:absolute;left:16px;right:16px;bottom:4px;top:8px;transform-origin:0 50%;transition:transform .45s steps(4)}
 .leaf svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
-.unit:hover .leaf,.unit:focus-within .leaf,.unit.open .leaf{transform:perspective(320px) rotateY(-78deg)}
+/* the gates open inwards, into the yard. Hover only where there is a real pointer: on a
+   phone it sticks to the last tapped gate, which then stayed open after going back */
+.unit:focus-within .leaf,.unit.open .leaf{transform:perspective(320px) rotateY(78deg)}
+@media (hover:hover){.unit:hover .leaf{transform:perspective(320px) rotateY(78deg)}}
 
 /* the signpost, after the boards at playground entrances */
 .sign{width:214px;flex:none;margin-bottom:30px}
@@ -195,7 +198,7 @@ footer .fine{flex-basis:100%;font-size:13px;opacity:.8;text-align:center}
 {{SPRITES}}
 <symbol id="arrow" viewBox="0 0 7 5"><path fill="currentColor" d="M0 2h5v1H0zM3 0h1v1H3zM4 1h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3z"/></symbol>
 <symbol id="lamp" viewBox="0 0 7 40"><path fill="#2b3644" d="M2 0h3v1H2zM1 1h5v1H1zM1 2h1v4H1zM5 2h1v4H5zM1 6h5v1H1zM2 7h3v1H2zM3 8h1v29H3zM2 37h3v1H2zM1 38h5v2H1z"/><path fill="var(--glass)" d="M2 2h3v4H2z"/><path fill="#3d4b5e" d="M3 1h2v1H3zM4 8h0.5v29H4z"/></symbol>
-<symbol id="moon" viewBox="0 0 9 9"><path fill="#f3efd6" d="M3 0h4v1H3zM2 1h2v1H2zM1 2h2v1H1zM1 3h2v3H1zM1 6h2v1H1zM2 7h2v1H2zM3 8h4v1H3zM6 7h2v1H6z"/></symbol>
+<symbol id="moon" viewBox="0 0 9 9"><path fill="#f6efcf" d="M3 0h4v1H3zM1 1h4v1H1zM1 2h3v1H1zM0 3h3v3H0zM1 6h3v1H1zM1 7h4v1H1zM3 8h4v1H3z"/><path fill="#ddd2a4" d="M1 4h1v1H1zM3 7h1v1H3z"/><path fill="#fffbea" d="M3 1h1v1H3z"/></symbol>
 <symbol id="swing" viewBox="0 0 24 20"><path fill="#e53935" d="M0 0h24v2H0zM1 2h2v18H1zM21 2h2v18h-2z"/><path fill="#b71c1c" d="M2 2h1v18H2zM22 2h1v18h-1zM0 1h24v1H0z"/><path fill="#10243a" d="M7 2h1v11H7zM11 2h1v11h-1zM14 2h1v9h-1zM18 2h1v9h-1z"/><path fill="#ffca28" d="M6 13h7v2H6zM13 11h7v2h-7z"/></symbol>
 <symbol id="slide" viewBox="0 0 22 22"><path fill="#e53935" d="M1 0h9v1H1zM0 1h11v2H0z"/><path fill="#3d8fd6" d="M1 3h2v19H1zM8 3h2v19H8z"/><path fill="#ffca28" d="M1 6h9v1H1zM1 11h2v1H1zM1 15h2v1H1zM1 19h2v1H1zM10 6h2v2h-2zM12 8h2v2h-2zM14 10h2v2h-2zM16 12h2v2h-2zM18 14h2v2h-2zM19 16h3v2h-3z"/><path fill="#f08c2e" d="M10 8h2v1h-2zM12 10h2v1h-2zM14 12h2v1h-2zM16 14h2v1h-2zM18 16h1v1h-1z"/></symbol>
 <symbol id="tower" viewBox="0 0 16 26"><path fill="#e53935" d="M7 0h2v1H7zM5 1h6v1H5zM3 2h10v1H3zM1 3h14v1H1zM0 4h16v2H0z"/><path fill="#3d8fd6" d="M1 6h2v20H1zM13 6h2v20h-2z"/><path fill="#c98f4e" d="M3 12h10v2H3z"/><path fill="#10243a" d="M4 14h1v1H4zM6 14h1v1H6zM8 14h1v1H8zM10 14h1v1h-1zM5 15h1v1H5zM7 15h1v1H7zM9 15h1v1H9zM11 15h1v1h-1zM4 16h1v1H4zM6 16h1v1H6zM8 16h1v1H8zM10 16h1v1h-1zM5 17h1v1H5zM7 17h1v1H7zM9 17h1v1H9zM11 17h1v1h-1z"/></symbol>
@@ -395,6 +398,13 @@ render();
 for (const u of document.querySelectorAll('.unit')) u.addEventListener('click', e => {
   const a = e.target.closest('a'); if (!a || reduced || e.metaKey || e.ctrlKey) return;
   e.preventDefault(); u.classList.add('open'); setTimeout(() => { location.href = a.href; }, 450);
+});
+/* coming back (the back button or a swipe) restores this page from the browser's cache as it
+   was left: with the gate open and its link focused. Close it again */
+addEventListener('pageshow', e => {
+  if (!e.persisted) return;
+  for (const u of document.querySelectorAll('.unit.open')) u.classList.remove('open');
+  if (document.activeElement?.closest?.('.unit')) document.activeElement.blur();
 });
 
 /* edges: the same seeded pixel walk as on the landing page */
