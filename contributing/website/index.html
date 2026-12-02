@@ -2335,6 +2335,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-server-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The server row
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deploying" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3157,6 +3168,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-server-row" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The server row
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#deploying" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3227,7 +3249,7 @@ not part of spieli releases.</p>
 </tr>
 <tr>
 <td>Image</td>
-<td><code>oci/site/Dockerfile</code>, <code>oci/site/nginx.conf</code></td>
+<td><code>oci/site/Dockerfile</code>, <code>oci/site/site.conf.template</code></td>
 </tr>
 <tr>
 <td>CI: build on every pull request, push <code>:latest</code> on every merge to <code>main</code></td>
@@ -3247,6 +3269,28 @@ not part of spieli releases.</p>
 <p>Both pages are translated (de, en, sk) in the dictionary <code>T</code> at the bottom of each file and
 pick their language like the app. The docs themselves stay English. Both turn to night by the
 visitor's clock; <code>?night=1</code> and <code>?night=0</code> force it.</p>
+<h2 id="the-server-row">The server row<a class="headerlink" href="#the-server-row" title="Permanent link">&para;</a></h2>
+<p>The landing page's "many small servers" section shows the regions the hub actually has. It
+reads <code>/federation/registry.json</code> and <code>/federation/status.json</code>, which the site's own nginx
+fetches from the hub (<code>HUB_URL</code>, default <code>https://spieli.app</code>: its <code>registry.json</code> and
+<code>federation-status.json</code>) and caches for a minute. So a new region appears on spieli.eu as
+soon as it is in the hub's registry, and the visitor's browser never leaves spieli.eu.</p>
+<ul>
+<li><strong>Name</strong> and <strong>colour</strong>: from the registry entry, the colour by the entry's position, so a
+  region keeps its colour when others are added after it.</li>
+<li><strong>Link</strong>: the entry's <code>site</code>, or the API's origin when the API sits at <code>/api</code>; <code>"site": false</code>
+  for a region without its own map (see <a href="../../reference/registry-json/#entry-fields"><code>registry.json</code></a>).</li>
+<li><strong>Pin on the phone</strong>: the centre of the region's <code>bbox</code> in the hub's status file, spread out a
+  little so distant members do not squeeze the rest into a corner.</li>
+<li><strong>Lights</strong>: green when the hub's last poll reached it, amber while it imports, red when it
+  did not answer; the hover text gives the playground count.</li>
+</ul>
+<p><code>SNAPSHOT</code> in <code>landing.html</code> is shown until the live list arrives, and instead of it when the
+hub cannot be reached. Refresh it when regions are added, so the first paint is close to the
+real list; nothing breaks when it is out of date.</p>
+<p>For the static preview above, put a copy of the two files into <code>/tmp/web/landing/federation/</code>
+(<code>registry.json</code>, and <code>federation-status.json</code> saved as <code>status.json</code>), or leave them out to see
+the snapshot.</p>
 <p><code>mkdocs serve</code> shows the docs in the theme, but without the start page and without Mermaid
 diagrams. Mermaid is fetched by the image build, pinned by checksum, and served from
 spieli.eu, so a reader's browser never contacts unpkg.com.</p>

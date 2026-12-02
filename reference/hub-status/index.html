@@ -3230,10 +3230,11 @@
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="w">      </span><span class="nt">"playground_count"</span><span class="p">:</span><span class="w"> </span><span class="mi">42</span><span class="p">,</span>
 <a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="w">      </span><span class="nt">"complete"</span><span class="p">:</span><span class="w"> </span><span class="mi">28</span><span class="p">,</span>
 <a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a><span class="w">      </span><span class="nt">"partial"</span><span class="p">:</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">"missing"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="p">}</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="w">      </span><span class="nt">"missing"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="w">      </span><span class="nt">"bbox"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mf">9.43</span><span class="p">,</span><span class="w"> </span><span class="mf">50.41</span><span class="p">,</span><span class="w"> </span><span class="mf">9.95</span><span class="p">,</span><span class="w"> </span><span class="mf">50.74</span><span class="p">]</span>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="p">}</span>
 </code></pre></div>
 <p><strong>Fields:</strong></p>
 <table>
@@ -3307,6 +3308,10 @@
 <tr>
 <td><code>backends.&lt;slug&gt;.impressum_url</code> / <code>privacy_url</code></td>
 <td>The backend's legal pages, from its <code>get_meta</code>. <code>null</code> when not configured.</td>
+</tr>
+<tr>
+<td><code>backends.&lt;slug&gt;.bbox</code></td>
+<td>The region's extent from its <code>get_meta</code>, <code>[minLon, minLat, maxLon, maxLat]</code> in WGS84. spieli.eu places the region's pin on its little phone map from it. <code>null</code> when down, during an import, or on anything that is not four numbers.</td>
 </tr>
 <tr>
 <td><code>backends.&lt;slug&gt;.has_legal</code></td>
