@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { shareOrCopy, copyText } from './share.js';
 
-const data = { title: 'Am Lagerfeld', url: 'https://spieli.eu/#W24871471' };
+const data = { title: 'Am Lagerfeld', url: 'https://spieli.app/#W24871471' };
 
 function env({ share, clipboard = true, execOk = true } = {}) {
   const log = { shared: [], copied: [] };

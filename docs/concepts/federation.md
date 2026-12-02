@@ -1,6 +1,6 @@
 # Federation: one map, many owners
 
-[spieli.eu](https://spieli.eu) shows playgrounds across Germany on one map. The map itself, the **hub**, holds none of them.
+[spieli.app](https://spieli.app) shows playgrounds across Germany on one map. The map itself, the **hub**, holds none of them.
 
 Every region comes from its own server, a **data-node**. The hub is little more than a list of those servers. When you open the map, your browser asks the data-nodes for the region you are looking at and puts the answers together on screen. Who runs a data-node, and where, makes no difference to the map: any server that speaks the same API can be on the list.
 
@@ -10,7 +10,7 @@ This page explains why spieli is built that way, and what follows from it. If yo
 
 ```mermaid
 flowchart TD
-    hub["hub (spieli.eu)<br/>app + a list of data-node addresses"]
+    hub["hub (spieli.app)<br/>app + a list of data-node addresses"]
     browser["your browser"]
     subgraph nodes["data-nodes"]
         hessen["Hessen"]
@@ -42,7 +42,7 @@ A data-node is run by someone who cares about that region: a local OpenStreetMap
 
 ### Joining gives you something, rather than taking something
 
-A data-node can also serve its own map under its own name (`data-node-ui`). Someone covering Austria could run `my-playground-map.at` for people there and appear on spieli.eu at the same time, from the same server and the same data. Taking part in the shared map does not mean giving up your own.
+A data-node can also serve its own map under its own name (`data-node-ui`). Someone covering Austria could run `my-playground-map.at` for people there and appear on spieli.app at the same time, from the same server and the same data. Taking part in the shared map does not mean giving up your own.
 
 ### Start small, grow from below
 
@@ -72,7 +72,7 @@ Once regions are run by different people, no single operator sees every region a
 
 ## How it runs today
 
-Honestly: spieli.eu is still mostly one person's server. At the time of writing, the hub and 15 German states run side by side as separate stacks on one VPS, operated by the project maintainer, with room left for the one re-import that runs at a time ([Sizing → Several regions on one host](../reference/sizing.md#several-regions-on-one-host)). The federation is real in the software, not yet in who runs it.
+Honestly: spieli.app is still mostly one person's server. At the time of writing, the hub and 15 German states run side by side as separate stacks on one VPS, operated by the project maintainer, with room left for the one re-import that runs at a time ([Sizing → Several regions on one host](../reference/sizing.md#several-regions-on-one-host)). The federation is real in the software, not yet in who runs it.
 
 That is a starting point, not the plan. Each state is already its own data-node with its own database and address, so handing one over to someone else, or adding a region from somewhere else, needs no change to spieli at all. That is what [Host a Region](../getting-started/host-a-region.md) is for.
 
@@ -88,7 +88,7 @@ Federation is not free of cost. It moves work outward:
 
 | I want to… | Go to… |
 |---|---|
-| Put my region on spieli.eu | [Host a Region](../getting-started/host-a-region.md) |
+| Put my region on spieli.app | [Host a Region](../getting-started/host-a-region.md) |
 | Run my own hub with several regions | [Federated Deployment](../ops/federated-deployment.md) |
 | Run many regions on one server | [Single-host Federation](../ops/single-host-federation.md) |
 | Know exactly how the hub talks to data-nodes | [Federation reference](../reference/federation.md) |

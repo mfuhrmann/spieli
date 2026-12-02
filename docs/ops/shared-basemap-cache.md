@@ -69,7 +69,7 @@ Defaults are sized for a shared cache rather than fifteen small ones: 16 GB, a 1
 Set a real `BASEMAP_CACHE_UA`. This container is the single client the tile server sees for the whole host, so it is the one that has to identify a contactable operator:
 
 ```bash
-BASEMAP_CACHE_UA='spieli/shared-basemap-cache (+https://spieli.eu; ops@example.org)'
+BASEMAP_CACHE_UA='spieli/shared-basemap-cache (+https://spieli.app; ops@example.org)'
 ```
 
 ### 2. Point each stack at it
