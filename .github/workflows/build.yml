@@ -542,7 +542,7 @@ jobs:
           # fetched by the browser. Panoramax stays because its thumbnail
           # endpoint redirects to a per-instance derivative host nginx cannot
           # follow (#863).
-          want "img-src 'self' data: https://api.panoramax.xyz;" "$O"
+          want "img-src 'self' data: https://api.panoramax.xyz https://panoramax.mapcomplete.org https://panoramax.openstreetmap.fr;" "$O"
           reject "wikimedia.org" "$O"
           reject "wiki.openstreetmap.org" "$O"
           # The viewer iframe is never proxied, so its host must remain framed.
