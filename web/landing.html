@@ -144,33 +144,37 @@ h2{font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(28px,4vw,44p
 .worm span{display:block;height:100%;transform:scaleX(var(--face,1))}
 .worm svg{display:block;width:100%;height:100%;animation:inch .6s steps(2) infinite;transform-origin:0 50%}
 .worm.turn span{animation:wormhop .3s steps(3)}
-.servers{display:grid;grid-template-columns:repeat(3,86px);column-gap:clamp(18px,3vw,30px);row-gap:70px;justify-content:center;padding-top:130px}
-.srv{position:relative;width:86px;text-align:center;color:#fff;font-size:13px;font-weight:800}
-.srv .box{position:relative;height:96px;background:#2b3644;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 8px 0;display:grid;gap:6px;align-content:start;transition:transform .1s steps(1)}
-.srv:hover .box{transform:translateY(-4px)}
-.srv .box i{display:block;height:14px;background:#3d4b5e;position:relative}
-.srv .box i::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;background:#5ee36b;animation:blink var(--b) steps(2) infinite}
-.srv:hover .box i::after{animation-duration:.2s}
-/* the browser in the middle: every server has its own wire into it, none into another server */
+.servers{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 14px;padding-top:56px;max-width:430px;margin:0 auto}
+.srv{position:relative;z-index:1;width:72px;text-align:center;color:#fff;font-size:11px;line-height:1.15;font-weight:800}
+.srv .box{position:relative;height:60px;background:#2b3644;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 6px 0;display:grid;gap:5px;align-content:start;transition:transform .1s steps(1)}
+.srv:hover .box,.srv:focus-within .box{transform:translateY(-4px)}
+.srv .box i{display:block;height:10px;background:#3d4b5e;position:relative}
+.srv .box i::after{content:"";position:absolute;right:3px;top:2px;width:6px;height:6px;background:#5ee36b;animation:blink var(--b) steps(2) infinite}
+.srv.importing .box i::after{background:#ffca28}
+.srv.down .box i::after{background:#e53935;animation:none;opacity:.8}
+.srv.down .box{background:#252d38}
+.srv:hover .box i::after,.srv:focus-within .box i::after{animation-duration:.2s}
+.srv .box b{position:absolute;left:6px;bottom:6px;width:14px;height:6px;background:var(--c)}
+.srv span,.srv a{display:block;margin-top:6px;text-shadow:2px 2px 0 var(--ink)}
+.srv a{text-decoration-thickness:2px;text-underline-offset:3px;padding:2px 0}
+.fed-sum{position:relative;z-index:1;margin:26px 0 0;text-align:center;color:#fff;font-weight:800;font-size:14px;text-shadow:2px 2px 0 var(--ink)}
+/* the browser in the middle: each server is wired to it, through one shared line; none to another server */
 .fed{position:relative}
 .fed .wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;shape-rendering:crispEdges}
 .fed .wires path{fill:none;stroke-linejoin:miter}
-.fed .wires .w-in{stroke:var(--c);stroke-width:2;opacity:.9;transition:opacity .15s}
-.fed .wires .w-in.on{opacity:1;stroke-width:4}
+.fed .wires .w-net{stroke:#6f7f93;stroke-width:2}
+.fed .wires .w-in{stroke:var(--c);stroke-width:4;visibility:hidden}
+.fed .wires .w-in.on{visibility:visible}
 .phone-cap{position:relative;margin:0 0 10px;text-align:center;color:#fff;font-weight:900;font-size:15px;text-shadow:2px 2px 0 var(--ink)}
 .phone{position:relative;z-index:1;margin:0 auto;width:156px;height:196px;background:#2b3644;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:6px 8px 16px;display:flex;flex-direction:column;gap:5px}
 .phone>b{color:#fff;font-size:13px;text-align:center;line-height:1}
 .phone::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:4px;margin-left:-9px;background:#3d4b5e}
 .scr{position:relative;flex:1;background:#cfe9b5;overflow:hidden}
 .scr>svg.land{position:absolute;inset:0;width:100%;height:100%}
-.scr .mp{position:absolute;width:16px;height:21px;translate:-50% -100%;filter:drop-shadow(1px 1px 0 var(--ink))}
+.scr .mp{position:absolute;width:var(--pw,16px);height:calc(var(--pw,16px)*9/7);translate:-50% -100%;filter:drop-shadow(1px 1px 0 var(--ink))}
+.scr .mp.off{opacity:.35}
 .scr .mp.pop{animation:pop .45s steps(3)}
-.servers{position:relative}
-.srv{z-index:1}
-.srv .box b{position:absolute;left:8px;bottom:8px;width:16px;height:8px;background:var(--c)}
 @keyframes pop{40%{transform:translateY(-9px) scale(1.15)}}
-.srv span,.srv a{display:block;margin-top:8px;text-shadow:2px 2px 0 var(--ink)}
-.srv a{text-decoration-thickness:2px;text-underline-offset:3px;padding:4px 0}
 .cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
 footer{position:relative;background:var(--ink);color:#e9eef5;padding:48px max(5vw,16px) 36px}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
@@ -304,6 +308,7 @@ footer li a{display:inline-block;padding:6px 0;text-decoration-thickness:2px;tex
       <p class="phone-cap" data-t="fedPhone"></p>
       <div class="phone" aria-hidden="true"><b class="px">spieli</b><div class="scr" id="scr"><svg class="land" viewBox="0 0 32 40" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#8cc8f0" d="M0 6h6v2h3v2h2v3h-2v2H5v-2H0zM22 30h4v2h3v2h3v2h-4v-2h-3v-2h-3z"/><path fill="#fff" d="M0 21h32v1H0zM14 0h1v40h-1zM15 30h17v1H15z"/><path fill="#b5dc98" d="M3 26h6v5H3zM20 8h6v4h-6zM25 17h4v3h-4z"/></svg></div></div>
       <div class="servers" id="srv"></div>
+      <p class="fed-sum" id="fedsum"></p>
     </div>
   </div>
 </section>
@@ -338,6 +343,10 @@ const T = {
     fedP: 'spieli hat keine zentrale Datenbank. Jede Region kommt von einem eigenen Server, oft betrieben von Leuten vor Ort. Dein Browser setzt sie zu einer Karte zusammen.',
     fedP2: 'Du willst deine Stadt oder dein Land dazuholen? Ein kleiner Server reicht.',
     fedPhone: 'Dein Browser macht daraus eine Karte',
+    fedSum: '{n} Server · {p} Spielplätze',
+    fedCount: '{p} Spielplätze',
+    fedImporting: 'lädt gerade neue Daten',
+    fedDown: 'gerade nicht erreichbar',
     fedLink: 'Region betreiben',
     trust: 'Ehrenamtlich. Keine Werbung. Kein Tracking.',
     links: [['Zur App', 'https://spieli.app'], ['Anleitung', '/docs/user-guide/'], ['Poster zum Ausdrucken', '/docs/user-guide/#print-a-poster'], ['Dokumentation', '/docs/'], ['Quellcode', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Datenschutz', 'https://spieli.app/legal/datenschutz']],
@@ -359,6 +368,10 @@ const T = {
     fedP: 'spieli has no central database. Each region comes from its own server, often run by people who live there. Your browser puts them together into one map.',
     fedP2: 'Want to bring in your town or country? One small server is enough.',
     fedPhone: 'Your browser makes them one map',
+    fedSum: '{n} servers · {p} playgrounds',
+    fedCount: '{p} playgrounds',
+    fedImporting: 'loading new data right now',
+    fedDown: 'not reachable right now',
     fedLink: 'Host a region',
     trust: 'Volunteer-run. No ads. No tracking.',
     links: [['Open the app', 'https://spieli.app'], ['User guide', '/docs/user-guide/'], ['Poster to print', '/docs/user-guide/#print-a-poster'], ['Documentation', '/docs/'], ['Source code', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Imprint', 'https://spieli.app/legal/impressum'], ['Privacy', 'https://spieli.app/legal/datenschutz']],
@@ -380,6 +393,10 @@ const T = {
     fedP: 'spieli nemá centrálnu databázu. Každý región pochádza z vlastného servera, ktorý často prevádzkujú ľudia priamo z danej oblasti. Váš prehliadač ich spojí do jednej mapy.',
     fedP2: 'Chcete pridať svoje mesto alebo krajinu? Stačí jeden malý server.',
     fedPhone: 'Váš prehliadač z nich spraví jednu mapu',
+    fedSum: 'Servery: {n} · Ihriská: {p}',
+    fedCount: 'Ihriská: {p}',
+    fedImporting: 'práve načítava nové dáta',
+    fedDown: 'momentálne nedostupný',
     fedLink: 'Váš región na mape',
     trust: 'Dobrovoľnícky. Bez reklám. Bez sledovania.',
     links: [['Do aplikácie', 'https://spieli.app'], ['Návod', '/docs/user-guide/'], ['Plagát na vytlačenie', '/docs/user-guide/#print-a-poster'], ['Dokumentácia', '/docs/'], ['Zdrojový kód', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Ochrana súkromia', 'https://spieli.app/legal/datenschutz']],
@@ -392,9 +409,33 @@ const ICON = {
   eye: '<path fill="#10243a" d="M2 2h5v1H2zM1 3h7v1H1zM0 4h9v1H0zM1 5h7v1H1zM2 6h5v1H2z"/><path fill="#fff" d="M2 4h5v1H2z"/><path fill="#5ac8fa" d="M3 3h3v3H3z"/><path fill="#10243a" d="M4 4h1v1H4zM0 8h1v1H0zM1 7h1v1H1zM7 1h1v1H7zM8 0h1v1H8z"/>',
   globe: '<path fill="#5ac8fa" d="M2 0h5v1H2zM1 1h7v1H1zM0 2h9v5H0zM1 7h7v1H1zM2 8h5v1H2z"/><path fill="#67bf5c" d="M2 1h2v2H2zM1 3h3v2H1zM5 3h2v1H5zM5 4h3v2H5zM2 6h2v1H2zM6 7h1v1H6z"/>',
 };
-/* a region that also runs its own map gets a link to it */
-/* name, link, colour, pin position on the phone map (% of the screen) */
-const REGIONS = [['Hessen', 'https://hessen.spieli.osm-fulda.de', '#e53935', 36, 52], ['Berlin', 'https://berlin.spieli.osm-fulda.de', '#3d8fd6', 62, 34], ['Košice', 'https://hojdy.sk', '#ffca28', 86, 88], ['Hamburg', 'https://hamburg.spieli.osm-fulda.de', '#5ee36b', 40, 22], ['Sachsen', 'https://sachsen.spieli.osm-fulda.de', '#f08c2e', 64, 56], ['Saarland', 'https://saarland.spieli.osm-fulda.de', '#f48fb1', 14, 66]];
+/* The server row shows the regions the hub actually has (#1112): /federation/registry.json and
+   /federation/status.json are spieli.app's registry.json and federation-status.json, fetched and
+   cached by this site's own server (oci/site/site.conf.template), so the visitor's browser talks to
+   spieli.eu only. Until they arrive, or if they never do, the snapshot below stands in.
+   Each entry: slug, name, link to the region's own map (null: none), centre [lon, lat]. */
+const SNAPSHOT = [
+  ["hessen", "Hessen", "https://hessen.spieli.osm-fulda.de", 9.0, 50.53],
+  ["bawue", "Baden-Württemberg", null, 9.0, 48.66],
+  ["berlin", "Berlin", "https://berlin.spieli.osm-fulda.de", 13.42, 52.51],
+  ["bremen", "Bremen", "https://bremen.spieli.osm-fulda.de", 8.74, 53.3],
+  ["hamburg", "Hamburg", "https://hamburg.spieli.osm-fulda.de", 9.21, 53.71],
+  ["saarland", "Saarland", "https://saarland.spieli.osm-fulda.de", 6.88, 49.38],
+  ["thueringen", "Thüringen", "https://thueringen.spieli.osm-fulda.de", 11.27, 50.93],
+  ["brandenburg", "Brandenburg", "https://brandenburg.spieli.osm-fulda.de", 13.02, 52.46],
+  ["mv", "Mecklenburg-Vorpommern", "https://mv.spieli.osm-fulda.de", 12.5, 54.0],
+  ["niedersachsen", "Niedersachsen", "https://niedersachsen.spieli.osm-fulda.de", 8.97, 52.72],
+  ["sachsen-anhalt", "Sachsen-Anhalt", "https://sachsen-anhalt.spieli.osm-fulda.de", 11.87, 51.99],
+  ["sachsen", "Sachsen", "https://sachsen.spieli.osm-fulda.de", 13.46, 50.93],
+  ["rlp", "Rheinland-Pfalz", "https://rlp.spieli.osm-fulda.de", 7.31, 49.95],
+  ["sh", "Schleswig-Holstein", "https://sh.spieli.osm-fulda.de", 9.6, 54.23],
+  ["bayern", "Bayern", "https://bayern.spieli.osm-fulda.de", 11.41, 48.92],
+  ["nrw", "Nordrhein-Westfalen", "https://nrw.spieli.osm-fulda.de", 7.66, 51.43],
+  ["kosice", "Košice", "https://hojdy.sk", 21.24, 48.7]
+];
+/* one colour per region, by its place in the registry, so a region keeps its colour */
+const COLOURS = ['#e53935', '#3d8fd6', '#ffca28', '#5ee36b', '#f08c2e', '#f48fb1', '#a77ee8', '#26c6da', '#c6e04a', '#ff7f6e', '#7fe0c0', '#e6c79c', '#5c7cfa', '#e055b0', '#8fd0ff', '#ffe082', '#4db6ac', '#ef9a9a'];
+let REGIONS = [];
 const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -425,6 +466,7 @@ function render() {
   /* the docs start page follows the language chosen here */
   for (const a of document.querySelectorAll('a[href$="/docs/"], a[href*="/docs/?lang="]')) a.href = a.href.split('?')[0] + `?lang=${lang}`;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+  if (REGIONS.length) labelServers();
 }
 for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => { lang = b.dataset.lang; render(); });
 
@@ -480,73 +522,160 @@ for (const st of document.querySelectorAll('.stones')) for (let i = 0; i < 34; i
   s.style.cssText = `left:${rnd() * 100}%;top:${4 + rnd() * 94}%;width:${w}px;height:${w > 16 ? 16 : 8}px`;
   st.append(s);
 }
-$('#srv').innerHTML = REGIONS.map(([r, url, c], i) => `<div class="srv" style="--c:${c}" data-i="${i}"><div class="box" aria-hidden="true">${'<i></i>'.repeat(3).replace(/<i>/g, () => `<i style="--b:${.6 + rnd() * 1.4}s">`)}<b></b></div>${url ? `<a href="${url}">${r}</a>` : `<span>${r}</span>`}</div>`).join('');
 /* one pin per region on the phone's map, roughly where the region lies */
 const PIN = c => `<svg class="mp" viewBox="0 0 7 9" shape-rendering="crispEdges"><path fill="${c}" d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v3H0zM1 5h5v1H1zM2 6h3v1H2zM3 7h1v2H3z"/><path fill="#fff" d="M3 2h1v2H3z"/></svg>`;
-$('#scr').insertAdjacentHTML('beforeend', REGIONS.map(([, , c, x, y]) => PIN(c).replace('class="mp"', `class="mp" style="left:${x}%;top:${y}%"`)).join(''));
-const mps = [...document.querySelectorAll('#scr .mp')];
-const popPin = i => { const m = mps[i]; m.classList.remove('pop'); void m.getBoundingClientRect(); m.classList.add('pop'); };
+const srvEl = $('#srv'), scrEl = $('#scr'), wiresEl = $('#wires'), NS = 'http://www.w3.org/2000/svg';
+let mps = [], wires = [], packets = [];
+const popPin = i => { const m = mps[i]; if (!m) return; m.classList.remove('pop'); void m.getBoundingClientRect(); m.classList.add('pop'); };
+const light = (i, on) => { wires[i]?.inner.classList.toggle('on', on); if (on) popPin(i); };
 
-/* wires: from each server's top, through the gaps, onto its own height on the bus, into the phone */
-const wiresEl = $('#wires'), NS = 'http://www.w3.org/2000/svg';
-let wires = [];
+/* a region's own map: `site` in its registry entry (false: none), else its API's origin when
+   the API sits at /api, the usual layout. Only http(s) links are taken. */
+function siteOf(e) {
+  if (e.site === false) return null;
+  const api = String(e.url || '').trim().replace(/\/+$/, '');
+  const raw = typeof e.site === 'string' ? e.site : /\/api$/.test(api) ? api.slice(0, -4) : null;
+  try { const u = new URL(raw); return /^https?:$/.test(u.protocol) ? u.href : null; } catch { return null; }
+}
+
+/* the pins keep the regions' order east-west and north-south, but spread out: half by position,
+   half by rank, so the federation's far-off members do not squeeze the rest into a corner */
+function placePins(list) {
+  const pts = list.filter(r => r.lon != null);
+  const spread = (k, v) => {
+    const vs = pts.map(r => r[k]).sort((a, b) => a - b), lo = vs[0], hi = vs[vs.length - 1];
+    return ((hi > lo ? (v - lo) / (hi - lo) : .5) + (vs.length > 1 ? vs.indexOf(v) / (vs.length - 1) : .5)) / 2;
+  };
+  list.forEach((r, i) => {
+    if (r.lon == null) { r.x = 14 + (i * 41 % 72); r.y = 26 + (i * 29 % 66); return; }
+    r.x = 12 + spread('lon', r.lon) * 76; r.y = 24 + (1 - spread('lat', r.lat)) * 70;
+  });
+}
+
+function labelServers() {
+  const t = T[lang], nf = new Intl.NumberFormat(lang);
+  [...srvEl.children].forEach((d, i) => {
+    const r = REGIONS[i];
+    d.title = r.state === 'down' ? `${r.name}: ${t.fedDown}` : r.state === 'importing' ? `${r.name}: ${t.fedImporting}`
+      : r.count != null ? `${r.name}: ${t.fedCount.replace('{p}', nf.format(r.count))}` : r.name;
+  });
+  const total = REGIONS.reduce((s, r) => s + (r.count || 0), 0);
+  $('#fedsum').textContent = total ? t.fedSum.replace('{n}', REGIONS.length).replace('{p}', nf.format(total)) : '';
+}
+
+/* a name too long for its server gets smaller, down to 9px, rather than broken mid-word */
+function fitLabels() {
+  for (const el of srvEl.querySelectorAll('a, span')) {
+    el.style.fontSize = '';
+    for (let px = 11; el.scrollWidth > el.clientWidth && px > 9; ) el.style.fontSize = `${px -= .5}px`;
+  }
+}
+
+function setRegions(list) {
+  REGIONS = list;
+  placePins(list);
+  srvEl.replaceChildren(...list.map((r, i) => {
+    const d = document.createElement('div');
+    d.className = `srv ${r.state}`;
+    d.style.setProperty('--c', r.c);
+    d.innerHTML = `<div class="box" aria-hidden="true">${'<i></i><i></i>'.replace(/<i>/g, () => `<i style="--b:${(.6 + rnd() * 1.4).toFixed(2)}s">`)}<b></b></div>`;
+    const name = document.createElement(r.site ? 'a' : 'span');
+    if (r.site) name.href = r.site;
+    name.textContent = r.name;
+    d.append(name);
+    d.addEventListener('pointerenter', () => light(i, true));
+    d.addEventListener('pointerleave', () => light(i, false));
+    d.addEventListener('focusin', () => light(i, true));
+    d.addEventListener('focusout', () => light(i, false));
+    return d;
+  }));
+  for (const m of scrEl.querySelectorAll('.mp')) m.remove();
+  scrEl.style.setProperty('--pw', list.length > 8 ? '11px' : '16px');
+  scrEl.insertAdjacentHTML('beforeend', list.map(r => PIN(r.c).replace('class="mp"',
+    `class="mp${r.state === 'down' ? ' off' : ''}" style="left:${r.x.toFixed(1)}%;top:${r.y.toFixed(1)}%;z-index:${Math.round(r.y)}"`)).join(''));
+  mps = [...scrEl.querySelectorAll('.mp')];
+  packets = list.map((r, i) => ({ p: -40 - i * 90, v: 80 + (i * 37 % 60) }));
+  labelServers();
+  fitLabels();
+  drawWires();
+}
+
+/* wires: one shared line from the phone down through the gaps; each row of servers hangs off
+   its own rail, each server off the rail above it. A packet runs the whole way, server to phone */
 function drawWires() {
   const F = $('#fed').getBoundingClientRect(), P = $('.phone').getBoundingClientRect();
   const sn = v => Math.round(v / 2) * 2;
-  const boxes = [...document.querySelectorAll('.srv .box')].map(b => { const r = b.getBoundingClientRect(); return { l: r.left - F.left, r: r.right - F.left, t: r.top - F.top }; });
-  const top0 = Math.min(...boxes.map(b => b.t));
-  const lefts = [...new Set(boxes.map(b => Math.round(b.l)))].sort((a, b) => a - b);
-  const gap = lefts.length > 1 ? lefts[1] - lefts[0] - (boxes[0].r - boxes[0].l) : 24;
-  const pb = P.bottom - F.top, pl = P.left - F.left, pw = P.width;
-  const ws = boxes.map((b, i) => {
-    const c = lefts.indexOf(Math.round(b.l)), lower = b.t > top0 + 5;
-    const x = lower ? (c < lefts.length / 2 ? b.l - gap / 2 : b.r + gap / 2) : (b.l + b.r) / 2;
-    return { i, b, lower, x };
-  });
-  const n = ws.length;
-  [...ws].sort((a, b) => a.x - b.x).forEach((w, k) => w.e = pl + 18 + k * (pw - 36) / (n - 1));
-  [...ws].sort((a, b) => Math.abs(b.x - b.e) - Math.abs(a.x - a.e)).forEach((w, k) => w.y = pb + 16 + k * (top0 - pb - 34) / (n - 1));
+  /* the .srv, not its .box: the box lifts on hover */
+  const boxes = [...srvEl.children].map(s => { const r = s.getBoundingClientRect(); return { l: r.left - F.left, r: r.right - F.left, t: Math.round(r.top - F.top) }; });
   wiresEl.innerHTML = '';
-  wires = ws.map(w => {
-    const cx = (w.b.l + w.b.r) / 2;
-    const d = w.lower
-      ? `M${sn(cx)} ${sn(w.b.t)}V${sn(w.b.t - 16)}H${sn(w.x)}V${sn(w.y)}H${sn(w.e)}V${sn(pb)}`
-      : `M${sn(w.x)} ${sn(w.b.t)}V${sn(w.y)}H${sn(w.e)}V${sn(pb)}`;
-    const c = REGIONS[w.i][2];
-    const g = document.createElementNS(NS, 'g');
-    g.innerHTML = `<path d="${d}" stroke="#10243a" stroke-width="6"/><path class="w-in" d="${d}" style="--c:${c}"/><rect width="10" height="10" fill="${c}" stroke="#10243a" stroke-width="2" visibility="hidden"/>`;
-    wiresEl.append(g);
-    const path = g.children[1];
-    return { i: w.i, path, inner: path, pkt: g.children[2], len: path.getTotalLength() };
-  }).sort((a, b) => a.i - b.i);
+  wires = [];
+  if (!boxes.length) return;
+  const rows = [...new Set(boxes.map(b => b.t))].sort((a, b) => a - b);
+  const first = boxes.filter(b => b.t === rows[0]).sort((a, b) => a.l - b.l);
+  const pc = P.left - F.left + P.width / 2, pb = P.bottom - F.top;
+  /* through the gap nearest the phone's middle, so the line never crosses a server */
+  const tx = rows.length > 1 && first.length > 1
+    ? first.slice(1).map((b, k) => (first[k].r + b.l) / 2).reduce((a, g) => Math.abs(g - pc) < Math.abs(a - pc) ? g : a)
+    : pc;
+  const ds = boxes.map(b => `M${sn((b.l + b.r) / 2)} ${sn(b.t)}V${sn(b.t - 12)}H${sn(tx)}V${sn(pb)}`);
+  const layer = cls => { const g = document.createElementNS(NS, 'g'); g.innerHTML = ds.map(d => `<path class="${cls}" d="${d}"/>`).join(''); wiresEl.append(g); return [...g.children]; };
+  layer('w-out').forEach(p => p.setAttribute('style', 'stroke:#10243a;stroke-width:6'));
+  layer('w-net');
+  const inner = layer('w-in');
+  const pk = document.createElementNS(NS, 'g');
+  pk.innerHTML = REGIONS.map(r => `<rect width="8" height="8" fill="${r.c}" stroke="#10243a" stroke-width="2" visibility="hidden"/>`).join('');
+  wiresEl.append(pk);
+  wires = inner.map((path, i) => { path.style.setProperty('--c', REGIONS[i].c); return { inner: path, pkt: pk.children[i], len: path.getTotalLength() }; });
 }
-drawWires();
 new ResizeObserver(drawWires).observe($('#fed'));
-document.fonts.ready.then(drawWires);
-/* hovering a server lights its wire and its pin */
-for (const s of document.querySelectorAll('.srv')) {
-  const i = +s.dataset.i;
-  s.addEventListener('pointerenter', () => { wires[i]?.inner.classList.add('on'); popPin(i); });
-  s.addEventListener('pointerleave', () => wires[i]?.inner.classList.remove('on'));
-}
-/* packets travel up each wire, each at its own pace; arriving, they make their pin hop */
+document.fonts.ready.then(() => { fitLabels(); drawWires(); });
+
+/* packets travel up each wire, each at its own pace; arriving, they make their pin hop.
+   A server that is down sends nothing */
 if (!reduced) {
-  const st = REGIONS.map((_, i) => ({ p: -40 - i * 70, v: 70 + (i * 37 % 50) }));
   let last = performance.now();
   const tick = now => {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
-    wires.forEach(w => {
-      const s = st[w.i]; s.p += s.v * dt;
-      if (s.p >= w.len) { popPin(w.i); s.p = -(60 + Math.random() * 220); }
+    wires.forEach((w, i) => {
+      const s = packets[i];
+      if (!s || REGIONS[i].state === 'down') { w.pkt.setAttribute('visibility', 'hidden'); return; }
+      s.p += s.v * dt;
+      if (s.p >= w.len) { popPin(i); s.p = -(150 + Math.random() * 600); }
       if (s.p < 0) { w.pkt.setAttribute('visibility', 'hidden'); return; }
-      const pt = w.path.getPointAtLength(s.p);
-      w.pkt.setAttribute('x', Math.round(pt.x / 2) * 2 - 5); w.pkt.setAttribute('y', Math.round(pt.y / 2) * 2 - 5);
+      const pt = w.inner.getPointAtLength(s.p);
+      w.pkt.setAttribute('x', Math.round(pt.x / 2) * 2 - 4); w.pkt.setAttribute('y', Math.round(pt.y / 2) * 2 - 4);
       w.pkt.setAttribute('visibility', 'visible');
     });
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
+
+const byName = (a, b) => a.name.localeCompare(b.name, 'de');
+setRegions(SNAPSHOT.map(([slug, name, site, lon, lat], i) => ({ slug, name, site, lon, lat, c: COLOURS[i % COLOURS.length], state: '', count: null })).sort(byName));
+
+/* then the live list: the registry says who is there, the hub's poll how each one is doing */
+const getJSON = f => fetch(`/federation/${f}.json`).then(r => r.ok ? r.json() : Promise.reject(new Error(`${f}: ${r.status}`)));
+Promise.all([getJSON('registry'), getJSON('status').catch(() => null)]).then(([reg, status]) => {
+  const entries = (Array.isArray(reg) ? reg : reg?.instances || []).filter(e => e && typeof e.url === 'string' && e.url.trim());
+  if (!entries.length) return;
+  const snap = new Map(SNAPSHOT.map(s => [s[0], s]));
+  const polled = new Map(Object.values(status?.backends || {}).map(b => [b.url, b]));
+  const num = v => typeof v === 'number' && isFinite(v);
+  const list = entries.map((e, i) => {
+    const url = e.url.trim().replace(/\/+$/, ''), b = polled.get(url), s = snap.get(e.slug);
+    const box = b?.bbox, cen = Array.isArray(e.centroid) && e.centroid.every(num) ? e.centroid : null;
+    const [lon, lat] = Array.isArray(box) && box.length === 4 && box.every(num) ? [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]
+      : s ? [s[3], s[4]] : cen || [null, null];
+    let host = url; try { host = new URL(url).hostname; } catch {}
+    const name = typeof e.name === 'string' && e.name.trim() ? e.name.trim() : typeof e.slug === 'string' && e.slug ? e.slug : host;
+    return { slug: e.slug, name, site: siteOf(e), lon, lat, c: COLOURS[i % COLOURS.length],
+      state: !b ? '' : !b.up ? 'down' : b.importing ? 'importing' : '', count: b && num(b.playground_count) ? b.playground_count : null };
+  }).sort(byName);
+  const key = l => JSON.stringify(l.map(r => [r.name, r.site, r.c, r.state, r.lon, r.lat]));
+  if (key(list) === key(REGIONS)) { REGIONS.forEach((r, i) => { r.count = list[i].count; }); labelServers(); }
+  else setRegions(list);
+}).catch(() => { /* the snapshot stays */ });
 
 /* night follows the visitor's clock: dark from dusk to dawn. Sunrise and sunset in
    local clock time for central Europe (about 50° N), one pair per month, with dawn and dusk added.

@@ -12,7 +12,7 @@ not part of spieli releases.
 | Docs theme: header, footer, colours, fonts, word mark | `web/docs-theme/` (`custom_dir` in `mkdocs.yml`) |
 | Sprites shared by both pages, taken from the poster | `web/sprites.svg.part` |
 | Builds the two pages | `web/build.py` |
-| Image | `oci/site/Dockerfile`, `oci/site/nginx.conf` |
+| Image | `oci/site/Dockerfile`, `oci/site/site.conf.template` |
 | CI: build on every pull request, push `:latest` on every merge to `main` | `.github/workflows/site.yml` |
 | Running it | `deploy/site/` (compose file and Traefik routes) |
 
@@ -28,6 +28,31 @@ python3 -m http.server -d /tmp/web/landing      # the docs start page links into
 Both pages are translated (de, en, sk) in the dictionary `T` at the bottom of each file and
 pick their language like the app. The docs themselves stay English. Both turn to night by the
 visitor's clock; `?night=1` and `?night=0` force it.
+
+## The server row
+
+The landing page's "many small servers" section shows the regions the hub actually has. It
+reads `/federation/registry.json` and `/federation/status.json`, which the site's own nginx
+fetches from the hub (`HUB_URL`, default `https://spieli.app`: its `registry.json` and
+`federation-status.json`) and caches for a minute. So a new region appears on spieli.eu as
+soon as it is in the hub's registry, and the visitor's browser never leaves spieli.eu.
+
+- **Name** and **colour**: from the registry entry, the colour by the entry's position, so a
+  region keeps its colour when others are added after it.
+- **Link**: the entry's `site`, or the API's origin when the API sits at `/api`; `"site": false`
+  for a region without its own map (see [`registry.json`](../reference/registry-json.md#entry-fields)).
+- **Pin on the phone**: the centre of the region's `bbox` in the hub's status file, spread out a
+  little so distant members do not squeeze the rest into a corner.
+- **Lights**: green when the hub's last poll reached it, amber while it imports, red when it
+  did not answer; the hover text gives the playground count.
+
+`SNAPSHOT` in `landing.html` is shown until the live list arrives, and instead of it when the
+hub cannot be reached. Refresh it when regions are added, so the first paint is close to the
+real list; nothing breaks when it is out of date.
+
+For the static preview above, put a copy of the two files into `/tmp/web/landing/federation/`
+(`registry.json`, and `federation-status.json` saved as `status.json`), or leave them out to see
+the snapshot.
 
 `mkdocs serve` shows the docs in the theme, but without the start page and without Mermaid
 diagrams. Mermaid is fetched by the image build, pinned by checksum, and served from

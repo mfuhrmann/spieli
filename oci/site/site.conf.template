@@ -1,8 +1,13 @@
 # spieli's website, spieli.eu:
 #   /        the landing page (web/landing.html)
 #   /docs/   the MkDocs documentation, with web/docs-start.html as its start page
-# Nothing here proxies or redirects: old hub links on spieli.eu are deliberately not
-# forwarded to spieli.app (decided with the domain move, #1110), so an unknown path is a 404.
+#   /federation/registry.json, /federation/status.json
+#            the hub's region list and health, for the landing page's server row (#1112)
+# Old hub links on spieli.eu are deliberately not forwarded to spieli.app (decided with the
+# domain move, #1110), so an unknown path is a 404.
+#
+# A template: the nginx image's entrypoint fills in HUB_URL and NGINX_LOCAL_RESOLVERS (set in
+# the Dockerfile) and writes it to /etc/nginx/conf.d/, which is a tmpfs in deploy/site/compose.yml.
 
 access_log off;
 log_not_found off;
@@ -16,13 +21,19 @@ map $sent_http_content_type $site_cache {
     ~^image/                 "public, max-age=86400";
 }
 
+proxy_cache_path /var/cache/nginx/federation levels=1 keys_zone=federation:1m max_size=4m inactive=7d use_temp_path=off;
+map $uri $hub_file {
+    /federation/registry.json  /registry.json;
+    /federation/status.json    /federation-status.json;
+}
+
 server {
     listen 80 default_server;
     server_name spieli.eu;
     root /usr/share/nginx/site;
 
     # add_header in a location replaces the server's, so each block carries the full set.
-    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Cache-Control $site_cache always;
@@ -31,6 +42,40 @@ server {
     location = /docs { return 301 /docs/; }
     location ~* \.ttf$ { default_type font/ttf; try_files $uri =404; }
     location / { try_files $uri =404; }
+
+    # Fetched by this server, so the visitor's browser talks to spieli.eu only, and the hub
+    # sees this server, never the visitor: no request header is passed on. Cached for a
+    # minute and served stale while the hub is unreachable; with nothing at all the page
+    # keeps its built-in snapshot. A variable in proxy_pass makes nginx resolve the hub at
+    # request time, so a hub that is down when this container starts does not stop it.
+    location ~ ^/federation/(registry|status)\.json$ {
+        resolver ${NGINX_LOCAL_RESOLVERS} valid=300s ipv6=off;
+        resolver_timeout 3s;
+        set $hub ${HUB_URL};
+        proxy_pass $hub$hub_file;
+        proxy_pass_request_headers off;
+        proxy_pass_request_body off;
+        proxy_ssl_server_name on;
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_ssl_verify_depth 3;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 5s;
+        proxy_cache federation;
+        proxy_cache_valid 200 60s;
+        proxy_cache_valid any 10s;
+        proxy_cache_use_stale error timeout updating http_500 http_502 http_503 http_504;
+        proxy_cache_background_update on;
+        proxy_cache_lock on;
+        proxy_ignore_headers Cache-Control Expires Set-Cookie Vary;
+        proxy_hide_header Set-Cookie;
+        proxy_hide_header Cache-Control;
+        proxy_hide_header Expires;
+        proxy_hide_header Content-Security-Policy;
+        proxy_hide_header Content-Security-Policy-Report-Only;
+        add_header Cache-Control "no-cache" always;
+        add_header X-Content-Type-Options "nosniff" always;
+    }
 
     # Material: the search index is fetched, its worker is a same-origin file; Mermaid
     # (only on pages with a diagram) is served from here too. The Weblate badge on the
