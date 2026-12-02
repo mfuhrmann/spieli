@@ -61,7 +61,8 @@
     "noPhotos": "No photos yet.",
     "fullscreen": "Show fullscreen",
     "loadViewer": "Show street-level photo",
-    "loadViewerHint": "Opens the interactive Panoramax viewer, which sets its own cookies"
+    "loadViewerHint": "Shows the photo. A 360° photo opens in the interactive Panoramax viewer, which sets its own cookies",
+    "openInPanoramax": "Open in Panoramax"
   },
   "search": {
     "placeholder": "Search …",

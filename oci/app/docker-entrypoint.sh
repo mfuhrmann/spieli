@@ -1742,20 +1742,21 @@ EXTROW_NOTES
         # the thumbnail endpoint redirects to a per-instance derivative host
         # nginx cannot follow, and the viewer is an iframe that must not be
         # served from this origin. They differ in WHEN they are contacted --
-        # the thumbnail on selection, the viewer only on activation (#852).
+        # the thumbnail on selection, the photo itself on activation, and the
+        # viewer only on activating a 360-degree photo (#852, #1098).
         cat >> "$EXT_ROWS_FILE" <<'EXTROW_PXTHUMB'
       <tr>
         <td><a href="https://panoramax.xyz/" target="_blank" rel="noopener">Panoramax</a><br><code>api.panoramax.xyz</code></td>
-        <td>Vorschaubilder der Fotos auf Straßenebene</td>
-        <td>Beim Auswählen eines Spielplatzes, zu dem Fotos vorliegen</td>
+        <td>Fotos auf Straßenebene: Vorschaubilder und das geöffnete Foto</td>
+        <td>Vorschaubilder beim Auswählen eines Spielplatzes, zu dem Fotos vorliegen; das Foto selbst, wenn Sie es öffnen</td>
         <td>IP-Adresse, User-Agent, Kennung des abgerufenen Fotos. Ein Referer wird nicht übertragen (<code>referrerpolicy="no-referrer"</code>)</td>
       </tr>
 EXTROW_PXTHUMB
         cat >> "$EXT_ROWS_FILE" <<'EXTROW_PXVIEWER'
       <tr>
         <td><a href="https://panoramax.xyz/" target="_blank" rel="noopener">Panoramax</a> — Betrachter<br><code>api.panoramax.xyz</code></td>
-        <td>Anzeige der Fotos auf Straßenebene</td>
-        <td>Erst wenn Sie die Vorschau ausdrücklich aktivieren. Beim bloßen Auswählen eines Spielplatzes wird nur das Vorschaubild geladen, nicht der Betrachter</td>
+        <td>Anzeige von 360°-Fotos</td>
+        <td>Erst wenn Sie ein 360°-Foto öffnen. Andere Fotos werden als Bild angezeigt, ohne Betrachter; beim bloßen Auswählen eines Spielplatzes wird nur das Vorschaubild geladen</td>
         <td>IP-Adresse, User-Agent, Kennung des abgerufenen Fotos. Ein Referer wird nicht übertragen (<code>referrerpolicy="no-referrer"</code>). Der Betrachter wird als <code>&lt;iframe&gt;</code> eingebettet, Panoramax erhält damit einen eigenen Browser-Kontext auf dieser Seite und kann dort eigene Daten speichern. Dieser Betrachter wird bewusst nicht über diese Instanz ausgeliefert: eine vollständige fremde Anwendung von dieser Herkunft auszuliefern würde ihr Zugriff auf die Daten dieser Website geben</td>
       </tr>
 EXTROW_PXVIEWER

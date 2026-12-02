@@ -1,9 +1,8 @@
 <script>
-  import { onMount } from 'svelte';
-  import { modal } from '../stores/modalOpen.js';
   import { objDevices, objFitnessStation } from '../lib/objPlaygroundEquipment.js';
   import { deviceLabel, humanizeTagValue } from '../lib/deviceLabel.js';
-  import { panoramaxThumbUrl, panoramaxViewerUrl, panoramaxUuidsFromTags } from '../lib/panoramax.js';
+  import { panoramaxThumbUrl, panoramaxUuidsFromTags } from '../lib/panoramax.js';
+  import PanoramaxPhotoDialog from './PanoramaxPhotoDialog.svelte';
   import { objColors } from '../lib/vectorStyles.js';
   import { getEquipmentAttributesFromProps } from '../lib/equipmentAttributes.js';
   import { themeOf, themeIcon, themeName } from '../lib/playgroundThemes.js';
@@ -101,21 +100,10 @@
     return uuids;
   }
 
-  // Panoramax fullscreen modal for device photos
+  // The device photo opens in the shared photo dialog (#1098), which handles
+  // Esc (without closing the panel underneath) and focus.
   let modalUuid = null;
-
-  // Esc closes the device photo, as it does every other dialog (#758). Capture
-  // phase + stopImmediatePropagation, like CommonsGallery, so the same press
-  // does not also close the playground panel underneath.
-  function onModalKeydown(e) {
-    if (modalUuid && e.key === 'Escape') { e.stopImmediatePropagation(); modalUuid = null; }
-  }
-  onMount(() => {
-    window.addEventListener('keydown', onModalKeydown, { capture: true });
-    return () => window.removeEventListener('keydown', onModalKeydown, { capture: true });
-  });
   const thumbUrl  = panoramaxThumbUrl;
-  const viewerUrl = panoramaxViewerUrl;
 </script>
 
 {#if features.length === 0 && groups.length === 0 && Object.keys(fallbackCounts).length === 0}
@@ -392,27 +380,7 @@
 {/if}
 
 {#if modalUuid}
-  <!-- svelte-ignore a11y-click-events-have-key-events -->
-  <!-- svelte-ignore a11y-no-static-element-interactions -->
-  <div class="photo-modal-backdrop" onclick={() => modalUuid = null}>
-    <div class="photo-modal" onclick={e => e.stopPropagation()}
-         role="dialog" aria-modal="true" use:modal aria-label={$_('popup.devicePhoto')} tabindex="-1">
-      <div class="photo-modal-header">
-        <span class="photo-modal-title">{$_('popup.devicePhoto')}</span>
-        <button type="button" class="btn-close" onclick={() => modalUuid = null} aria-label={$_('info.closeBtn')}></button>
-      </div>
-      <!-- Same sandbox floor as PanoramaxViewer; see the comment there. This
-           iframe was already behind a click, so only the hardening is new. -->
-      <iframe
-        src={viewerUrl(modalUuid)}
-        style="width:100%; flex:1; border:none;"
-        title={$_('popup.devicePhoto')}
-        referrerpolicy="no-referrer"
-        sandbox="allow-scripts allow-same-origin"
-        allowfullscreen
-      ></iframe>
-    </div>
-  </div>
+  <PanoramaxPhotoDialog uuids={[modalUuid]} title={$_('popup.devicePhoto')} onclose={() => modalUuid = null} />
 {/if}
 
 <style>
@@ -494,45 +462,4 @@
     margin-top: 2px;
   }
 
-  .photo-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.7);
-    z-index: 1050;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .photo-modal {
-    background: #fff;
-    border-radius: 6px;
-    width: min(90vw, 1100px);
-    height: min(80vh, 700px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    margin: auto;
-    max-width: 1100px;
-  }
-  @media (max-width: 768px) {
-    .photo-modal {
-      border-radius: 0;
-      width: 100vw;
-      height: 100dvh;
-      margin: 0;
-      max-width: none;
-    }
-  }
-  .photo-modal-header {
-    display: flex;
-    align-items: center;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-    gap: 0.5rem;
-  }
-  .photo-modal-title {
-    flex: 1;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
 </style>
