@@ -1,7 +1,7 @@
 name: Site
 
-# spieli's website: the spieli.eu landing page and the docs.spieli.eu documentation, one
-# nginx image (oci/site/). It is not part of spieli releases and carries no version: every
+# spieli's website: the spieli.eu landing page and the documentation under spieli.eu/docs/,
+# one nginx image (oci/site/). It is not part of spieli releases and carries no version: every
 # merge to main publishes :latest, and the VPS pulls it. Pull requests only build it, which
 # also runs `mkdocs build --strict` inside the image.
 

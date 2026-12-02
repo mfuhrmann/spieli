@@ -190,14 +190,14 @@ footer .fine{flex-basis:100%;font-size:13px;opacity:.8;text-align:center}
 </defs></svg>
 
 <header class="top">
-  <a class="mark" href="https://spieli.eu"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg><span>docs</span></a>
-  <form class="search" role="search" action="/user-guide/" method="get"><label class="search-in"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><input type="search" name="q" data-ph="search" placeholder="Search the docs" aria-label="Search the docs"></label></form>
+  <a class="mark" href="/"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg><span>docs</span></a>
+  <form class="search" role="search" action="/docs/user-guide/" method="get"><label class="search-in"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><input type="search" name="q" data-ph="search" placeholder="Search the docs" aria-label="Search the docs"></label></form>
   <button class="night-btn" type="button" id="night" data-tl="night" aria-label="Day / night"><svg class="sun" viewBox="0 0 9 9"><use href="#sun"/></svg><svg class="moon" viewBox="0 0 9 9"><use href="#moon"/></svg></button>
   <div class="lang" role="group" aria-label="Sprache / Language / Jazyk"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="sk">SK</button></div>
   <a class="btn" href="https://spieli.app"><span data-t="toApp">Open the app</span><svg><use href="#arrow"/></svg></a>
 </header>
 <nav class="tabs" aria-label="Sections">
-  <a href="#" aria-current="page" data-t="tab0">Home</a><a href="/user-guide/" data-t="tab1">Use the map</a><a href="/reference/architecture/" data-t="tab2">How spieli works</a><a href="/getting-started/quick-start/" data-t="tab3">Run spieli</a><a href="/contributing/translation-guide/" data-t="tab4">Translate</a><a href="/contributing/local-dev/" data-t="tab5">Develop</a>
+  <a href="#" aria-current="page" data-t="tab0">Home</a><a href="/docs/user-guide/" data-t="tab1">Use the map</a><a href="/docs/reference/architecture/" data-t="tab2">How spieli works</a><a href="/docs/getting-started/quick-start/" data-t="tab3">Run spieli</a><a href="/docs/contributing/translation-guide/" data-t="tab4">Translate</a><a href="/docs/contributing/local-dev/" data-t="tab5">Develop</a>
 </nav>
 
 <main>
@@ -208,7 +208,7 @@ footer .fine{flex-basis:100%;font-size:13px;opacity:.8;text-align:center}
 <section class="soil">
   <svg class="jag" data-top="--grass" data-dark="--grass-dark" data-seed="11" aria-hidden="true"></svg>
   <div class="wrap">
-    <p class="how card"><b data-t="how">Curious how it works?</b><a href="/reference/architecture/" data-t="how0">Architecture</a><a href="/concepts/federation/" data-t="how1">One map, many owners</a><a href="/concepts/privacy/" data-t="how2">Privacy by design</a><a href="/reference/completeness/" data-t="how3">Mapping detail</a><a href="/reference/osm-tags/" data-t="how4">Reference</a></p>
+    <p class="how card"><b data-t="how">Curious how it works?</b><a href="/docs/reference/architecture/" data-t="how0">Architecture</a><a href="/docs/concepts/federation/" data-t="how1">One map, many owners</a><a href="/docs/concepts/privacy/" data-t="how2">Privacy by design</a><a href="/docs/reference/completeness/" data-t="how3">Mapping detail</a><a href="/docs/reference/osm-tags/" data-t="how4">Reference</a></p>
     <p class="note" style="margin-bottom:36px" data-h="note">Something missing or unclear? Ask in <a href="https://matrix.to/#/#spieli:matrix.org">#spieli:matrix.org</a> or open an <a href="https://github.com/mfuhrmann/spieli/issues">issue on GitHub</a>.</p>
   </div>
   <button class="worm" id="wormbtn" type="button" data-tl="worm" aria-label="Turn the worm around"><span><svg viewBox="0 0 10 3" aria-hidden="true"><use href="#worm"/></svg></span></button>
@@ -217,7 +217,7 @@ footer .fine{flex-basis:100%;font-size:13px;opacity:.8;text-align:center}
 <footer>
   <svg class="jag" data-top="--dirt" data-dark="--rock-dark" data-seed="9" aria-hidden="true"></svg>
   <div class="wrap">
-    <a href="https://spieli.eu"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg></a>
+    <a href="/"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg></a>
     <a href="https://spieli.app" data-t="toApp">Open the app</a><a href="https://github.com/mfuhrmann/spieli" data-t="src">Source code</a><a href="https://matrix.to/#/#spieli:matrix.org">Chat: #spieli:matrix.org</a><a href="https://spieli.app/legal/impressum" data-t="imp">Imprint</a><a href="https://spieli.app/legal/datenschutz" data-t="priv">Privacy</a>
     <p class="fine" data-t="fine">Data: © OpenStreetMap contributors (ODbL) · spieli is free software (GPL-3.0)</p>
   </div>
@@ -245,10 +245,10 @@ const ICON = {
 };
 /* audience, title, link, reading time, need, band colour, icons */
 const GATES = [
-  ['For parents', 'Use the map', '/user-guide/', 'Read: 10 min', 'Needs: nothing', '#3fa34d', ['search', 'filter', 'hint']],
-  ['For operators', 'Run a region', '/getting-started/host-a-region/', 'Work: < 1 hour', 'Needs: server + domain', '#f08c2e', ['server', 'import', 'lock']],
-  ['For translators', 'Translate', '/contributing/translation-guide/', 'Read: 5 min', 'Needs: Weblate account', '#3d8fd6', ['speech', 'globe', 'pencil']],
-  ['For developers', 'Develop', '/contributing/local-dev/', 'Stack: Svelte · PostGIS', 'Licence: GPL-3.0', '#e0533b', ['code', 'wrench', 'bug']],
+  ['For parents', 'Use the map', '/docs/user-guide/', 'Read: 10 min', 'Needs: nothing', '#3fa34d', ['search', 'filter', 'hint']],
+  ['For operators', 'Run a region', '/docs/getting-started/host-a-region/', 'Work: < 1 hour', 'Needs: server + domain', '#f08c2e', ['server', 'import', 'lock']],
+  ['For translators', 'Translate', '/docs/contributing/translation-guide/', 'Read: 5 min', 'Needs: Weblate account', '#3d8fd6', ['speech', 'globe', 'pencil']],
+  ['For developers', 'Develop', '/docs/contributing/local-dev/', 'Stack: Svelte · PostGIS', 'Licence: GPL-3.0', '#e0533b', ['code', 'wrench', 'bug']],
 ];
 /* what stands behind each fence: [symbol, viewBox, width px, side and offset] */
 /* what stands around each fence: [symbol, width px, side, bottom px, depth 0 near … 1 far].

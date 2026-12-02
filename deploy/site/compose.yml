@@ -1,4 +1,4 @@
-# spieli's website on the VPS: the spieli.eu landing page and docs.spieli.eu.
+# spieli's website on the VPS: the spieli.eu landing page and the docs under spieli.eu/docs/.
 # The image is built by .github/workflows/site.yml on every merge to main.
 #
 #   docker compose pull && docker compose up -d

@@ -5,7 +5,7 @@
 
 writes
     <out>/landing/     spieli.eu: index.html, logo.png, fonts/
-    <out>/docs-start/  the start page of docs.spieli.eu: index.html, logo.png, fonts/
+    <out>/docs-start/  the start page of spieli.eu/docs/: index.html, logo.png, fonts/
                        (copied over MkDocs' own index.html after `mkdocs build`)
 
 Both pages are single HTML files: the sprites taken from marketing/poster/poster.html

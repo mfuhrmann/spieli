@@ -1,8 +1,8 @@
 # The website: spieli.eu and these docs
 
 spieli.eu is the project's front door: a landing page in the poster's pixel look that sends
-visitors on to the map at [spieli.app](https://spieli.app). These docs are served at
-docs.spieli.eu from the same place. Both come from one nginx image, `spieli-site`, which is
+visitors on to the map at [spieli.app](https://spieli.app). These docs are served under
+spieli.eu/docs/ from the same place. Both come from one nginx image, `spieli-site`, which is
 not part of spieli releases.
 
 | What | Where |
@@ -22,7 +22,7 @@ Edit `web/landing.html` or `web/docs-start.html` and preview:
 
 ```bash
 python3 web/build.py /tmp/web
-python3 -m http.server -d /tmp/web/landing      # or /tmp/web/docs-start
+python3 -m http.server -d /tmp/web/landing      # the docs start page links into /docs/
 ```
 
 Both pages are translated (de, en, sk) in the dictionary `T` at the bottom of each file and
@@ -31,7 +31,7 @@ visitor's clock; `?night=1` and `?night=0` force it.
 
 `mkdocs serve` shows the docs in the theme, but without the start page and without Mermaid
 diagrams. Mermaid is fetched by the image build, pinned by checksum, and served from
-docs.spieli.eu, so a reader's browser never contacts unpkg.com.
+spieli.eu, so a reader's browser never contacts unpkg.com.
 
 ## Deploying
 

@@ -1,4 +1,4 @@
-# spieli's website: the spieli.eu landing page and the docs.spieli.eu documentation.
+# spieli's website: the spieli.eu landing page and, under /docs/, the documentation.
 # Build context must be the repo root (needs docs/, mkdocs.yml and web/).
 
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
@@ -21,13 +21,13 @@ COPY docs/ docs/
 COPY web/ web/
 COPY app/public/favicon.ico app/public/favicon.ico
 RUN cp /tmp/package/dist/mermaid.min.js web/docs-theme/assets/spieli/mermaid.min.js \
- && mkdocs build --strict --site-dir /out/docs \
+ && mkdocs build --strict --site-dir /out/site/docs \
  && python3 web/build.py /out/web \
- && cp -r /out/web/docs-start/. /out/docs/
+ && cp -r /out/web/landing/. /out/site/ \
+ && cp -r /out/web/docs-start/. /out/site/docs/
 
 # ── Stage 2: Serve ────────────────────────────────────────────────────────────
 FROM nginx:alpine
 
 COPY oci/site/nginx.conf      /etc/nginx/conf.d/default.conf
-COPY --from=builder /out/web/landing  /usr/share/nginx/landing
-COPY --from=builder /out/docs         /usr/share/nginx/docs
+COPY --from=builder /out/site  /usr/share/nginx/site

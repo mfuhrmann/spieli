@@ -267,7 +267,7 @@ footer li a{display:inline-block;padding:6px 0;text-decoration-thickness:2px;tex
     <div class="join grid">
       <div class="dig">
         <h2 data-t="joinH"></h2>
-        <div class="card"><p data-t="joinP"></p><div class="cta-row"><a class="btn alt sm" href="https://docs.spieli.eu/user-guide/#reporting-a-missing-playground" data-t="joinLink"></a></div></div>
+        <div class="card"><p data-t="joinP"></p><div class="cta-row"><a class="btn alt sm" href="/docs/user-guide/#reporting-a-missing-playground" data-t="joinLink"></a></div></div>
       </div>
       <div></div>
     </div>
@@ -282,7 +282,7 @@ footer li a{display:inline-block;padding:6px 0;text-decoration-thickness:2px;tex
     <div class="dig">
       <h2 data-t="fedH"></h2>
       <div class="card"><p data-t="fedP"></p><p data-t="fedP2"></p>
-        <div class="cta-row"><a class="btn sm" href="https://docs.spieli.eu/getting-started/host-a-region/"><span data-t="fedLink"></span><svg><use href="#arrow"/></svg></a></div>
+        <div class="cta-row"><a class="btn sm" href="/docs/getting-started/host-a-region/"><span data-t="fedLink"></span><svg><use href="#arrow"/></svg></a></div>
       </div>
     </div>
     <div class="fed" id="fed">
@@ -326,7 +326,7 @@ const T = {
     fedPhone: 'Dein Browser macht daraus eine Karte',
     fedLink: 'Region betreiben',
     trust: 'Ehrenamtlich. Keine Werbung. Kein Tracking.',
-    links: [['Zur App', 'https://spieli.app'], ['Anleitung', 'https://docs.spieli.eu/user-guide/'], ['Poster zum Ausdrucken', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Dokumentation', 'https://docs.spieli.eu/'], ['Quellcode', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Datenschutz', 'https://spieli.app/legal/datenschutz']],
+    links: [['Zur App', 'https://spieli.app'], ['Anleitung', '/docs/user-guide/'], ['Poster zum Ausdrucken', '/docs/user-guide/#print-a-poster'], ['Dokumentation', '/docs/'], ['Quellcode', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Datenschutz', 'https://spieli.app/legal/datenschutz']],
     attribution: 'Daten: © OpenStreetMap-Mitwirkende (ODbL)',
   },
   en: {
@@ -347,7 +347,7 @@ const T = {
     fedPhone: 'Your browser makes them one map',
     fedLink: 'Host a region',
     trust: 'Volunteer-run. No ads. No tracking.',
-    links: [['Open the app', 'https://spieli.app'], ['User guide', 'https://docs.spieli.eu/user-guide/'], ['Poster to print', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Documentation', 'https://docs.spieli.eu/'], ['Source code', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Imprint', 'https://spieli.app/legal/impressum'], ['Privacy', 'https://spieli.app/legal/datenschutz']],
+    links: [['Open the app', 'https://spieli.app'], ['User guide', '/docs/user-guide/'], ['Poster to print', '/docs/user-guide/#print-a-poster'], ['Documentation', '/docs/'], ['Source code', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Imprint', 'https://spieli.app/legal/impressum'], ['Privacy', 'https://spieli.app/legal/datenschutz']],
     attribution: 'Data: © OpenStreetMap contributors (ODbL)',
   },
   sk: {
@@ -368,7 +368,7 @@ const T = {
     fedPhone: 'Váš prehliadač z nich spraví jednu mapu',
     fedLink: 'Váš región na mape',
     trust: 'Dobrovoľnícky. Bez reklám. Bez sledovania.',
-    links: [['Do aplikácie', 'https://spieli.app'], ['Návod', 'https://docs.spieli.eu/user-guide/'], ['Plagát na vytlačenie', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Dokumentácia', 'https://docs.spieli.eu/'], ['Zdrojový kód', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Ochrana súkromia', 'https://spieli.app/legal/datenschutz']],
+    links: [['Do aplikácie', 'https://spieli.app'], ['Návod', '/docs/user-guide/'], ['Plagát na vytlačenie', '/docs/user-guide/#print-a-poster'], ['Dokumentácia', '/docs/'], ['Zdrojový kód', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Ochrana súkromia', 'https://spieli.app/legal/datenschutz']],
     attribution: 'Údaje: © prispievatelia OpenStreetMap (ODbL)',
   },
 };
@@ -409,7 +409,7 @@ function render() {
   document.querySelectorAll('.sign b').forEach((b, i) => { b.textContent = pxSafe(b, t.signs[i][0]); });
   $('#links').innerHTML = t.links.map(([l, h]) => `<li><a href="${h}">${l}</a></li>`).join('');
   /* the docs start page follows the language chosen here */
-  for (const a of document.querySelectorAll('a[href$="docs.spieli.eu/"], a[href$="/docs/"], a[href*="/docs/?lang="], a[href*="docs.spieli.eu/?lang="]')) a.href = a.href.split('?')[0] + `?lang=${lang}`;
+  for (const a of document.querySelectorAll('a[href$="/docs/"], a[href*="/docs/?lang="]')) a.href = a.href.split('?')[0] + `?lang=${lang}`;
   for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
 }
 for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => { lang = b.dataset.lang; render(); });
