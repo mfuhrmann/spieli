@@ -42,7 +42,7 @@ choose_mode() {
     while true; do
         printf "\n${BOLD}── Deployment mode ─────────────────────────────────────────────${RESET}\n"
         printf "  ${BOLD}1)${RESET} data-node-ui  — full stack with UI (proxies to app on port 8080)\n"
-        printf "  ${BOLD}2)${RESET} data-node     — API only (proxies PostgREST on port 3000, adds CORS)\n\n"
+        printf "  ${BOLD}2)${RESET} data-node     — API only (proxies PostgREST on 127.0.0.1:3000, adds CORS)\n\n"
         printf "${BOLD}Select mode${RESET} [1-2]: "
         read -r choice
         case "$choice" in
@@ -74,12 +74,16 @@ ask DEPLOY_DIR "Installation directory" "./spieli-traefik"
 ask DOMAIN     "Domain name pointing to this server (e.g. spieli.example.com)"
 ask EMAIL      "Email address for Let's Encrypt renewal notices"
 choose_mode
+if [[ "$TRAEFIK_MODE" == "data-node" ]]; then
+    ask API_PORT "spieli's API_PORT (PostgREST on 127.0.0.1)" "3000"
+fi
 
 # ── Write Compose file ─────────────────────────────────────────────────────────
 
 mkdir -p "$DEPLOY_DIR/dynamic"
 
 info "Writing Compose file..."
+if [[ "$TRAEFIK_MODE" == "data-node-ui" ]]; then
 cat > "$DEPLOY_DIR/docker-compose.yml" <<'COMPOSEOF'
 services:
   traefik:
@@ -98,6 +102,25 @@ services:
 volumes:
   letsencrypt:
 COMPOSEOF
+else
+# data-node: PostgREST is published on 127.0.0.1 only (#1062), which a
+# container on a bridge network cannot reach, so Traefik shares the host's
+# network and binds 80/443 itself.
+cat > "$DEPLOY_DIR/docker-compose.yml" <<'COMPOSEOF'
+services:
+  traefik:
+    image: traefik:v3
+    network_mode: host
+    volumes:
+      - ./traefik.yml:/etc/traefik/traefik.yml:ro
+      - ./dynamic:/etc/traefik/dynamic:ro
+      - letsencrypt:/letsencrypt
+    restart: unless-stopped
+
+volumes:
+  letsencrypt:
+COMPOSEOF
+fi
 success "Files written to $DEPLOY_DIR."
 
 # ── Generate Traefik static config ─────────────────────────────────────────────
@@ -202,7 +225,7 @@ http:
     postgrest:
       loadBalancer:
         servers:
-          - url: "http://host.docker.internal:3000"
+          - url: "http://127.0.0.1:$API_PORT"
 EOF
 fi
 

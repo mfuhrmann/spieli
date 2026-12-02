@@ -246,6 +246,7 @@ fi
 # ── Optional: infrastructure ──────────────────────────────────────────────────
 
 APP_PORT=""
+API_PORT=""
 OSM2PGSQL_THREADS=""
 AUTO_UPDATE=false
 
@@ -253,6 +254,10 @@ printf "\n${BOLD}── Optional: infrastructure ──────────�
 
 if [[ "$DEPLOY_MODE" != "data-node" ]]; then
     ask APP_PORT "Host port to expose the app on" "8080"
+else
+    # No app in front of PostgREST: the API is published on loopback for a
+    # reverse proxy on this host, such as deploy/traefik in data-node mode.
+    ask API_PORT "Loopback port for the API (your HTTPS proxy's target)" "3000"
 fi
 
 if [[ "$DEPLOY_MODE" != "ui" ]]; then
@@ -446,9 +451,12 @@ fi
         printf 'IMPRESSUM_PHONE="%s"\n\n' "$IMPRESSUM_PHONE"
     fi
 
+    printf "# ── Optional: infrastructure ────────────────────────────────────\n"
     if [[ "$DEPLOY_MODE" != "data-node" ]]; then
-        printf "# ── Optional: infrastructure ────────────────────────────────────\n"
         printf "APP_PORT=%s\n" "$APP_PORT"
+    else
+        printf "# PostgREST on 127.0.0.1 only, for a reverse proxy on this host.\n"
+        printf "API_PORT=%s\n" "$API_PORT"
     fi
 
     if [[ "$DEPLOY_MODE" != "ui" ]]; then
@@ -549,6 +557,9 @@ printf "\n${GREEN}${BOLD}Done!${RESET}\n\n"
 
 if [[ "$DEPLOY_MODE" != "data-node" ]]; then
     printf "  App:    ${CYAN}http://localhost:${APP_PORT}${RESET}\n"
+else
+    printf "  API:    ${CYAN}http://127.0.0.1:${API_PORT}/rpc/get_meta${RESET} (this host only)\n"
+    printf "          Serve it over HTTPS with CORS, e.g. deploy/traefik in data-node mode.\n"
 fi
 printf "  Dir:    ${CYAN}%s${RESET}\n\n" "$(cd "$DEPLOY_DIR" && pwd)"
 

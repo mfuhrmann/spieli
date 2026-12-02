@@ -37,7 +37,7 @@ You need a Linux server with Docker and the Compose plugin, a domain or subdomai
 
 1. Run the installer. The command for the current release is in the [Quick Start](quick-start.md#install), which also explains how to find your region's relation ID and extract. Choose `data-node` or `data-node-ui`, and answer yes to automatic updates.
 
-2. Set up HTTPS with the Traefik installer, which gets a certificate from Let's Encrypt: [HTTPS setup](../ops/https-setup.md). Choose mode 1, `data-node-ui`; the app's nginx then serves the API with the CORS headers spieli.app needs. (The installer's `data-node` mode cannot reach the API at the moment, [#1062](https://github.com/mfuhrmann/spieli/issues/1062); until that is fixed, install spieli as `data-node-ui` in step 1 too.)
+2. Set up HTTPS with the Traefik installer, which gets a certificate from Let's Encrypt: [HTTPS setup](../ops/https-setup.md). Choose the mode that matches step 1: mode 1 for `data-node-ui`, where the app's nginx serves the API; mode 2 for `data-node`, where Traefik proxies the API itself. Either way the API then sends the CORS headers spieli.app needs.
 
 3. When the first import has finished, check the API from another machine. The answer should be `200 OK` with the header `Access-Control-Allow-Origin: *`, and `playground_count` should be above 0. With `data-node-ui`, your map is now at `https://my-playground-map.at`.
 

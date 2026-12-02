@@ -7,7 +7,7 @@ Every spieli stack runs the same release. Two settings decide which role it play
 | Scenario | `DEPLOY_MODE` | `APP_MODE` | What starts | Use when |
 |---|---|---|---|---|
 | **Standalone** (default) | `data-node-ui` | `standalone` | database, importer, API, app | One self-contained map for your region. A hub can list it as well; nothing extra to set |
-| **Backend only** | `data-node` | — | database, importer, API | Provide a region to a hub without a map of your own. Needs a reverse proxy that adds CORS to the API. The Traefik installer's `data-node` mode currently cannot reach the API ([#1062](https://github.com/mfuhrmann/spieli/issues/1062)); until that is fixed, use **Standalone** with Traefik instead |
+| **Backend only** | `data-node` | — | database, importer, API | Provide a region to a hub without a map of your own. Needs a reverse proxy that adds CORS to the API: PostgREST is published on `127.0.0.1:$API_PORT` only, which the Traefik installer's `data-node` mode proxies |
 | **Remote frontend** | `ui` | `standalone` | app | A map for one region whose data lives on another server. The installer asks for its `API_BASE_URL`; that server must send CORS headers |
 | **Hub only** | `ui` | `hub` | app | One map over several regions, each on its own data-node. No database of its own |
 | **Hub + local backend** | `data-node-ui` | `hub` | database, importer, API, app | A hub that also serves one region itself; `registry.json` lists the local `/api` plus any remote ones |
