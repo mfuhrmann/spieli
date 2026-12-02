@@ -128,7 +128,7 @@ body{font-weight:600}
 .night .spieli-land img,.night .spieli-land svg,.night .spieli-big img,.night .spieli-pin{filter:brightness(.62) saturate(.85)}
 .night .spieli-badge{background:#fff;color:#10243a}
 /* the moon: right of the tabs on wide screens, in the header's landscape below that */
-.spieli-moon{display:none;position:absolute;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%209%209%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23f3efd6%22%20d%3D%22M3%200h4v1H3zM2%201h2v1H2zM1%202h2v1H1zM1%203h2v3H1zM1%206h2v1H1zM2%207h2v1H2zM3%208h4v1H3zM6%207h2v1H6z%22/%3E%3Cpath%20fill%3D%22%23d8d2ae%22%20d%3D%22M3%201h1v1H3zM2%206h1v1H2z%22/%3E%3C/svg%3E") 0 0/100% 100%;filter:drop-shadow(0 0 6px rgba(243,239,214,.5));pointer-events:none}
+.spieli-moon{display:none;position:absolute;width:40px;height:40px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%209%209%22%20shape-rendering%3D%22crispEdges%22%3E%3Cpath%20fill%3D%22%23f6efcf%22%20d%3D%22M3%200h4v1H3zM1%201h4v1H1zM1%202h3v1H1zM0%203h3v3H0zM1%206h3v1H1zM1%207h4v1H1zM3%208h4v1H3z%22/%3E%3Cpath%20fill%3D%22%23ddd2a4%22%20d%3D%22M1%204h1v1H1zM3%207h1v1H3z%22/%3E%3Cpath%20fill%3D%22%23fffbea%22%20d%3D%22M3%201h1v1H3z%22/%3E%3C/svg%3E") 0 0/100% 100%;filter:drop-shadow(0 0 6px rgba(243,239,214,.5));pointer-events:none}
 .night .spieli-moon{display:block}
 .md-tabs .spieli-moon{right:4%;top:10px}
 .md-header .spieli-moon{right:24%;top:50px;width:28px;height:28px}
