@@ -15,7 +15,7 @@ In English, it is used as a neuter noun: "the spieli".
 
 A free, interactive web map for exploring playgrounds based on [OpenStreetMap](https://openstreetmap.org) data — configurable for any region.
 
-**See it live at [spieli.eu](https://spieli.eu)**: one map over many regions, each served by its own data-node. Anyone can run one for their city, district or country, and with it a map of their own ([why it works this way](https://mfuhrmann.github.io/spieli/concepts/federation/)).
+**See it live at [spieli.app](https://spieli.app)**: one map over many regions, each served by its own data-node. Anyone can run one for their city, district or country, and with it a map of their own ([why it works this way](https://mfuhrmann.github.io/spieli/concepts/federation/)).
 
 ### Historically
 
@@ -33,7 +33,7 @@ The command for the current release is in the [Quick Start](https://mfuhrmann.gi
 
 To run it from a clone and work on it, see [Local Development](https://mfuhrmann.github.io/spieli/contributing/local-dev/).
 
-To add your region to [spieli.eu](https://spieli.eu), see [Host a Region for spieli.eu](https://mfuhrmann.github.io/spieli/getting-started/host-a-region/).
+To add your region to [spieli.app](https://spieli.app), see [Host a Region for spieli.app](https://mfuhrmann.github.io/spieli/getting-started/host-a-region/).
 
 ---
 

@@ -10,7 +10,7 @@ A spieli stack with a database: it imports one region from OpenStreetMap and ser
 
 ### Hub
 
-A spieli stack in `APP_MODE=hub` that shows many regions on one map. It holds no playground data; visitors' browsers fetch it from the data-nodes listed in its registry. [spieli.eu](https://spieli.eu) is a hub. See [Federation: one map, many owners](../concepts/federation.md).
+A spieli stack in `APP_MODE=hub` that shows many regions on one map. It holds no playground data; visitors' browsers fetch it from the data-nodes listed in its registry. [spieli.app](https://spieli.app) is a hub. See [Federation: one map, many owners](../concepts/federation.md).
 
 ### Standalone
 

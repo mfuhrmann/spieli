@@ -2,9 +2,9 @@
 
 How to notice when your region stops answering or its data goes stale. This page is for the operator of a single instance (a data-node or a standalone map). Running a hub? Its endpoints and dashboard are described in [Monitoring](monitoring.md).
 
-## If you host a region for spieli.eu
+## If you host a region for spieli.app
 
-Your region is already watched: the spieli.eu hub polls every region once a minute, and its dashboard at [stats.spieli.eu](https://stats.spieli.eu) shows whether yours is reachable, when it last imported and how many playgrounds it serves. Nobody alerts you from there, though. If you want to hear about an outage before your visitors do, add your own check as below.
+Your region is already watched: the spieli.app hub polls every region once a minute, and its dashboard at [stats.spieli.eu](https://stats.spieli.eu) shows whether yours is reachable, when it last imported and how many playgrounds it serves. Nobody alerts you from there, though. If you want to hear about an outage before your visitors do, add your own check as below.
 
 ## Your own check
 

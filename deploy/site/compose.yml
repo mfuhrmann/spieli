@@ -1,0 +1,20 @@
+# spieli's website on the VPS: the spieli.eu landing page and the docs under spieli.eu/docs/.
+# The image is built by .github/workflows/site.yml on every merge to main.
+#
+#   docker compose pull && docker compose up -d
+#
+# Traefik reaches it by its alias on traefik-net; the routes are in traefik-site.yml,
+# which goes into ~/spieli-traefik/dynamic/.
+services:
+  site:
+    image: ghcr.io/mfuhrmann/spieli-site:latest
+    restart: unless-stopped
+    mem_limit: 64m
+    read_only: true
+    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    networks:
+      traefik-net:
+        aliases: [spieli-site]
+networks:
+  traefik-net:
+    external: true

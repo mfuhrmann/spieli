@@ -6,14 +6,14 @@ A free, interactive map of playgrounds, built from [OpenStreetMap](https://www.o
 
 ## See it in action
 
-The public map runs at **[spieli.eu](https://spieli.eu)**. Two well-mapped playgrounds in Fulda, both with 360° photos:
+The public map runs at **[spieli.app](https://spieli.app)**. Two well-mapped playgrounds in Fulda, both with 360° photos:
 
-- [Carl-Schurz-Straße](https://spieli.eu/#hessen/W818585707): 30 play devices, opening hours and operator
-- [Galgengraben](https://spieli.eu/#hessen/W143374809): 25 play devices and several photos
+- [Carl-Schurz-Straße](https://spieli.app/#hessen/W818585707): 30 play devices, opening hours and operator
+- [Galgengraben](https://spieli.app/#hessen/W143374809): 25 play devices and several photos
 
 ## One map, many owners
 
-spieli.eu holds no playground data of its own. Each region comes from its own server, a *data-node*, and visitors' browsers put the regions together on one map. Anyone can run a data-node for their city, district or country and, with it, a map of their own. Why it is built this way: [Federation: one map, many owners](concepts/federation.md).
+spieli.app holds no playground data of its own. Each region comes from its own server, a *data-node*, and visitors' browsers put the regions together on one map. Anyone can run a data-node for their city, district or country and, with it, a map of their own. Why it is built this way: [Federation: one map, many owners](concepts/federation.md).
 
 ## Where to start
 
@@ -21,7 +21,7 @@ spieli.eu holds no playground data of its own. Each region comes from its own se
 |---|---|
 | Use the map | [User Guide](user-guide.md) |
 | Understand how spieli works | [Federation](concepts/federation.md) · [Privacy by design](concepts/privacy.md) · [Mapping detail](reference/completeness.md) |
-| Put my region on spieli.eu | [Host a Region for spieli.eu](getting-started/host-a-region.md) |
+| Put my region on spieli.app | [Host a Region for spieli.app](getting-started/host-a-region.md) |
 | Run a map for my region | [Quick Start](getting-started/quick-start.md) |
 | Run a hub over several regions | [Federated Deployment](ops/federated-deployment.md) |
 | Add or fix playground data | [User Guide → Adding or improving data](user-guide.md#adding-or-improving-data) · [OSM Tags spieli Reads](reference/osm-tags.md) |
