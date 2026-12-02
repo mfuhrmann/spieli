@@ -20,6 +20,7 @@ COPY mkdocs.yml ./
 COPY docs/ docs/
 COPY web/ web/
 COPY app/public/favicon.ico app/public/favicon.ico
+COPY app/public/icons/ app/public/icons/
 RUN cp /tmp/package/dist/mermaid.min.js web/docs-theme/assets/spieli/mermaid.min.js \
  && mkdocs build --strict --site-dir /out/site/docs \
  && python3 web/build.py /out/web \
