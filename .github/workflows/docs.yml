@@ -7,11 +7,15 @@ on:
       - "docs/**"
       - "mkdocs.yml"
       - "docs/requirements.txt"
+      - "tools/build-docs-redirects.py"
+      - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "docs/**"
       - "mkdocs.yml"
       - "docs/requirements.txt"
+      - "tools/build-docs-redirects.py"
+      - ".github/workflows/docs.yml"
   workflow_dispatch:
 
 jobs:
@@ -57,5 +61,18 @@ jobs:
       - name: Install docs dependencies
         run: make docs-install
 
-      - name: Deploy to GitHub Pages
-        run: .venv/bin/mkdocs gh-deploy --force --strict
+      # The docs live at spieli.eu/docs/ (served by the spieli-site image, see
+      # site.yml). GitHub Pages keeps the old address alive with one redirect page
+      # per docs page, so links to mfuhrmann.github.io/spieli/... land on the same
+      # page, anchor included (#1108).
+      - name: Build redirect pages
+        run: |
+          .venv/bin/mkdocs build --strict --site-dir /tmp/docs-site
+          python3 tools/build-docs-redirects.py /tmp/docs-site /tmp/redirects
+
+      - name: Publish them to GitHub Pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          .venv/bin/ghp-import --no-jekyll --push --force \
+            --message "Redirect pages to spieli.eu/docs/ from ${GITHUB_SHA}" /tmp/redirects

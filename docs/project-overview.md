@@ -13,7 +13,7 @@ spieli is a free, interactive web map for exploring playgrounds based on OpenStr
 | License | GNU GPL v3.0 |
 | Origin | Fork of [Berliner Spielplatzkarte](https://github.com/SupaplexOSM/spielplatzkarte) by Alex Seidel |
 | Repository | github.com/mfuhrmann/spieli |
-| Docs site | mfuhrmann.github.io/spieli |
+| Docs site | spieli.eu/docs (GitHub Pages redirects there) |
 
 ---
 

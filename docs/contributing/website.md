@@ -67,5 +67,10 @@ A merge to `main` that touches `docs/`, `mkdocs.yml`, `web/` or `oci/site/` publ
 cd ~/spieli-site && docker compose pull && docker compose up -d
 ```
 
+The old docs address, mfuhrmann.github.io/spieli/, is kept alive by `.github/workflows/docs.yml`:
+on every merge it publishes one redirect page per docs page to GitHub Pages
+(`tools/build-docs-redirects.py`), each sending the reader to the same page under
+spieli.eu/docs/ with its anchor, plus a `404.html` that does the same for any other path.
+
 spieli.eu answers only what is on the landing page. Old map links (`spieli.eu/#…`,
 `spieli.eu/fulda`) are deliberately not forwarded to spieli.app.

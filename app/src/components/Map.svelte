@@ -702,7 +702,7 @@
         <p class="backend-popup-msg">Backend ist nicht erreichbar. Möglicherweise liegt ein Konfigurationsproblem im Hub oder beim Backend vor.</p>
         <a
           class="backend-popup-link"
-          href="https://mfuhrmann.github.io/spieli/ops/troubleshooting/#hub-shows-all-backends-as-red--unreachable"
+          href="https://spieli.eu/docs/ops/troubleshooting/#hub-shows-all-backends-as-red--unreachable"
           target="_blank"
           rel="noopener noreferrer"
         >Troubleshooting →</a>
@@ -710,7 +710,7 @@
         <p class="backend-popup-msg">Backend erreichbar, aber keine Spielplatzdaten vorhanden.</p>
         <a
           class="backend-popup-link"
-          href="https://mfuhrmann.github.io/spieli/ops/troubleshooting/#hub-shows-a-backend-as-reachable-but-with-0-playgrounds"
+          href="https://spieli.eu/docs/ops/troubleshooting/#hub-shows-a-backend-as-reachable-but-with-0-playgrounds"
           target="_blank"
           rel="noopener noreferrer"
         >Troubleshooting →</a>

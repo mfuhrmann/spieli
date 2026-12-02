@@ -1121,7 +1121,7 @@ jobs:
 
             ## Upgrading
 
-            See [Upgrading](https://mfuhrmann.github.io/spieli/ops/upgrade/#manual-upgrade) for full instructions.
+            See [Upgrading](https://spieli.eu/docs/ops/upgrade/#manual-upgrade) for full instructions.
 
             | Label in release above | Action required |
             |---|---|

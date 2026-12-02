@@ -231,7 +231,7 @@
               <i class="bi bi-exclamation-triangle-fill me-1"></i>
               {$_('hub.noPosition')}
               <span class="instance-freshness text-muted">
-                · <a href="https://mfuhrmann.github.io/spieli/ops/troubleshooting/" target="_blank" rel="noopener">{$_('hub.troubleshootingLink')}</a>
+                · <a href="https://spieli.eu/docs/ops/troubleshooting/" target="_blank" rel="noopener">{$_('hub.troubleshootingLink')}</a>
               </span>
             </div>
           {:else}
