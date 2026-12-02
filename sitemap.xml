@@ -1,231 +1,235 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/</loc>
+         <loc>https://spieli.eu/docs/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/project-overview/</loc>
+         <loc>https://spieli.eu/docs/project-overview/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/source-tree-analysis/</loc>
+         <loc>https://spieli.eu/docs/source-tree-analysis/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/user-guide/</loc>
+         <loc>https://spieli.eu/docs/user-guide/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/adr/0001-openspec-sharing-policy/</loc>
+         <loc>https://spieli.eu/docs/adr/0001-openspec-sharing-policy/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/concepts/federation/</loc>
+         <loc>https://spieli.eu/docs/concepts/federation/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/concepts/privacy/</loc>
+         <loc>https://spieli.eu/docs/concepts/privacy/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/add-device/</loc>
+         <loc>https://spieli.eu/docs/contributing/add-device/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/add-filter/</loc>
+         <loc>https://spieli.eu/docs/contributing/add-filter/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/add-poi-category/</loc>
+         <loc>https://spieli.eu/docs/contributing/add-poi-category/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/add-sport-type/</loc>
+         <loc>https://spieli.eu/docs/contributing/add-sport-type/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/frontend-guide/</loc>
+         <loc>https://spieli.eu/docs/contributing/frontend-guide/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/generated-assets/</loc>
+         <loc>https://spieli.eu/docs/contributing/generated-assets/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/hub-internals/</loc>
+         <loc>https://spieli.eu/docs/contributing/hub-internals/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/import-pipeline/</loc>
+         <loc>https://spieli.eu/docs/contributing/import-pipeline/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/local-dev/</loc>
+         <loc>https://spieli.eu/docs/contributing/local-dev/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/maintaining/</loc>
+         <loc>https://spieli.eu/docs/contributing/maintaining/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/poster/</loc>
+         <loc>https://spieli.eu/docs/contributing/poster/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/shirt/</loc>
+         <loc>https://spieli.eu/docs/contributing/shirt/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/testing/</loc>
+         <loc>https://spieli.eu/docs/contributing/testing/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/translation-guide/</loc>
+         <loc>https://spieli.eu/docs/contributing/translation-guide/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/contributing/translations/</loc>
+         <loc>https://spieli.eu/docs/contributing/translations/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/getting-started/host-a-region/</loc>
+         <loc>https://spieli.eu/docs/contributing/website/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/getting-started/quick-start/</loc>
+         <loc>https://spieli.eu/docs/getting-started/host-a-region/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/add-data-node/</loc>
+         <loc>https://spieli.eu/docs/getting-started/quick-start/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/backup-restore/</loc>
+         <loc>https://spieli.eu/docs/ops/add-data-node/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/basemap-and-services/</loc>
+         <loc>https://spieli.eu/docs/ops/backup-restore/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/configuration/</loc>
+         <loc>https://spieli.eu/docs/ops/basemap-and-services/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/configure/</loc>
+         <loc>https://spieli.eu/docs/ops/configuration/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/customise-image/</loc>
+         <loc>https://spieli.eu/docs/ops/configure/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/federated-deployment/</loc>
+         <loc>https://spieli.eu/docs/ops/customise-image/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/https-setup/</loc>
+         <loc>https://spieli.eu/docs/ops/federated-deployment/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/monitoring/</loc>
+         <loc>https://spieli.eu/docs/ops/https-setup/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/refresh-data/</loc>
+         <loc>https://spieli.eu/docs/ops/monitoring/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/scheduled-import/</loc>
+         <loc>https://spieli.eu/docs/ops/refresh-data/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/security/</loc>
+         <loc>https://spieli.eu/docs/ops/scheduled-import/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/shared-basemap-cache/</loc>
+         <loc>https://spieli.eu/docs/ops/security/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/single-host-federation/</loc>
+         <loc>https://spieli.eu/docs/ops/shared-basemap-cache/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/switch-region/</loc>
+         <loc>https://spieli.eu/docs/ops/single-host-federation/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/troubleshooting/</loc>
+         <loc>https://spieli.eu/docs/ops/switch-region/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/uninstall/</loc>
+         <loc>https://spieli.eu/docs/ops/troubleshooting/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/upgrade/</loc>
+         <loc>https://spieli.eu/docs/ops/uninstall/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/ops/watch-instance/</loc>
+         <loc>https://spieli.eu/docs/ops/upgrade/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/api/</loc>
+         <loc>https://spieli.eu/docs/ops/watch-instance/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/architecture/</loc>
+         <loc>https://spieli.eu/docs/reference/api/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/completeness/</loc>
+         <loc>https://spieli.eu/docs/reference/architecture/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/deployment-modes/</loc>
+         <loc>https://spieli.eu/docs/reference/completeness/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/equipment/</loc>
+         <loc>https://spieli.eu/docs/reference/deployment-modes/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/external-services/</loc>
+         <loc>https://spieli.eu/docs/reference/equipment/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/federation/</loc>
+         <loc>https://spieli.eu/docs/reference/external-services/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/glossary/</loc>
+         <loc>https://spieli.eu/docs/reference/federation/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/hub-status/</loc>
+         <loc>https://spieli.eu/docs/reference/glossary/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/osm-tags/</loc>
+         <loc>https://spieli.eu/docs/reference/hub-status/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/paths/</loc>
+         <loc>https://spieli.eu/docs/reference/osm-tags/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/registry-json/</loc>
+         <loc>https://spieli.eu/docs/reference/paths/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/sizing/</loc>
+         <loc>https://spieli.eu/docs/reference/registry-json/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
     <url>
-         <loc>https://mfuhrmann.github.io/spieli/reference/tech-stack/</loc>
+         <loc>https://spieli.eu/docs/reference/sizing/</loc>
+         <lastmod>2026-12-02</lastmod>
+    </url>
+    <url>
+         <loc>https://spieli.eu/docs/reference/tech-stack/</loc>
          <lastmod>2026-12-02</lastmod>
     </url>
 </urlset>
