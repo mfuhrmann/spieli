@@ -80,7 +80,62 @@ const NOMATCH_TEXT     = '#6b7280'; // gray-500
 const CANTFILTER_HALO  = '#6b7280'; // gray-500 — dashed "filter not applied" halo
 const CANTFILTER_TEXT  = '#6b7280'; // gray-500
 const COUNT_FONT      = 'bold 22px ui-monospace, "SF Mono", Menlo, system-ui, -apple-system, sans-serif';
-const LABEL_FONT      = '600 11px system-ui, -apple-system, "Helvetica Neue", sans-serif';
+const LABEL_PX        = 11;
+const LABEL_MIN_PX    = 8;
+const labelFont = (px) => `600 ${px}px system-ui, -apple-system, "Helvetica Neue", sans-serif`;
+
+// State labels come from the locale files (#1059). The styles are built once at
+// module load, so the text is looked up at draw time through a translator the
+// map sets (Map.svelte, on every locale change, followed by a layer redraw).
+// Until then, and for an id the translator does not know, the English text.
+export const MACRO_RING_LABEL_KEYS = {
+  offline:    'hub.ringOffline',
+  noData:     'hub.ringNoData',
+  noMatch:    'hub.ringNoMatch',
+  unfiltered: 'hub.ringUnfiltered',
+  updating:   'hub.importing',   // the drawer's word for the same state
+};
+const LABEL_FALLBACK = {
+  offline: 'offline', noData: 'no data', noMatch: 'no match', unfiltered: 'unfiltered', updating: 'updating',
+};
+let translate = null;
+
+/** Sets the function that turns a message id into the active locale's text. */
+export function setMacroRingTranslator(fn) { translate = fn; }
+
+export function macroRingLabel(key) {
+  const id = MACRO_RING_LABEL_KEYS[key];
+  let text;
+  try { text = translate?.(id); } catch { text = null; }
+  return typeof text === 'string' && text && text !== id ? text : LABEL_FALLBACK[key];
+}
+
+// Font size for a label to fit `maxWidth`: 11 px, shrinking to no less than
+// 8 px. German labels are longer than the English ones the disc was sized for.
+export function fitLabelPx(measure, text, maxWidth) {
+  const w = measure(text, LABEL_PX);
+  if (w <= maxWidth) return LABEL_PX;
+  return Math.max(LABEL_MIN_PX, Math.floor(LABEL_PX * maxWidth / w));
+}
+
+// Draws a state label centred at (x, y) inside a ring of `radius`, at most as
+// wide as the ring's outer circle allows at that height, less a small margin.
+function drawLabel(ctx, key, x, y, radius, dy, { casing = null } = {}) {
+  const text  = macroRingLabel(key);
+  const outer = radius + RING_WIDTH / 2;
+  const maxWidth = 2 * Math.sqrt(Math.max(0, outer * outer - dy * dy)) - 6;
+  const px = fitLabelPx((t, size) => { ctx.font = labelFont(size); return ctx.measureText(t).width; }, text, maxWidth);
+  ctx.font = labelFont(px);
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  if (casing) {
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = casing;
+    ctx.strokeText(text, x, y + dy);
+  }
+  ctx.fillText(text, x, y + dy);
+}
 
 // Each segment is rounded independently, then the residual is applied to the
 // LARGEST segment, exactly as clusterStyle.quantise does.
@@ -196,8 +251,7 @@ function renderOfflineMacroRing(pixelCoords, state) {
   ctx.textBaseline = 'middle';
   ctx.fillText(formatCount(count), x, y - 7);
 
-  ctx.font = LABEL_FONT;
-  ctx.fillText('offline', x, y + 11);
+  drawLabel(ctx, 'offline', x, y, radius, 11);
 }
 
 function renderDegradedMacroRing(pixelCoords, state) {
@@ -221,10 +275,7 @@ function renderDegradedMacroRing(pixelCoords, state) {
   ctx.stroke();
 
   ctx.fillStyle    = DEGRADED_TEXT;
-  ctx.font         = LABEL_FONT;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('no data', x, y);
+  drawLabel(ctx, 'noData', x, y, radius, 0);
 }
 
 // Filtered-empty: backend is healthy but the active filter matched zero of
@@ -252,10 +303,7 @@ function renderFilteredEmptyMacroRing(pixelCoords, state) {
   ctx.stroke();
 
   ctx.fillStyle    = NOMATCH_TEXT;
-  ctx.font         = LABEL_FONT;
-  ctx.textAlign    = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('no match', x, y);
+  drawLabel(ctx, 'noMatch', x, y, radius, 0);
 }
 
 // Can't-filter: backend couldn't apply the active filter (no bbox, or it 404s
@@ -327,8 +375,7 @@ function renderCantFilterMacroRing(pixelCoords, state) {
   ctx.fillText(formatCount(count), x, y - 7);
 
   ctx.fillStyle = CANTFILTER_TEXT;
-  ctx.font      = LABEL_FONT;
-  ctx.fillText('unfiltered', x, y + 11);
+  drawLabel(ctx, 'unfiltered', x, y, radius, 11);
 }
 
 function renderImportingMacroRing(pixelCoords, state) {
@@ -360,8 +407,7 @@ function renderImportingMacroRing(pixelCoords, state) {
   ctx.textBaseline = 'middle';
   ctx.fillText(formatCount(count), x, y - 7);
 
-  ctx.font = LABEL_FONT;
-  ctx.fillText('updating', x, y + 11);
+  drawLabel(ctx, 'updating', x, y, radius, 11);
 }
 
 // Compact display: 65000 → "65k", 1500 → "1.5k", <1000 unchanged. Spec
@@ -422,12 +468,8 @@ function renderFinderCantFilterMacro(pixelCoords, state) {
   ctx.setLineDash([]);
 
   drawFinderMacroCount(ctx, formatCount(count), x, y - 7);
-  ctx.font      = LABEL_FONT;
-  ctx.lineWidth = 3;
-  ctx.strokeStyle = FINDER.casing;
-  ctx.strokeText('unfiltered', x, y + 11);
   ctx.fillStyle = FINDER.text;
-  ctx.fillText('unfiltered', x, y + 11);
+  drawLabel(ctx, 'unfiltered', x, y, radius, 11, { casing: FINDER.casing });
 }
 
 const healthyStyle       = new Style(hidpiStyleOptions(renderHealthyMacroRing));

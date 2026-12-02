@@ -433,6 +433,10 @@
     "neverReachable": "never reachable",
     "observationStale": "Observation status outdated",
     "importing": "updating",
+    "ringOffline": "offline",
+    "ringNoData": "no data",
+    "ringNoMatch": "no match",
+    "ringUnfiltered": "unfiltered",
     "bboxOverlap": "overlaps with {name}",
     "noPosition": "No position set",
     "troubleshootingLink": "Troubleshooting"
