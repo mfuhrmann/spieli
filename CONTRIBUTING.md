@@ -2,7 +2,7 @@
 
 All contributions are welcome — code, translations, bug reports, or documentation improvements.
 
-Translations are managed with [Weblate](https://weblate.org/), which hosts spieli free of charge under its Libre plan: **[translate spieli on Weblate](https://hosted.weblate.org/engage/spieli/)** — no GitHub account needed. Do not hand-edit locale files other than `locales/en.json` and `locales/de.json`; see [the translation workflow](https://mfuhrmann.github.io/spieli/contributing/translations/).
+Translations are managed with [Weblate](https://weblate.org/), which hosts spieli free of charge under its Libre plan: **[translate spieli on Weblate](https://hosted.weblate.org/engage/spieli/)** — no GitHub account needed. Do not hand-edit locale files other than `locales/en.json` and `locales/de.json`; see [the translation workflow](https://spieli.eu/docs/contributing/translations/).
 
 ## Repository layout
 
