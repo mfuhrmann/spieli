@@ -30,3 +30,6 @@ docs/project-scan-report.json
 site/
 .venv
 /spieli/
+
+# shirt mock-up frames (make shirt FRAME=1): for the shop preview only, never ordered
+marketing/shirt/*-frame.png

@@ -79,6 +79,7 @@ nav:
           - Add a Filter: contributing/add-filter.md
           - Update Generated Assets: contributing/generated-assets.md
           - Build the Poster: contributing/poster.md
+          - Build the Shirt Print: contributing/shirt.md
       - Maintain:
           - Maintainer Guide: contributing/maintaining.md
           - Translation Workflow: contributing/translations.md
