@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { macroRingStyleFn, finderMacroRingStyleFn, quantiseSegments } from './macroRingStyle.js';
+import { macroRingStyleFn, finderMacroRingStyleFn, quantiseSegments,
+         setMacroRingTranslator, macroRingLabel, fitLabelPx, MACRO_RING_LABEL_KEYS } from './macroRingStyle.js';
+import { readFileSync } from 'node:fs';
 
 // Fake OL feature: only `.get(key)` is consulted by macroRingStyleFn.
 const feat = (props) => ({ get: (k) => props[k] });
@@ -109,7 +111,6 @@ const healthy       = macroRingStyleFn(feat({}));
   assert.equal(r10, 10);
 }
 
-console.log('macroRingStyle.test.js OK');
 
 // --- Finder mode (mapping detail off, #924) ---
 {
@@ -124,3 +125,41 @@ console.log('macroRingStyle.test.js OK');
   // Precedence still holds: offline beats can't-filter.
   assert.equal(finderMacroRingStyleFn(feat({ _offline: true, _cantFilter: true })), offline);
 }
+
+// State labels come from the locale files (#1059).
+{
+  // No translator yet: English.
+  setMacroRingTranslator(null);
+  assert.equal(macroRingLabel('noData'), 'no data');
+  // The active locale's text, looked up by message id.
+  const de = JSON.parse(readFileSync(new URL('../../../locales/de.json', import.meta.url)));
+  const en = JSON.parse(readFileSync(new URL('../../../locales/en.json', import.meta.url)));
+  const lookup = (msgs) => (id) => id.split('.').reduce((o, k) => o?.[k], msgs);
+  // Every label key exists in en and de.
+  for (const id of Object.values(MACRO_RING_LABEL_KEYS)) {
+    assert.equal(typeof lookup(en)(id), 'string', `en lacks ${id}`);
+    assert.equal(typeof lookup(de)(id), 'string', `de lacks ${id}`);
+  }
+  setMacroRingTranslator(lookup(de));
+  assert.equal(macroRingLabel('noData'), 'keine Daten');
+  // "updating" is the drawer's word for the same state, so the two agree.
+  assert.equal(macroRingLabel('updating'), de.hub.importing);
+  // svelte-i18n answers a missing id with the id itself: fall back to English.
+  setMacroRingTranslator((id) => id);
+  assert.equal(macroRingLabel('unfiltered'), 'unfiltered');
+  // A translator that throws (locale not loaded yet) does not break drawing.
+  setMacroRingTranslator(() => { throw new Error('no locale'); });
+  assert.equal(macroRingLabel('offline'), 'offline');
+  setMacroRingTranslator(null);
+}
+
+// A label that does not fit shrinks, but never below 8 px.
+{
+  const measure = (text, px) => text.length * px * 0.6;
+  assert.equal(fitLabelPx(measure, 'no data', 60), 11);
+  const px = fitLabelPx(measure, 'Aktualisierung', 80);
+  assert.ok(px < 11 && px >= 8);
+  assert.ok(measure('Aktualisierung', px) <= 80);
+  assert.equal(fitLabelPx(measure, 'x'.repeat(40), 30), 8);
+}
+console.log('macroRingStyle.test.js OK');
