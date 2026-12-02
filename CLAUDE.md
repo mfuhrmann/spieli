@@ -168,6 +168,9 @@ Per-service opt-out via `PROXY_NOMINATIM` / `PROXY_COMMONS` / `PROXY_MANGROVE` (
 
 `/manifest.webmanifest` is generated per stack by the entrypoint, like `config.js`: `name` from `APP_NAME` (default `spieli`), a hub- or region-specific `description` in `DEFAULT_LOCALE`, icons from `app/public/icons/` (`any` + `maskable`). Every stack serves it from its own origin, so the hub and each backend install as separate apps. The container cannot use the region's display name — the browser fetches that from Nominatim after load, too late for a file read before installing. nginx gives it `application/manifest+json` and `no-cache`, and serves `/icons/` with a one-day cache via a `^~` prefix location: the stable icon names would otherwise fall into the `\.png$` block and be cached as immutable for a year. `app/public/manifest.webmanifest` is the `make dev` fallback. No service worker: Chromium no longer requires one to install, and offline caching is a separate decision.
 
+
+**Link preview (#1113)** — messengers and social networks read only `index.html`, so the entrypoint writes `description` and Open Graph tags into it between the `<!-- link-preview` and `<!-- /link-preview -->` markers (the block in `app/index.html` holds the `make dev` values), from the manifest's name and description, before it writes the manifest. `og:image` (the 512 px pin) needs an absolute URL and comes from `SITE_URL`, so it is left out without it. No `og:url`: data nodes point `SITE_URL` at their hub. Per-playground previews would need a server-rendered page — the hash never reaches a crawler.
+
 ### Content Security Policy
 
 Generated into `/etc/nginx/csp.conf` and included by `nginx.conf`; not a literal, because hub `connect-src` origins come from an operator-supplied `registry.json`, a remote `API_BASE_URL` is another origin, and a basemap opt-out adds a tile host. Written to a temp file and `mv`d, so it is never read half-written.
