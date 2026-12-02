@@ -432,6 +432,10 @@
     "neverReachable": "noch nie erreichbar",
     "observationStale": "Verbindungsstatus veraltet",
     "importing": "Aktualisierung",
+    "ringOffline": "offline",
+    "ringNoData": "keine Daten",
+    "ringNoMatch": "kein Treffer",
+    "ringUnfiltered": "ungefiltert",
     "bboxOverlap": "Überschneidung mit {name}",
     "noPosition": "Keine Position festgelegt",
     "troubleshootingLink": "Fehlerbehebung"

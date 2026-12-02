@@ -32,7 +32,7 @@
     locationDotStyleFn,
     locationAccuracyStyle,
   } from '../lib/vectorStyles.js';
-  import { macroRingStyleFn, finderMacroRingStyleFn } from '../hub/macroRingStyle.js';
+  import { macroRingStyleFn, finderMacroRingStyleFn, setMacroRingTranslator } from '../hub/macroRingStyle.js';
   import { finderClusterStyleFn, finderPlaygroundStyle } from '../lib/finderStyle.js';
   import { mappingDetail } from '../stores/mappingDetail.js';
   import { selection } from '../stores/selection.js';
@@ -678,6 +678,9 @@
   // neutral finder markers with it off (#924).
   $: if (clusterLayer) clusterLayer.setStyle($mappingDetail ? clusterTierStyleFn : finderClusterStyleFn);
   $: if (macroLayer) macroLayer.setStyle($mappingDetail ? macroRingStyleFn : finderMacroRingStyleFn);
+  // The rings' state labels are canvas text, drawn by cached styles: hand them
+  // the active locale's translator and redraw when it changes (#1059).
+  $: { setMacroRingTranslator($_); if (macroLayer) macroLayer.changed(); }
 </script>
 
 <!-- Not while a dialog is open: that Escape belongs to the dialog, and the popup
