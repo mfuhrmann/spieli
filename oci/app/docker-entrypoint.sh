@@ -1315,10 +1315,16 @@ if [ -z "$EXT_COMMONS" ]; then
     _csp_img=$(_csp_append "$_csp_img" "https://wikipedia.org")
     _csp_img=$(_csp_append "$_csp_img" "https://wiki.openstreetmap.org")
 fi
-# Unconditional: Panoramax thumbnails are always fetched by the browser,
-# because the endpoint redirects to a per-instance derivative host that cannot
-# be proxied. Its viewer iframe is covered by frame-src.
+# Unconditional: Panoramax thumbnails and photos are always fetched by the
+# browser, because the endpoint redirects to a per-instance derivative host
+# that cannot be proxied. CSP checks the host after the redirect, so the
+# derivative hosts must be listed too (#1067). They are a federation's, not
+# ours to enumerate: these two served 398 of 399 photos sampled across
+# spieli.app's backends (2026-12, MapComplete uploads go to the first).
+# Others go to CSP_IMG_EXTRA. Its viewer iframe is covered by frame-src.
 _csp_img=$(_csp_append "$_csp_img" "https://api.panoramax.xyz")
+_csp_img=$(_csp_append "$_csp_img" "https://panoramax.mapcomplete.org")
+_csp_img=$(_csp_append "$_csp_img" "https://panoramax.openstreetmap.fr")
 
 # connect-src. Nominatim (search and region URLs), the Commons API, and the
 # Mangrove read and submit paths — each only while it is fetched by the browser.
@@ -1746,7 +1752,7 @@ EXTROW_NOTES
         # viewer only on activating a 360-degree photo (#852, #1098).
         cat >> "$EXT_ROWS_FILE" <<'EXTROW_PXTHUMB'
       <tr>
-        <td><a href="https://panoramax.xyz/" target="_blank" rel="noopener">Panoramax</a><br><code>api.panoramax.xyz</code></td>
+        <td><a href="https://panoramax.xyz/" target="_blank" rel="noopener">Panoramax</a><br><code>api.panoramax.xyz</code>, das an den Server der Panoramax-Instanz weiterleitet, auf der das Foto liegt (meist <code>panoramax.mapcomplete.org</code> oder <code>panoramax.openstreetmap.fr</code>)</td>
         <td>Fotos auf Straßenebene: Vorschaubilder und das geöffnete Foto</td>
         <td>Vorschaubilder beim Auswählen eines Spielplatzes, zu dem Fotos vorliegen; das Foto selbst, wenn Sie es öffnen</td>
         <td>IP-Adresse, User-Agent, Kennung des abgerufenen Fotos. Ein Referer wird nicht übertragen (<code>referrerpolicy="no-referrer"</code>)</td>
