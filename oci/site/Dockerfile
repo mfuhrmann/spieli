@@ -30,5 +30,10 @@ RUN cp /tmp/package/dist/mermaid.min.js web/docs-theme/assets/spieli/mermaid.min
 # ── Stage 2: Serve ────────────────────────────────────────────────────────────
 FROM nginx:alpine
 
-COPY oci/site/nginx.conf      /etc/nginx/conf.d/default.conf
+# The hub the landing page's server row asks (#1112); the resolver comes from the container's
+# /etc/resolv.conf, filled in by the image's 15-local-resolvers.envsh.
+ENV HUB_URL=https://spieli.app \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
+RUN rm -f /etc/nginx/conf.d/default.conf
+COPY oci/site/site.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=builder /out/site  /usr/share/nginx/site

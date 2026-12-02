@@ -28,7 +28,8 @@ How to watch them — uptime checks, Prometheus alerts, the bundled Grafana dash
       "playground_count": 42,
       "complete": 28,
       "partial": 10,
-      "missing": 4
+      "missing": 4,
+      "bbox": [9.43, 50.41, 9.95, 50.74]
     }
   }
 }
@@ -54,6 +55,7 @@ How to watch them — uptime checks, Prometheus alerts, the bundled Grafana dash
 | `backends.<slug>.importing` | `true` from just before osm2pgsql starts until the import's schema apply has finished (about a minute or two), with `up: true`. During that window the count fields are `null`. Backends before #1095 failed `get_meta` for that window, so they show `up: false, importing: false` instead. `false` on backends that predate the field. |
 | `backends.<slug>.version` | The spieli release the backend runs, from its `get_meta`. `null` when down or unknown. |
 | `backends.<slug>.impressum_url` / `privacy_url` | The backend's legal pages, from its `get_meta`. `null` when not configured. |
+| `backends.<slug>.bbox` | The region's extent from its `get_meta`, `[minLon, minLat, maxLon, maxLat]` in WGS84. spieli.eu places the region's pin on its little phone map from it. `null` when down, during an import, or on anything that is not four numbers. |
 | `backends.<slug>.has_legal` | `true` when the backend stores generated legal text (`api.legal_content`); the hub then shows the legal links even without URLs. |
 
 The cron job rewrites this file every 60 seconds; browsers re-read it every `HUB_POLL_INTERVAL` seconds (default 300) and show its freshness labels in the region list. When `generated_at` is older than `2 × poll_interval_seconds` (the hub cron has stopped writing), the list marks the data "Observation status outdated".

@@ -11,7 +11,8 @@ services:
     restart: unless-stopped
     mem_limit: 64m
     read_only: true
-    tmpfs: [/var/cache/nginx, /var/run, /tmp]
+    # conf.d: the entrypoint writes the site's config there from its template
+    tmpfs: [/var/cache/nginx, /var/run, /tmp, /etc/nginx/conf.d]
     networks:
       traefik-net:
         aliases: [spieli-site]
