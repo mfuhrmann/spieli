@@ -133,3 +133,4 @@ See also the [operator troubleshooting page](../ops/troubleshooting.md) for prob
 
 - [Update Generated Assets](generated-assets.md): app icons and equipment illustrations
 - [Build the Poster](poster.md)
+- [Build the Shirt Print](shirt.md)

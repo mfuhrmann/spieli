@@ -20,7 +20,7 @@ Every variable a stack reads from `.env`. The installer writes most of them; edi
 
 | Variable | Default | Applies to | Description |
 |---|---|---|---|
-| `APP_NAME` | `spieli` | app | Name of the installed app (Chrome/Edge "Install app", Safari "Add to Dock", iOS "Add to Home Screen") — what the Dock, start menu and home screen show. Each stack installs as its own app, so give each region its own, e.g. `spieli Fulda`. Written into `/manifest.webmanifest` at container start. |
+| `APP_NAME` | `spieli` | app | Name of the installed app (Chrome/Edge "Install app", Safari "Add to Dock", iOS "Add to Home Screen") — what the Dock, start menu and home screen show. Each stack installs as its own app, so give each region its own, e.g. `spieli Fulda`. Written into `/manifest.webmanifest` at container start. Also the title of the link preview messengers show for a shared link. |
 | `DEFAULT_LOCALE` | *(browser)* | app | UI language. Leave empty to auto-detect from the visitor's browser. Supported: `de`, `en`, `sk`. An unsupported value falls back to `en`. |
 | `REGION_LANG` | `de` | app | Language your region's playgrounds are **named** in (BCP 47). Not the same as `DEFAULT_LOCALE` — see [Language settings](configure.md#language-settings). |
 | `REGION_COUNTRY` | `de` | app | Country whose public-holiday calendar `opening_hours` values are evaluated against (ISO 3166-1 alpha-2). |
@@ -95,7 +95,7 @@ Every variable a stack reads from `.env`. The installer writes most of them; edi
 
 | Variable | Default | Applies to | Description |
 |---|---|---|---|
-| `SITE_URL` | *(unset)* | app, importer | Public base URL of this instance (e.g. `https://spieli.example.com`). Used to construct absolute `impressum_url` and `privacy_url` in `get_meta()` so the Hub can discover legal pages without an operator-supplied override URL. `get_meta()` emits the legacy paths `SITE_URL + /impressum` and `+ /datenschutz`, which the app permanently redirects to the canonical `/legal/impressum` and `/legal/datenschutz`. Leave unset for purely local testing. |
+| `SITE_URL` | *(unset)* | app, importer | Public base URL of this instance (e.g. `https://spieli.example.com`). Used to construct absolute `impressum_url` and `privacy_url` in `get_meta()` so the Hub can discover legal pages without an operator-supplied override URL. Also makes the link preview's image absolute (`og:image`, the 512 px pin): without it, messengers show only the small app icon for a shared link. `get_meta()` emits the legacy paths `SITE_URL + /impressum` and `+ /datenschutz`, which the app permanently redirects to the canonical `/legal/impressum` and `/legal/datenschutz`. Leave unset for purely local testing. |
 | `IMPRESSUM_NAME` | *(unset)* | app, importer | Full name of the legally responsible person or organisation. Required to generate the Impressum (with `IMPRESSUM_ADDRESS`) and the Datenschutz page (with `IMPRESSUM_EMAIL`). On a data-node the importer also stores the generated text for the hub. |
 | `IMPRESSUM_ORG` | *(unset)* | app, importer | Organisation name (if different from `IMPRESSUM_NAME`). Optional; omitted from the Impressum when empty. |
 | `IMPRESSUM_ADDRESS` | *(unset)* | app, importer | Street address and city (e.g. `Musterstraße 1, 36037 Fulda`). Required alongside `IMPRESSUM_NAME`. |

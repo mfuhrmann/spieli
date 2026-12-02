@@ -54,6 +54,7 @@ make equipment-images # re-resolve the equipment illustrations' File: names
 make app-icons        # regenerate the maskable app icons from app/public/icons/icon-512.png
 make holiday-states   # re-extract opening_hours state codes/names (after bumping opening_hours)
 make poster           # render the printable poster (marketing/poster/) to PDF + PNG, de/en/sk
+make shirt            # render the DTF shirt print uploads (marketing/shirt/); FRAME=1 adds mock-up frames
 ```
 
 ## Docker Compose stack
@@ -166,6 +167,9 @@ Per-service opt-out via `PROXY_NOMINATIM` / `PROXY_COMMONS` / `PROXY_MANGROVE` (
 ### Web app manifest (#939)
 
 `/manifest.webmanifest` is generated per stack by the entrypoint, like `config.js`: `name` from `APP_NAME` (default `spieli`), a hub- or region-specific `description` in `DEFAULT_LOCALE`, icons from `app/public/icons/` (`any` + `maskable`). Every stack serves it from its own origin, so the hub and each backend install as separate apps. The container cannot use the region's display name — the browser fetches that from Nominatim after load, too late for a file read before installing. nginx gives it `application/manifest+json` and `no-cache`, and serves `/icons/` with a one-day cache via a `^~` prefix location: the stable icon names would otherwise fall into the `\.png$` block and be cached as immutable for a year. `app/public/manifest.webmanifest` is the `make dev` fallback. No service worker: Chromium no longer requires one to install, and offline caching is a separate decision.
+
+
+**Link preview (#1113)** — messengers and social networks read only `index.html`, so the entrypoint writes `description` and Open Graph tags into it between the `<!-- link-preview` and `<!-- /link-preview -->` markers (the block in `app/index.html` holds the `make dev` values), from the manifest's name and description, before it writes the manifest. `og:image` (the 512 px pin) needs an absolute URL and comes from `SITE_URL`, so it is left out without it. No `og:url`: data nodes point `SITE_URL` at their hub. Per-playground previews would need a server-rendered page — the hash never reaches a crawler.
 
 ### Content Security Policy
 
@@ -378,6 +382,7 @@ to a tile server.
 | `build-holiday-states.mjs` | Extracts the state codes and names `opening_hours` knows for state holidays into `app/src/lib/holidayStates.generated.json` (#878). The library keys those holidays on full names and exports no definitions, so `REGION_STATE` codes are resolved from this table. A unit test fails while the table's recorded library version differs from the installed one. Run via `make holiday-states`. |
 | `build-app-icons.py` | Builds `app/public/icons/icon-maskable-{192,512}.png` from the 512 px pin (#939): the pin at two thirds of the canvas on the accent's soft tint, so a launcher's circle/squircle mask cannot crop it. The originals are declared `purpose: any`. Run via `make app-icons`. |
 | `build-poster.py` | Renders `marketing/poster/poster.html` (designed on A5, one template, `?lang=de\|en\|sk`) via `a4.html` (one poster on A4) and `sheet.html` (two posters cut to 137 × 194 mm on A4 landscape with cut marks, the OSM Fulda Aushang layout) to PDF in `marketing/poster/print/` with headless Chromium (#1004), plus a 150 dpi PNG for online use, then flattens each page with Ghostscript into one opaque 600 dpi image: a Brother inkjet's firmware PDF interpreter silently dropped every pin (images with an alpha soft mask) and the variable-font body text (Type 3). The PDFs are committed so people can print without building; rebuild and commit them only with a real template change (~5 MB per rebuild). Fonts come from Google Fonts and jsDelivr, so it needs network. Run via `make poster`. |
+| `build-shirt.py` | Renders the shirt print (`marketing/shirt/`, light + dark shirt variant) for DTF: a transparent 300 dpi canvas of the shop's whole 350 × 396 mm print area, the motif 300 mm wide and 40 mm from the top, because the shop places an upload over its print area with no positioning of its own. The motif is the poster in shirt form; sun, bush, small tree and the `spieli.eu` word mark are read from `poster.html`, so the two stay one design. The big pin is `app/src/images/spieli_logo.png` placed as an image, alpha cut at 50 % (DTF has no half-transparent ink): it is soft pixel art off any grid, and every attempt to snap it to one moved it visibly away from the logo, while its soft edges are under a millimetre at print size. Checks the DTF limits on every build (ink ≥ 1 mm, gaps ≥ 0.5 mm). Needs fonttools, `rsvg-convert` and ImageMagick; Silkscreen is vendored in `marketing/shirt/fonts/`. Run via `make shirt` (`FRAME=1` adds uncommitted mock-up frames). |
 | `build-macro-outline.py` | Rebuilds `app/public/basemap/world-110m.json` from Natural Earth 1:110m — the world outline shown under the hub macro tier, so areas outside the federation's tileset are not blank. |
 
 ## Documentation

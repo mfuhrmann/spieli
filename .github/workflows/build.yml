@@ -233,6 +233,48 @@ jobs:
             -e APP_MODE=hub -e REGISTRY_URL=/registry.json -e DEFAULT_LOCALE=en
           printf '\nall manifest assertions passed\n'
 
+      - name: Link preview must follow the configuration
+        run: |
+          set -eu
+          # Messengers read only index.html, so the entrypoint writes the Open
+          # Graph tags into it (#1113). A broken marker or quoting bug leaves a
+          # preview without text or image, and nothing else would notice.
+          preview() {
+            docker run --rm --entrypoint sh "$@" spieli-app:citest -c '
+              # The generated manifest is written after index.html (see #987
+              # for why the shipped one is removed first).
+              rm -f /usr/share/nginx/html/manifest.webmanifest
+              /docker-entrypoint.sh >/dev/null 2>&1 &
+              i=0
+              while [ ! -s /usr/share/nginx/html/manifest.webmanifest ]; do
+                i=$((i+1)); [ "$i" -gt 100 ] && { echo "entrypoint did not finish" >&2; exit 1; }
+                sleep 0.2
+              done
+              cat /usr/share/nginx/html/index.html
+            '
+          }
+          check() {
+            desc="$1"; shift; expr="$1"; shift
+            printf '\n── %s\n' "$desc"
+            preview "$@" | python3 -c "
+          import sys, html.parser
+          class P(html.parser.HTMLParser):
+              def __init__(s): super().__init__(); s.m = {}; s.n = 0
+              def handle_starttag(s, t, a):
+                  a = dict(a)
+                  if t == 'meta' and (a.get('property') or a.get('name')): s.m[a.get('property') or a.get('name')] = a.get('content'); s.n += 1
+          p = P(); p.feed(sys.stdin.read()); m = p.m
+          assert $expr, m
+          print('ok', m)"
+          }
+          check "hub with SITE_URL: text and an absolute image" \
+            "m['og:title']=='spieli' and 'every spieli region' in m['og:description'] and m['description']==m['og:description'] and m['og:image']=='https://spieli.example.org/icons/icon-512.png'" \
+            -e APP_MODE=hub -e REGISTRY_URL=/registry.json -e DEFAULT_LOCALE=en -e SITE_URL=https://spieli.example.org
+          check "no SITE_URL: no image, APP_NAME with quotes and markup stays one attribute" \
+            "m['og:title']=='spieli \"Fulda\" <b>' and 'og:image' not in m and m['twitter:card']=='summary'" \
+            -e APP_MODE=standalone -e APP_NAME='spieli "Fulda" <b>'
+          printf '\nall link preview assertions passed\n'
+
       - name: REGION_STATE keeps state names intact
         run: |
           set -eu
