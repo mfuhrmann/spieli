@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{{P}}favicon.ico" sizes="any">
+<title>spieli – Die Spielplatzkarte</title>
+<style>
+/* self-hosted: Silkscreen (OFL, fonts/OFL.txt) and Nunito variable (OFL), no third-party requests */
+@font-face{font-family:Silkscreen;font-weight:400 700;font-display:swap;src:url(fonts/Silkscreen-Bold.ttf) format("truetype")}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url(fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+<style>
+/* VOICE  friendly, short, a poster that came alive: the flyer's words, nothing more
+   IDEA   a cross-section of a playground meadow: sky and pins on top, soil below, the servers deep down
+   PICTURE the poster's pixel landscape, full width, with parallax, drifting clouds, dropping pins
+   COLOUR sky blue, meadow green, soil brown, ink navy; the pin's red as the one accent. Night = dark theme
+   TYPE   Silkscreen for headings and buttons, Nunito for text. LAYOUT hero scene, then layers going down */
+:root{--root:#cfa87c;--sky:#b9e3fb;--hills:#a9d9a4;--far:#9ad48e;--grass:#67bf5c;--grass-dark:#3d8b3d;--dirt:#a0673a;--dirt-dark:#7d4c28;--rock:#5a3a22;--rock-dark:#432a17;--ink:#10243a;--red:#e53935;--paper:#fff;--on-sky:#10243a;--sprite:none}
+:root.night{--root:#7c5a38;--sky:#13294d;--hills:#2b5140;--far:#335f3c;--grass:#2c6236;--grass-dark:#1d4425;--dirt:#5f3d22;--dirt-dark:#4a2e18;--rock:#3a2616;--rock-dark:#2a1b0f;--paper:#f4f1e8;--on-sky:#fff;--sprite:brightness(.55) saturate(.85)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--ink);font:600 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.px{font-family:Silkscreen,monospace;font-weight:700;letter-spacing:.02em}
+svg.sp,img.pin,.mini{image-rendering:pixelated;shape-rendering:crispEdges}
+.sp{filter:var(--sprite);transition:filter .6s}
+
+/* top bar */
+.bar{position:absolute;z-index:20;top:0;left:0;right:0;display:flex;align-items:center;gap:12px;padding:14px max(4vw,16px)}
+.bar .logo{display:flex;color:var(--on-sky);text-decoration:none}
+.bar .logo svg{height:30px;width:auto;filter:drop-shadow(3px 3px 0 var(--paper))}
+.night .bar .logo svg{filter:drop-shadow(3px 3px 0 var(--ink))}
+.bar .sp-r{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lang{display:flex;border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+.lang button{font:inherit;font-family:Silkscreen,monospace;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 10px;min-height:38px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:Silkscreen,monospace;font-weight:700;font-size:18px;text-decoration:none;color:#fff;background:var(--red);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:12px 18px;min-height:48px;transition:transform .08s steps(1),box-shadow .08s steps(1)}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.btn:active{transform:translate(4px,4px);box-shadow:1px 1px 0 var(--ink)}
+.btn svg{width:18px;height:13px}
+.btn.sm{font-size:14px;padding:6px 12px;min-height:38px;box-shadow:3px 3px 0 var(--ink)}
+.btn.alt{background:var(--paper);color:var(--ink)}
+.nopx{font-family:Nunito,system-ui,sans-serif!important;font-weight:900!important;letter-spacing:0!important}
+:focus-visible{outline:3px dashed var(--red);outline-offset:3px}
+
+/* hero scene */
+.hero{position:relative;height:clamp(640px,100svh,920px);overflow:hidden;background:var(--sky);transition:background .6s;--tip:85%;--hz:55%;--ph:clamp(200px,38vh,360px)}
+.meadow,.edge{cursor:crosshair}
+.layer{position:absolute;inset:0;will-change:transform;pointer-events:none}
+.layer>*{pointer-events:auto}
+.copy{position:absolute;z-index:5;left:0;right:0;top:clamp(84px,13vh,130px);text-align:center;padding:0 16px;color:var(--on-sky);cursor:auto;pointer-events:none}
+.copy>*{pointer-events:auto}
+h1{font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(28px,4.4vw,56px);line-height:1.08;margin:0;text-shadow:.06em .06em 0 var(--paper);text-wrap:balance}
+.night h1{text-shadow:.06em .06em 0 var(--ink)}
+.sub{font-weight:900;font-size:clamp(17px,2vw,22px);margin:14px 0 24px}
+.sun{position:absolute;right:7%;top:clamp(70px,11vh,110px);width:72px;height:72px;border:0;padding:0;background:none;cursor:pointer}
+.sun svg{width:100%;height:100%;display:block}
+.sun:hover svg{animation:pulse .5s steps(2) infinite}
+.sun .moon{display:none}.night .sun .day{display:none}.night .sun .moon{display:block}
+.night .sun .moon{filter:drop-shadow(0 0 6px rgba(243,239,214,.55)) drop-shadow(0 0 18px rgba(243,239,214,.25))}
+.cloud{position:absolute;left:0;background:#fff;width:calc(var(--w)*var(--cs,1));height:calc(var(--w)*var(--cs,1)*.2);animation:drift var(--d) linear infinite;animation-delay:var(--dl);opacity:.95}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit}
+.cloud::before{left:20%;top:-80%;width:50%;height:80%}
+.cloud::after{left:35%;top:-145%;width:25%;height:70%}
+.night .cloud{background:#4d6a92;opacity:.5}
+.star{position:absolute;width:3px;height:3px;background:#fff;opacity:0;transition:opacity .6s}
+.night .star{opacity:1;animation:twinkle var(--t) steps(2) infinite}
+.hills{position:absolute;left:-60px;width:calc(100% + 120px);top:var(--hz);height:70px}
+.meadow{position:absolute;left:-60px;right:-60px;bottom:-60px}
+.meadow.far{top:calc(var(--hz) + 66px);background:var(--far);transition:background .6s}
+/* the meadow's far edge: an uneven pixel line, not a regular pattern (that read as battlements) */
+.meadow.far .tufts{position:absolute;left:0;top:-12px;width:100%;height:12px;shape-rendering:crispEdges;fill:var(--far);transition:fill .6s}
+.edge{position:absolute;left:-60px;width:calc(100% + 120px);top:calc(var(--tip) - 12%);height:44px}
+.meadow.near{top:calc(var(--tip) - 12% + 40px);background:var(--grass);transition:background .6s}
+.meadow.near i{position:absolute;background:var(--grass-dark);opacity:.55}
+.mini{position:absolute;width:var(--s);filter:var(--sprite) saturate(.6);animation:drop .8s cubic-bezier(.3,1.5,.6,1) backwards;animation-delay:var(--dl,0s)}
+.tree{position:absolute;transform-origin:50% 100%}
+.tree:hover{animation:wiggle .4s steps(2) 2}
+.firefly{position:absolute;width:4px;height:4px;background:#ffe66d;box-shadow:0 0 8px #ffe66d;opacity:0}
+.night .firefly{animation:fly var(--t) ease-in-out infinite alternate,blink 1.6s steps(2) infinite}
+.pin{position:absolute;left:7%;height:var(--ph);top:calc(var(--tip) - var(--ph)*.89);cursor:pointer;transform-origin:50% 89%}
+.pin.hop{animation:hop .55s cubic-bezier(.3,.7,.4,1)}
+.bubble{position:absolute;background:var(--paper);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:10px 14px;font-weight:800;font-size:16px;line-height:1.4;color:var(--ink);cursor:auto}
+.bubble::before,.bubble::after{content:"";position:absolute;background:var(--ink)}
+/* at night the dark tail dots vanish against the sky: paper dots with an ink outline, like the bubble */
+.night .bubble::before,.night .bubble::after{background:var(--paper);box-shadow:0 0 0 3px var(--ink)}
+.b1{left:calc(7% + var(--ph)*.86);top:calc(var(--tip) - var(--ph)*.98);max-width:300px}
+.b1::before{left:-12px;top:22px;width:12px;height:14px}
+.b1::after{left:-21px;top:30px;width:9px;height:9px}
+.pin2{--p2:calc(var(--ph)*.42);left:57%;height:var(--p2);top:calc(var(--tip) + 3% - var(--p2)*.89)}
+.b2{left:calc(57% + var(--p2,0px)*.62);--p2:calc(var(--ph)*.42);bottom:calc(100% - var(--tip) - 3% + var(--p2)*.89 + 24px);font-size:14px;font-weight:900;padding:6px 10px;max-width:230px}
+.b2::before{left:-3px;bottom:-14px;width:12px;height:11px}
+.b2::after{left:-12px;bottom:-22px;width:9px;height:8px}
+.b2 small{display:block;font-weight:700;opacity:0;transition:opacity .4s}
+.brand{position:absolute;left:calc(7% + var(--ph)*.64);top:calc(var(--tip) - 44px);color:#fff;z-index:2}
+.brand svg{height:clamp(56px,9vh,88px);width:auto;display:block;overflow:visible;filter:drop-shadow(4px 4px 0 var(--ink))}
+.brand div{font-weight:900;font-size:clamp(18px,2.6vh,26px);text-shadow:3px 3px 0 var(--ink);margin-top:4px}
+.drop{position:absolute;animation:drop .7s cubic-bezier(.3,1.5,.6,1)}
+.dust{position:absolute;width:5px;height:5px;background:#fff;animation:dust .5s steps(4) forwards}
+
+/* underground */
+.soil{position:relative;background:var(--dirt);transition:background .6s;padding:clamp(56px,7vw,96px) max(5vw,16px);overflow-x:clip;overflow-y:visible}
+.soil.deep{background:var(--rock)}
+.jag{position:absolute;left:0;top:-1px;width:100%;height:60px;z-index:1;pointer-events:none;shape-rendering:crispEdges}
+.roots{position:absolute;inset:0 0 auto;height:120px;pointer-events:none}
+.roots svg{position:absolute;top:0;shape-rendering:crispEdges}
+.edgetree{--ts:170px;position:absolute;z-index:2;left:66%;top:calc(var(--ts) * -1 + 13px);width:var(--ts);height:var(--ts)}
+.treeroots{position:absolute;z-index:0;top:0;left:calc(66% + 85px - 93px);width:186px;height:156px;shape-rendering:crispEdges}
+.treeroots.dig.in{transition-duration:1.8s;transition-timing-function:steps(18)}
+.roots .dig.in{transition-duration:1.4s;transition-timing-function:steps(14)}
+.stones i{position:absolute;background:var(--dirt-dark)}
+.deep .stones i{background:var(--rock-dark)}
+.wrap{position:relative;max-width:1120px;margin:0 auto}
+h2{font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0 0 20px;color:#fff;text-shadow:4px 4px 0 var(--ink);text-wrap:balance}
+.card{background:var(--paper);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);padding:20px 22px}
+.card p{margin:0 0 12px}.card p:last-child{margin:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:start}
+.signs{display:grid;gap:18px}
+.sign{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.sign b{display:block;font-family:Silkscreen,monospace;font-size:17px;line-height:1.25;margin-bottom:4px}
+.sign span{font-size:15.5px}
+.sign svg{width:44px;height:44px}
+.dig{clip-path:inset(0 0 100% 0);transition:clip-path .6s steps(6)}
+.dig.in{clip-path:inset(0 0 -20px 0)}
+.join{margin-top:clamp(48px,6vw,80px)}
+.join .grid{align-items:center}
+.worm{position:absolute;bottom:4px;left:0;width:76px;height:44px;padding:13px 8px;border:0;background:none;cursor:pointer;z-index:1}
+.worm span{display:block;height:100%;transform:scaleX(var(--face,1))}
+.worm svg{display:block;width:100%;height:100%;animation:inch .6s steps(2) infinite;transform-origin:0 50%}
+.worm.turn span{animation:wormhop .3s steps(3)}
+.servers{display:grid;grid-template-columns:repeat(3,86px);column-gap:clamp(18px,3vw,30px);row-gap:70px;justify-content:center;padding-top:130px}
+.srv{position:relative;width:86px;text-align:center;color:#fff;font-size:13px;font-weight:800}
+.srv .box{position:relative;height:96px;background:#2b3644;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:8px 8px 0;display:grid;gap:6px;align-content:start;transition:transform .1s steps(1)}
+.srv:hover .box{transform:translateY(-4px)}
+.srv .box i{display:block;height:14px;background:#3d4b5e;position:relative}
+.srv .box i::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;background:#5ee36b;animation:blink var(--b) steps(2) infinite}
+.srv:hover .box i::after{animation-duration:.2s}
+/* the browser in the middle: every server has its own wire into it, none into another server */
+.fed{position:relative}
+.fed .wires{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;shape-rendering:crispEdges}
+.fed .wires path{fill:none;stroke-linejoin:miter}
+.fed .wires .w-in{stroke:var(--c);stroke-width:2;opacity:.9;transition:opacity .15s}
+.fed .wires .w-in.on{opacity:1;stroke-width:4}
+.phone-cap{position:relative;margin:0 0 10px;text-align:center;color:#fff;font-weight:900;font-size:15px;text-shadow:2px 2px 0 var(--ink)}
+.phone{position:relative;z-index:1;margin:0 auto;width:156px;height:196px;background:#2b3644;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:6px 8px 16px;display:flex;flex-direction:column;gap:5px}
+.phone>b{color:#fff;font-size:13px;text-align:center;line-height:1}
+.phone::after{content:"";position:absolute;left:50%;bottom:5px;width:18px;height:4px;margin-left:-9px;background:#3d4b5e}
+.scr{position:relative;flex:1;background:#cfe9b5;overflow:hidden}
+.scr>svg.land{position:absolute;inset:0;width:100%;height:100%}
+.scr .mp{position:absolute;width:16px;height:21px;translate:-50% -100%;filter:drop-shadow(1px 1px 0 var(--ink))}
+.scr .mp.pop{animation:pop .45s steps(3)}
+.servers{position:relative}
+.srv{z-index:1}
+.srv .box b{position:absolute;left:8px;bottom:8px;width:16px;height:8px;background:var(--c)}
+@keyframes pop{40%{transform:translateY(-9px) scale(1.15)}}
+.srv span,.srv a{display:block;margin-top:8px;text-shadow:2px 2px 0 var(--ink)}
+.srv a{text-decoration-thickness:2px;text-underline-offset:3px;padding:4px 0}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px}
+footer{position:relative;background:var(--ink);color:#e9eef5;padding:48px max(5vw,16px) 36px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px}
+footer .mark svg{height:44px;width:auto;color:#fff}
+footer ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 24px}
+footer li a{display:inline-block;padding:6px 0;text-decoration-thickness:2px;text-underline-offset:4px}
+.fine{grid-column:1/-1;font-size:13px;opacity:.75;border-top:2px solid #2a3f58;padding-top:16px}
+.float{position:fixed;right:16px;bottom:16px;z-index:30;opacity:0;pointer-events:none;transform:translateY(12px);transition:opacity .2s,transform .2s}
+.float.on{opacity:1;pointer-events:auto;transform:none}
+
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+@keyframes drop{from{transform:translateY(-70vh)}to{transform:none}}
+@keyframes hop{0%{transform:none}35%{transform:translateY(-34px) scaleY(1.04)}70%{transform:none}82%{transform:scale(1.05,.93)}100%{transform:none}}
+@keyframes wiggle{50%{transform:rotate(-4deg)}}
+@keyframes pulse{50%{transform:scale(1.12)}}
+@keyframes twinkle{50%{opacity:.25}}
+@keyframes blink{50%{opacity:.2}}
+@keyframes fly{to{transform:translate(var(--fx),var(--fy))}}
+@keyframes dust{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+@keyframes bob{50%{transform:translateY(4px)}}
+@keyframes wormhop{50%{translate:0 -8px}}
+@keyframes inch{50%{transform:scaleX(.8)}}
+@keyframes up{from{bottom:0}to{bottom:100%}}
+
+@media (max-width:700px){
+  .hero{--ph:clamp(160px,27vh,220px);--tip:86%}
+  .bar .logo svg{height:24px}
+  .b1{font-size:14px;left:calc(4% + var(--ph)*.416 - 9px);top:auto;bottom:calc(100% - var(--tip) + var(--ph)*.89 + 12px);max-width:230px;padding:8px 12px}
+  .nm{display:none}
+  .b1::before{left:14px;top:auto;bottom:-14px;width:14px;height:14px}
+  .b1::after{left:4px;top:auto;bottom:-23px;width:10px;height:9px}
+  .b2,.pin2{display:none}
+  .pin{left:4%}
+  .brand{left:calc(4% + var(--ph)*.6);top:calc(var(--tip) - 30px)}.brand svg{height:44px}.brand div{font-size:17px}
+  .sun{width:52px;height:52px;right:5%}
+  .grid,footer .wrap{grid-template-columns:minmax(0,1fr)}
+  .bar .btn{display:none}
+  .hero{--cs:.55}
+  .near-tree{display:none}
+  .big-bush{display:none}
+  .edgetree{--ts:96px;left:auto;right:-6px}
+  .treeroots{left:auto;right:calc(48px - 93px - 6px)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .dig{clip-path:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+{{SPRITES}}
+<symbol id="moon" viewBox="0 0 9 9"><path fill="#f3efd6" d="M3 0h4v1H3zM2 1h2v1H2zM1 2h2v1H1zM1 3h2v3H1zM1 6h2v1H1zM2 7h2v1H2zM3 8h4v1H3zM6 7h2v1H6z"/><path fill="#d8d2ae" d="M3 1h1v1H3zM2 6h1v1H2z"/></symbol>
+<symbol id="arrow" viewBox="0 0 7 5"><path fill="currentColor" d="M0 2h5v1H0zM3 0h1v1H3zM4 1h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3z"/></symbol>
+<symbol id="worm" viewBox="0 0 10 3"><path fill="#e88f9e" d="M1 1h8v2H1zM0 2h1v1H0zM8 0h2v2H8z"/><path fill="#10243a" d="M9 0h1v1H9z"/></symbol>
+</defs></svg>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="spieli.eu"><svg viewBox="0 0 41 9"><use href="#url"/></svg></a>
+  <div class="sp-r">
+    <div class="lang" role="group" aria-label="Sprache / Language">
+      <button type="button" data-lang="de" aria-pressed="true">DE</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="sk" aria-pressed="false">SK</button>
+    </div>
+    <a class="btn sm" href="https://spieli.app"><span data-t="toMap"></span><svg><use href="#arrow"/></svg></a>
+  </div>
+</header>
+
+<main id="top">
+<section class="hero" id="hero" aria-labelledby="h1">
+  <div class="layer" data-d="6" data-s=".45" id="sky">
+    <button class="sun" type="button" id="sun" aria-label="Tag / Nacht"><svg class="day" viewBox="0 0 9 9"><use href="#sun"/></svg><svg class="moon" viewBox="0 0 9 9"><use href="#moon"/></svg></button>
+  </div>
+  <div class="copy" id="copy">
+    <h1 id="h1" data-t="headline"></h1>
+    <p class="sub" data-t="sub"></p>
+    <a class="btn" href="https://spieli.app"><span data-t="toMap"></span><svg><use href="#arrow"/></svg></a>
+  </div>
+  <div class="layer" data-d="12" data-s=".3"><svg class="hills sp" aria-hidden="true"><use href="#hills"/></svg></div>
+  <div class="layer" data-d="20" data-s=".16" id="far" aria-hidden="true"><div class="meadow far"><svg class="tufts" id="tufts" preserveAspectRatio="none"></svg></div></div>
+  <div class="layer" data-d="34" data-s="0" id="near">
+    <svg class="edge" aria-hidden="true"><use href="#edge"/></svg>
+    <div class="meadow near" id="grass" aria-hidden="true"></div>
+    <img class="pin" id="pin" src="logo.png" alt="spieli-Logo: eine Kartennadel mit Spielplatz">
+    <div class="bubble b1" data-t="bubble"></div>
+    <img class="pin pin2" src="logo.png" alt="">
+    <div class="bubble b2" id="b2"><span data-t="join"></span><small data-t="joinTip"></small></div>
+    <div class="brand" aria-hidden="true"><svg viewBox="0 0 41 9"><use href="#url"/></svg><div data-t="tagline"></div></div>
+    <div id="drops"></div>
+  </div>
+</section>
+
+<section class="soil" id="what">
+  <svg class="jag" data-top="--grass" data-dark="--grass-dark" data-seed="11" data-flat=".edgetree" aria-hidden="true"></svg>
+  <div class="roots" id="roots" aria-hidden="true"></div>
+  <svg class="treeroots dig" id="treeroots" viewBox="0 0 31 26" aria-hidden="true"></svg>
+  <svg class="edgetree tree sp" viewBox="0 0 11 11" aria-hidden="true"><use href="#bush"/></svg>
+  <div class="stones" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="grid">
+      <div class="dig">
+        <h2 data-t="whatH"></h2>
+        <div class="card"><p data-t="whatP"></p><p data-t="whatP2"></p></div>
+      </div>
+      <div class="signs" id="signs"></div>
+    </div>
+    <div class="join grid">
+      <div class="dig">
+        <h2 data-t="joinH"></h2>
+        <div class="card"><p data-t="joinP"></p><div class="cta-row"><a class="btn alt sm" href="https://docs.spieli.eu/user-guide/#reporting-a-missing-playground" data-t="joinLink"></a></div></div>
+      </div>
+      <div></div>
+    </div>
+  </div>
+  <button class="worm" id="wormbtn" type="button" data-tl="worm"><span><svg viewBox="0 0 10 3" aria-hidden="true"><use href="#worm"/></svg></span></button>
+</section>
+
+<section class="soil deep" id="servers">
+  <svg class="jag" data-top="--dirt" data-dark="--dirt-dark" data-seed="23" aria-hidden="true"></svg>
+  <div class="stones" aria-hidden="true"></div>
+  <div class="wrap grid">
+    <div class="dig">
+      <h2 data-t="fedH"></h2>
+      <div class="card"><p data-t="fedP"></p><p data-t="fedP2"></p>
+        <div class="cta-row"><a class="btn sm" href="https://docs.spieli.eu/getting-started/host-a-region/"><span data-t="fedLink"></span><svg><use href="#arrow"/></svg></a></div>
+      </div>
+    </div>
+    <div class="fed" id="fed">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+      <p class="phone-cap" data-t="fedPhone"></p>
+      <div class="phone" aria-hidden="true"><b class="px">spieli</b><div class="scr" id="scr"><svg class="land" viewBox="0 0 32 40" preserveAspectRatio="none" shape-rendering="crispEdges"><path fill="#8cc8f0" d="M0 6h6v2h3v2h2v3h-2v2H5v-2H0zM22 30h4v2h3v2h3v2h-4v-2h-3v-2h-3z"/><path fill="#fff" d="M0 21h32v1H0zM14 0h1v40h-1zM15 30h17v1H15z"/><path fill="#b5dc98" d="M3 26h6v5H3zM20 8h6v4h-6zM25 17h4v3h-4z"/></svg></div></div>
+      <div class="servers" id="srv"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <svg class="jag" data-top="--rock" data-dark="--rock-dark" data-seed="37" aria-hidden="true"></svg>
+  <div class="wrap">
+    <div><div class="mark"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg></div><p data-t="trust"></p></div>
+    <ul id="links"></ul>
+    <p class="fine"><span data-t="attribution"></span></p>
+  </div>
+</footer>
+<a class="btn float" id="float" href="https://spieli.app"><span data-t="toMap"></span><svg><use href="#arrow"/></svg></a>
+
+<script>
+{
+const T = {
+  de: {
+    worm: 'Wurm umdrehen', toMap: 'Zur App', headline: 'Spielplätze|gesucht?', sub: 'Finde Spielplätze in deiner Nähe.',
+    bubble: 'Schaukel fürs Baby.|Kletterturm für die Großen.|Ein Eis für hinterher.',
+    join: 'Fehlt was?|Trag es ein!', joinTip: 'Klick auf die Wiese.', joinDone: 'Eingetragen!|In der Karte geht das genauso.',
+    tagline: 'Die Spielplatzkarte.',
+    whatH: 'Was ist spieli?',
+    whatP: 'Eine Karte nur für Spielplätze. Du siehst, welche Geräte es gibt, ob es Schatten gibt, was für Babys und Kleinkinder passt und wie weit die nächste Toilette oder Eisdiele ist.',
+    whatP2: 'Öffnen und losgehen: im Browser, auf dem Handy auch als App.',
+    signs: [['Ehrenamtlich', 'Von Eltern und Mapperinnen gemacht, nicht von einer Firma.'], ['Keine Werbung. Kein Tracking.', 'Kein Konto, keine Analyse-Tools. Karte und Suche laufen über spieli selbst.'], ['Freie Daten', 'Spielplätze aus OpenStreetMap, Straßenfotos von Panoramax, Bewertungen über Mangrove: alles offen, gemeinsam gepflegt und für alle nutzbar.']],
+    joinH: 'Fehlt was? Trag es ein!',
+    joinP: 'Ein Spielplatz fehlt, oder es steht noch nicht drin, was es dort gibt? Schick in der Karte einen Hinweis, ganz ohne Anmeldung. Freiwillige aus der OpenStreetMap-Gemeinschaft tragen ihn ein, dann sehen ihn alle.',
+    joinLink: 'So geht’s',
+    fedH: 'Unter der Wiese: viele kleine Server',
+    fedP: 'spieli hat keine zentrale Datenbank. Jede Region kommt von einem eigenen Server, oft betrieben von Leuten vor Ort. Dein Browser setzt sie zu einer Karte zusammen.',
+    fedP2: 'Du willst deine Stadt oder dein Land dazuholen? Ein kleiner Server reicht.',
+    fedPhone: 'Dein Browser macht daraus eine Karte',
+    fedLink: 'Region betreiben',
+    trust: 'Ehrenamtlich. Keine Werbung. Kein Tracking.',
+    links: [['Zur App', 'https://spieli.app'], ['Anleitung', 'https://docs.spieli.eu/user-guide/'], ['Poster zum Ausdrucken', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Dokumentation', 'https://docs.spieli.eu/'], ['Quellcode', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Datenschutz', 'https://spieli.app/legal/datenschutz']],
+    attribution: 'Daten: © OpenStreetMap-Mitwirkende (ODbL)',
+  },
+  en: {
+    worm: 'Turn the worm around', toMap: 'Open the app', headline: 'Need a|playground?', sub: 'Find playgrounds near you.',
+    bubble: 'Swings for babies.|Climbing for big kids.|Ice cream afterwards.',
+    join: 'Something missing?|Add it!', joinTip: 'Click the meadow.', joinDone: 'Added!|It works the same on the map.',
+    tagline: 'The playground map.',
+    whatH: 'What is spieli?',
+    whatP: 'A map just for playgrounds. See which equipment there is, whether there is shade, what suits babies and toddlers, and how far it is to the next toilet or ice cream.',
+    whatP2: 'Open it and go: in the browser, and on a phone as an app too.',
+    signs: [['Volunteer-run', 'Made by parents and mappers, not by a company.'], ['No ads. No tracking.', 'No account, no analytics. Map and search run through spieli itself.'], ['Open data', 'Playgrounds from OpenStreetMap, street-level photos from Panoramax, reviews through Mangrove: all open, maintained together and free for everyone to use.']],
+    joinH: 'Something missing? Add it!',
+    joinP: 'A playground is missing, or it does not say yet what is there? Send a hint from the map, no sign-up needed. Volunteers from the OpenStreetMap community add it, and then everyone sees it.',
+    joinLink: 'How it works',
+    fedH: 'Under the meadow: many small servers',
+    fedP: 'spieli has no central database. Each region comes from its own server, often run by people who live there. Your browser puts them together into one map.',
+    fedP2: 'Want to bring in your town or country? One small server is enough.',
+    fedPhone: 'Your browser makes them one map',
+    fedLink: 'Host a region',
+    trust: 'Volunteer-run. No ads. No tracking.',
+    links: [['Open the app', 'https://spieli.app'], ['User guide', 'https://docs.spieli.eu/user-guide/'], ['Poster to print', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Documentation', 'https://docs.spieli.eu/'], ['Source code', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Imprint', 'https://spieli.app/legal/impressum'], ['Privacy', 'https://spieli.app/legal/datenschutz']],
+    attribution: 'Data: © OpenStreetMap contributors (ODbL)',
+  },
+  sk: {
+    worm: 'Otočiť dážďovku', toMap: 'Do aplikácie', headline: 'Hľadáte|ihriská?', sub: 'Nájdite ihriská vo svojom okolí.',
+    bubble: 'Hojdačka pre bábätko.|Preliezačka pre väčšie deti.|A potom zmrzlina.',
+    join: 'Chýba niečo?|Doplňte to!', joinTip: 'Kliknite na lúku.', joinDone: 'Pridané!|Na mape to funguje rovnako.',
+    tagline: 'Mapa ihrísk.',
+    whatH: 'Čo je spieli?',
+    whatP: 'Mapa len pre ihriská. Uvidíte, aké herné prvky tam sú, či je tam tieň, čo sa hodí pre bábätká a batoľatá a ako ďaleko je najbližšia toaleta alebo zmrzlina.',
+    whatP2: 'Otvorte a choďte: v prehliadači, na mobile aj ako aplikácia.',
+    signs: [['Dobrovoľnícky', 'Robia ho rodičia a mapovači, nie firma.'], ['Bez reklám. Bez sledovania.', 'Žiadny účet, žiadne analytické nástroje. Mapa a vyhľadávanie bežia cez samotné spieli.'], ['Otvorené dáta', 'Ihriská z OpenStreetMap, fotky ulíc z Panoramaxu, hodnotenia cez Mangrove: všetko otvorené, spoločne udržiavané a voľne použiteľné pre všetkých.']],
+    joinH: 'Chýba niečo? Doplňte to!',
+    joinP: 'Chýba ihrisko alebo ešte nie je uvedené, čo na ňom je? Pošlite z mapy upozornenie, bez registrácie. Dobrovoľníci z komunity OpenStreetMap ho doplnia a potom ho uvidia všetci.',
+    joinLink: 'Ako na to',
+    fedH: 'Pod lúkou: veľa malých serverov',
+    fedP: 'spieli nemá centrálnu databázu. Každý región pochádza z vlastného servera, ktorý často prevádzkujú ľudia priamo z danej oblasti. Váš prehliadač ich spojí do jednej mapy.',
+    fedP2: 'Chcete pridať svoje mesto alebo krajinu? Stačí jeden malý server.',
+    fedPhone: 'Váš prehliadač z nich spraví jednu mapu',
+    fedLink: 'Váš región na mape',
+    trust: 'Dobrovoľnícky. Bez reklám. Bez sledovania.',
+    links: [['Do aplikácie', 'https://spieli.app'], ['Návod', 'https://docs.spieli.eu/user-guide/'], ['Plagát na vytlačenie', 'https://docs.spieli.eu/user-guide/#print-a-poster'], ['Dokumentácia', 'https://docs.spieli.eu/'], ['Zdrojový kód', 'https://github.com/mfuhrmann/spieli'], ['Chat: #spieli:matrix.org', 'https://matrix.to/#/#spieli:matrix.org'], ['Impressum', 'https://spieli.app/legal/impressum'], ['Ochrana súkromia', 'https://spieli.app/legal/datenschutz']],
+    attribution: 'Údaje: © prispievatelia OpenStreetMap (ODbL)',
+  },
+};
+const ICONS = ['heart', 'eye', 'globe'];
+const ICON = {
+  heart: '<path fill="#e53935" d="M1 1h3v1H1zM5 1h3v1H5zM0 2h9v3H0zM1 5h7v1H1zM2 6h5v1H2zM3 7h3v1H3zM4 8h1v1H4z"/><path fill="#fff" d="M1 2h1v1H1z"/>',
+  eye: '<path fill="#10243a" d="M2 2h5v1H2zM1 3h7v1H1zM0 4h9v1H0zM1 5h7v1H1zM2 6h5v1H2z"/><path fill="#fff" d="M2 4h5v1H2z"/><path fill="#5ac8fa" d="M3 3h3v3H3z"/><path fill="#10243a" d="M4 4h1v1H4zM0 8h1v1H0zM1 7h1v1H1zM7 1h1v1H7zM8 0h1v1H8z"/>',
+  globe: '<path fill="#5ac8fa" d="M2 0h5v1H2zM1 1h7v1H1zM0 2h9v5H0zM1 7h7v1H1zM2 8h5v1H2z"/><path fill="#67bf5c" d="M2 1h2v2H2zM1 3h3v2H1zM5 3h2v1H5zM5 4h3v2H5zM2 6h2v1H2zM6 7h1v1H6z"/>',
+};
+/* a region that also runs its own map gets a link to it */
+/* name, link, colour, pin position on the phone map (% of the screen) */
+const REGIONS = [['Hessen', 'https://hessen.spieli.osm-fulda.de', '#e53935', 36, 52], ['Berlin', 'https://berlin.spieli.osm-fulda.de', '#3d8fd6', 62, 34], ['Košice', 'https://hojdy.sk', '#ffca28', 86, 88], ['Hamburg', 'https://hamburg.spieli.osm-fulda.de', '#5ee36b', 40, 22], ['Sachsen', 'https://sachsen.spieli.osm-fulda.de', '#f08c2e', 64, 56], ['Saarland', 'https://saarland.spieli.osm-fulda.de', '#f48fb1', 14, 66]];
+const root = document.documentElement;
+const $ = (s, el = document) => el.querySelector(s);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const asked = new URLSearchParams(location.search).get('lang');
+/* as in the app: ?lang=, else the browser's language, else English */
+let lang = T[asked] ? asked : ['de', 'en', 'sk'].find(l => (navigator.language || '').toLowerCase().startsWith(l)) ?? 'en', drops = 0;
+
+/* Silkscreen has no ľ ď ť (written with an apostrophe, as on the poster) and no č ň ĺ ŕ:
+   a pixel heading with one of those is set in Nunito instead of a fallback glyph */
+const CARON = { 'ľ': "l'", 'Ľ': "L'", 'ď': "d'", 'Ď': "D'", 'ť': "t'", 'Ť': "T'" };
+const pxSafe = (el, text) => {
+  el.classList.remove('nopx');
+  if (!getComputedStyle(el).fontFamily.includes('Silkscreen')) return text;
+  text = text.replace(/[ľĽďĎťŤ]/g, c => CARON[c]);
+  el.classList.toggle('nopx', /[čČňŇĺĹŕŔ]/.test(text));
+  return text;
+};
+const lines = (el, text) => (text = pxSafe(el, text), el.replaceChildren(...text.split('|').flatMap((l, i) => i ? [document.createElement('br'), l] : [l])));
+function render() {
+  const t = T[lang];
+  root.lang = lang;
+  for (const el of document.querySelectorAll('[data-t]')) lines(el, t[el.dataset.t]);
+  for (const el of document.querySelectorAll('[data-tl]')) el.setAttribute('aria-label', t[el.dataset.tl]);
+  if (drops) { lines($('#b2 span'), t.joinDone); $('#b2 small').textContent = ''; }
+  $('#signs').innerHTML = t.signs.map(([, s], i) => `<div class="card sign dig in"><svg viewBox="0 0 9 9" aria-hidden="true">${ICON[ICONS[i]]}</svg><div><b></b><span>${s}</span></div></div>`).join('');
+  document.querySelectorAll('.sign b').forEach((b, i) => { b.textContent = pxSafe(b, t.signs[i][0]); });
+  $('#links').innerHTML = t.links.map(([l, h]) => `<li><a href="${h}">${l}</a></li>`).join('');
+  /* the docs start page follows the language chosen here */
+  for (const a of document.querySelectorAll('a[href$="docs.spieli.eu/"], a[href$="/docs/"], a[href*="/docs/?lang="], a[href*="docs.spieli.eu/?lang="]')) a.href = a.href.split('?')[0] + `?lang=${lang}`;
+  for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+}
+for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => { lang = b.dataset.lang; render(); });
+
+/* deterministic scatter, so the scene looks the same on every load */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const sky = $('#sky');
+for (let i = 0; i < 40; i++) {
+  const s = document.createElement('i'); s.className = 'star';
+  s.style.cssText = `left:${rnd() * 100}%;top:${rnd() * 48}%;--t:${1 + rnd() * 2.5}s`;
+  sky.append(s);
+}
+[[150, 12, 90, -10, 6], [110, 22, 120, -70, 74], [190, 34, 150, -40, 30], [90, 40, 100, -95, 88]].forEach(([w, top, d, dl, x]) => {
+  const c = document.createElement('div'); c.className = 'cloud';
+  c.style.cssText = `top:${top}%;--w:${w}px;--d:${d}s;--dl:${dl}s${reduced ? `;left:${x}%` : ''}`;
+  sky.append(c);
+});
+const far = $('#far');
+{ /* 4px cells, 0 to 3 high, changing slowly */
+  let h = 1, out = ''; const n = 400;
+  for (let x = 0; x < n; x++) { if (rnd() < .3) h = Math.max(0, Math.min(3, h + (rnd() < .5 ? -1 : 1))); if (h) out += `<rect x="${x}" y="${3 - h}" width="1" height="${h}"/>`; }
+  const t = $('#tufts'); t.setAttribute('viewBox', `0 0 ${n} 3`); t.innerHTML = out; t.style.width = `${n * 4}px`;
+}
+/* [x %, depth 0 = horizon … 1 = front edge, kind]; the gap at 56–78 % keeps the
+   second pin and its bubble clear, the big pin covers 5–25 % at the front */
+const FAR = [[3, .1, 'tree'], [12, .04, 'pin'], [19, .16, 'bush'], [29, .07, 'pin', 1], [38, .02, 'tree'], [45, .18, 'pin'], [53, .05, 'bush', 1], [63, .03, 'tree'], [71, .12, 'pin', 1], [80, .06, 'tree', 1], [88, .2, 'pin'], [96, .04, 'bush'],
+  [31, .42, 'bush'], [41, .6, 'pin'], [49, .36, 'tree'], [83, .48, 'pin', 1], [93, .62, 'tree'], [36, .88, 'tree'], [46, .96, 'bush']];
+FAR.sort((a, b) => a[1] - b[1]).forEach(([x, t, kind, phone], i) => {
+  const s = Math.round(17 + t * (kind === 'pin' ? 30 : 44)), h = kind === 'tree' ? s * 9 / 7 : kind === 'pin' ? s * 576 / 479 : s;
+  const base = `calc(var(--hz) + 64px + (var(--tip) - 12% - var(--hz) - 44px) * ${t})`;
+  const look = `filter:var(--sprite) saturate(${(.4 + t * .6).toFixed(2)}) brightness(${(1.15 - t * .15).toFixed(2)})`;
+  if (kind === 'pin') {
+    const p = document.createElement('img'); p.className = phone ? 'mini' : 'mini nm'; p.src = 'logo.png'; p.alt = '';
+    p.style.cssText = `left:${x}%;top:calc(${base} - ${(h * .89).toFixed(1)}px);--s:${s}px;--dl:${.4 + i * .08}s;${look}`;
+    far.append(p);
+  } else {
+    far.insertAdjacentHTML('beforeend', `<svg class="tree${phone ? '' : ' nm'}" viewBox="${kind === 'tree' ? '0 0 7 9' : '0 0 11 11'}" style="left:${x}%;top:calc(${base} - ${h.toFixed(1)}px);width:${s}px;height:${h.toFixed(1)}px;${look}"><use href="#${kind}"/></svg>`);
+  }
+});
+const near = $('#near');
+near.insertAdjacentHTML('beforeend', `<svg class="tree sp big-bush" viewBox="0 0 11 11" style="right:-30px;top:calc(var(--tip) - 150px);width:170px;height:170px"><use href="#bush"/></svg><svg class="tree sp nm" viewBox="0 0 11 11" style="left:-40px;bottom:2%;width:130px;height:130px"><use href="#bush"/></svg><svg class="tree sp near-tree" viewBox="0 0 7 9" style="right:15%;top:calc(var(--tip) - 70px);width:62px;height:80px"><use href="#tree"/></svg>`);
+for (let i = 0; i < 26; i++) {
+  const g = document.createElement('i');
+  g.style.cssText = `left:${rnd() * 100}%;top:${10 + rnd() * 70}%;width:${4 + (rnd() * 3 | 0) * 4}px;height:4px`;
+  $('#grass').append(g);
+}
+for (let i = 0; i < 12; i++) {
+  const f = document.createElement('i'); f.className = 'firefly';
+  f.style.cssText = `left:${rnd() * 100}%;top:${60 + rnd() * 30}%;--t:${3 + rnd() * 4}s;--fx:${rnd() * 60 - 30}px;--fy:${rnd() * 40 - 30}px`;
+  near.append(f);
+}
+for (const st of document.querySelectorAll('.stones')) for (let i = 0; i < 34; i++) {
+  const s = document.createElement('i'), w = 8 + (rnd() * 4 | 0) * 8;
+  s.style.cssText = `left:${rnd() * 100}%;top:${4 + rnd() * 94}%;width:${w}px;height:${w > 16 ? 16 : 8}px`;
+  st.append(s);
+}
+$('#srv').innerHTML = REGIONS.map(([r, url, c], i) => `<div class="srv" style="--c:${c}" data-i="${i}"><div class="box" aria-hidden="true">${'<i></i>'.repeat(3).replace(/<i>/g, () => `<i style="--b:${.6 + rnd() * 1.4}s">`)}<b></b></div>${url ? `<a href="${url}">${r}</a>` : `<span>${r}</span>`}</div>`).join('');
+/* one pin per region on the phone's map, roughly where the region lies */
+const PIN = c => `<svg class="mp" viewBox="0 0 7 9" shape-rendering="crispEdges"><path fill="${c}" d="M2 0h3v1H2zM1 1h5v1H1zM0 2h7v3H0zM1 5h5v1H1zM2 6h3v1H2zM3 7h1v2H3z"/><path fill="#fff" d="M3 2h1v2H3z"/></svg>`;
+$('#scr').insertAdjacentHTML('beforeend', REGIONS.map(([, , c, x, y]) => PIN(c).replace('class="mp"', `class="mp" style="left:${x}%;top:${y}%"`)).join(''));
+const mps = [...document.querySelectorAll('#scr .mp')];
+const popPin = i => { const m = mps[i]; m.classList.remove('pop'); void m.getBoundingClientRect(); m.classList.add('pop'); };
+
+/* wires: from each server's top, through the gaps, onto its own height on the bus, into the phone */
+const wiresEl = $('#wires'), NS = 'http://www.w3.org/2000/svg';
+let wires = [];
+function drawWires() {
+  const F = $('#fed').getBoundingClientRect(), P = $('.phone').getBoundingClientRect();
+  const sn = v => Math.round(v / 2) * 2;
+  const boxes = [...document.querySelectorAll('.srv .box')].map(b => { const r = b.getBoundingClientRect(); return { l: r.left - F.left, r: r.right - F.left, t: r.top - F.top }; });
+  const top0 = Math.min(...boxes.map(b => b.t));
+  const lefts = [...new Set(boxes.map(b => Math.round(b.l)))].sort((a, b) => a - b);
+  const gap = lefts.length > 1 ? lefts[1] - lefts[0] - (boxes[0].r - boxes[0].l) : 24;
+  const pb = P.bottom - F.top, pl = P.left - F.left, pw = P.width;
+  const ws = boxes.map((b, i) => {
+    const c = lefts.indexOf(Math.round(b.l)), lower = b.t > top0 + 5;
+    const x = lower ? (c < lefts.length / 2 ? b.l - gap / 2 : b.r + gap / 2) : (b.l + b.r) / 2;
+    return { i, b, lower, x };
+  });
+  const n = ws.length;
+  [...ws].sort((a, b) => a.x - b.x).forEach((w, k) => w.e = pl + 18 + k * (pw - 36) / (n - 1));
+  [...ws].sort((a, b) => Math.abs(b.x - b.e) - Math.abs(a.x - a.e)).forEach((w, k) => w.y = pb + 16 + k * (top0 - pb - 34) / (n - 1));
+  wiresEl.innerHTML = '';
+  wires = ws.map(w => {
+    const cx = (w.b.l + w.b.r) / 2;
+    const d = w.lower
+      ? `M${sn(cx)} ${sn(w.b.t)}V${sn(w.b.t - 16)}H${sn(w.x)}V${sn(w.y)}H${sn(w.e)}V${sn(pb)}`
+      : `M${sn(w.x)} ${sn(w.b.t)}V${sn(w.y)}H${sn(w.e)}V${sn(pb)}`;
+    const c = REGIONS[w.i][2];
+    const g = document.createElementNS(NS, 'g');
+    g.innerHTML = `<path d="${d}" stroke="#10243a" stroke-width="6"/><path class="w-in" d="${d}" style="--c:${c}"/><rect width="10" height="10" fill="${c}" stroke="#10243a" stroke-width="2" visibility="hidden"/>`;
+    wiresEl.append(g);
+    const path = g.children[1];
+    return { i: w.i, path, inner: path, pkt: g.children[2], len: path.getTotalLength() };
+  }).sort((a, b) => a.i - b.i);
+}
+drawWires();
+new ResizeObserver(drawWires).observe($('#fed'));
+document.fonts.ready.then(drawWires);
+/* hovering a server lights its wire and its pin */
+for (const s of document.querySelectorAll('.srv')) {
+  const i = +s.dataset.i;
+  s.addEventListener('pointerenter', () => { wires[i]?.inner.classList.add('on'); popPin(i); });
+  s.addEventListener('pointerleave', () => wires[i]?.inner.classList.remove('on'));
+}
+/* packets travel up each wire, each at its own pace; arriving, they make their pin hop */
+if (!reduced) {
+  const st = REGIONS.map((_, i) => ({ p: -40 - i * 70, v: 70 + (i * 37 % 50) }));
+  let last = performance.now();
+  const tick = now => {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    wires.forEach(w => {
+      const s = st[w.i]; s.p += s.v * dt;
+      if (s.p >= w.len) { popPin(w.i); s.p = -(60 + Math.random() * 220); }
+      if (s.p < 0) { w.pkt.setAttribute('visibility', 'hidden'); return; }
+      const pt = w.path.getPointAtLength(s.p);
+      w.pkt.setAttribute('x', Math.round(pt.x / 2) * 2 - 5); w.pkt.setAttribute('y', Math.round(pt.y / 2) * 2 - 5);
+      w.pkt.setAttribute('visibility', 'visible');
+    });
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+
+/* night follows the visitor's clock: dark from dusk to dawn. Sunrise and sunset in
+   local clock time for central Europe (about 50° N), one pair per month, with dawn and dusk added.
+   Good enough for a picture; it needs no location. ?night=1|0 forces it, the sun toggles it */
+const SUN = [[7.9, 16.75], [7.3, 17.6], [6.4, 18.35], [6.4, 20.15], [5.6, 20.9], [5.15, 21.5], [5.4, 21.45], [6.15, 20.7], [7, 19.6], [7.85, 18.5], [7.65, 16.75], [8.2, 16.35]];
+const byClock = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, [rise, set] = SUN[d.getMonth()]; return h < rise - .25 || h > set + .5; };
+const setNight = on => root.classList.toggle('night', on);
+const forced = new URLSearchParams(location.search).get('night');
+let manual = forced === '1' || forced === '0';
+setNight(manual ? forced === '1' : byClock());
+setInterval(() => { if (!manual) setNight(byClock()); }, 60000);
+$('#sun').addEventListener('click', () => { manual = true; setNight(!root.classList.contains('night')); });
+
+/* the big pin hops */
+for (const pin of document.querySelectorAll('.pin')) {
+  const hop = () => { pin.classList.remove('hop'); void pin.offsetWidth; pin.classList.add('hop'); };
+  pin.addEventListener('pointerenter', hop); pin.addEventListener('click', hop);
+}
+
+/* click the meadow: a pin drops where you clicked */
+const hero = $('#hero');
+hero.addEventListener('click', e => {
+  if (e.target.closest('a,button,.bubble,.pin')) return;
+  const hr = hero.getBoundingClientRect(), y = e.clientY - hr.top, top = $('.meadow.far').getBoundingClientRect().top - hr.top;
+  if (y < top) return;
+  const r = near.getBoundingClientRect(), k = (y - top) / (hr.height - top);
+  const w = 20 + k * 46, h = w * 576 / 479;
+  const p = document.createElement('img'); p.src = 'logo.png'; p.alt = ''; p.className = 'drop sp';
+  p.style.cssText = `left:${e.clientX - r.left - w / 2}px;top:${e.clientY - r.top - h * .89}px;width:${w}px`;
+  $('#drops').append(p);
+  if (!reduced) p.addEventListener('animationend', () => {
+    for (let i = 0; i < 6; i++) {
+      const d = document.createElement('i'); d.className = 'dust';
+      d.style.cssText = `left:${e.clientX - r.left}px;top:${e.clientY - r.top}px;--dx:${(i - 2.5) * 9}px;--dy:${-6 - (i % 3) * 6}px`;
+      $('#drops').append(d); d.addEventListener('animationend', () => d.remove());
+    }
+  }, { once: true });
+  if ($('#drops').querySelectorAll('img').length > 20) $('#drops img').remove();
+  if (!drops++) { lines($('#b2 span'), T[lang].joinDone); $('#b2 small').textContent = ''; }
+});
+
+/* parallax: pointer moves the layers by depth, scrolling sinks the far ones slower */
+const layers = [...document.querySelectorAll('.layer'), $('#copy')];
+let tx = 0, ty = 0, cx = 0, cy = 0, visible = true;
+hero.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const r = hero.getBoundingClientRect();
+  tx = (e.clientX - r.left) / r.width * 2 - 1; ty = (e.clientY - r.top) / r.height * 2 - 1;
+});
+hero.addEventListener('pointerleave', () => { tx = ty = 0; });
+new IntersectionObserver(([en]) => { visible = en.isIntersecting; $('#float').classList.toggle('on', !visible); }).observe(hero);
+function frame() {
+  if (visible) {
+    cx += (tx - cx) * .07; cy += (ty - cy) * .07;
+    const sy = scrollY;
+    for (const l of layers) {
+      const d = +(l.dataset.d || 10), s = +(l.dataset.s ?? .25);
+      l.style.transform = `translate3d(${Math.round(-cx * d)}px,${Math.round(-cy * d * .4 + sy * s)}px,0)`;
+    }
+    $('#copy').style.opacity = Math.max(0, 1 - sy / (hero.offsetHeight * .55));
+  }
+  requestAnimationFrame(frame);
+}
+if (!reduced) requestAnimationFrame(frame);
+
+/* sections are dug out as they scroll in */
+const dig = () => { for (const el of document.querySelectorAll('.dig:not(.in)')) if (el.getBoundingClientRect().top < innerHeight * .88) el.classList.add('in'); };
+addEventListener('scroll', dig, { passive: true }); addEventListener('resize', dig); requestAnimationFrame(dig);
+
+/* layer edges: a random walk of pixel columns, a darker cell where the edge steps,
+   and loose crumbs below it; seeded per edge, so it only changes with the width */
+const CELL = 6;
+function jag(svg) {
+  let sd = +svg.dataset.seed; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const top = `var(${svg.dataset.top})`, dark = `var(${svg.dataset.dark})`;
+  const cols = Math.ceil(svg.clientWidth / CELL) + 1;
+  /* under the edge tree the grass stays two cells deep, so its trunk meets the soil */
+  const fl = svg.dataset.flat && svg.parentElement.querySelector(svg.dataset.flat), sr = svg.getBoundingClientRect();
+  const flat = fl ? (b => [Math.floor((b.left - sr.left + b.width * .3) / CELL) - 1, Math.ceil((b.right - sr.left - b.width * .3) / CELL) + 1])(fl.getBoundingClientRect()) : [-1, -1];
+  let h = 2, out = '';
+  for (let x = 0; x < cols; x++) {
+    const prev = h, under = x >= flat[0] && x <= flat[1];
+    h = under ? 2 : Math.max(1, Math.min(5, h + (r() < .35 ? -1 : r() < .55 ? 1 : 0)));
+    const drip = !under && r() < .07 ? 2 : 0;
+    out += `<rect x="${x}" y="0" width="1" height="${h + drip}" fill="${top}"/>`;
+    if (h !== prev || drip || r() < .15) out += `<rect x="${x}" y="${h + drip}" width="1" height="1" fill="${dark}"/>`;
+    if (r() < .06) out += `<rect x="${x}" y="${h + drip + 2 + (r() * 2 | 0)}" width="1" height="1" fill="${top}"/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${cols} 10`);
+  svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
+  svg.style.height = `${10 * CELL}px`;
+  svg.style.width = `${cols * CELL}px`;
+  svg.innerHTML = out;
+}
+/* roots hang from the grass into the topsoil and grow when the layer scrolls in */
+$('#roots').innerHTML = [[8, 16], [23, 11], [41, 19], [58, 9], [77, 15], [91, 12]].map(([x, len], i) => {
+  let cx = 1, d = '';
+  for (let y = 0; y < len; y++) { d += `M${cx} ${y}h1v1h-1z`; if (rnd() < .3) cx += rnd() < .5 ? -1 : 1; if (y > 3 && rnd() < .2) d += `M${cx + 1} ${y}h1v1h-1z`; }
+  return `<svg class="dig" style="left:${x}%;width:${4 * CELL}px;height:${len * CELL}px" viewBox="-1 0 4 ${len}"><path fill="var(--root)" d="${d}"/></svg>`;
+}).join('');
+/* the tree on the edge: a few thick roots spreading from under its trunk */
+{
+  let d = '';
+  for (const [dir, len] of [[-1, 22], [1, 24], [0, 16], [-1, 12], [1, 11], [0, 25]]) {
+    let x = 15 + dir;
+    for (let y = 1; y < len; y++) {
+      const w = y < 7 ? 2 : 1;
+      d += `M${x} ${y}h${w}v1h-${w}z`;
+      if (rnd() < (dir ? .5 : .2)) x += dir || (rnd() < .5 ? -1 : 1);
+      if (y > 8 && rnd() < .12) d += `M${x + (dir || 1) * 2} ${y}h1v1h-1z`;
+    }
+  }
+  $('#treeroots').innerHTML = `<path fill="#8d5a34" d="M14 0h3v3h-3z"/><path fill="var(--root)" d="${d}"/>`;
+}
+const jags = () => document.querySelectorAll('.jag').forEach(jag);
+let jt; addEventListener('resize', () => { clearTimeout(jt); jt = setTimeout(jags, 150); });
+jags();
+/* the worm crawls to and fro inside its layer; a click turns it around */
+{
+  const w = $('#wormbtn');
+  let x = 40, dir = 1, last = 0;
+  const face = () => w.style.setProperty('--face', dir);
+  const turn = () => { dir = -dir; face(); w.classList.remove('turn'); void w.offsetWidth; w.classList.add('turn'); };
+  w.addEventListener('click', turn);
+  const step = t => {
+    const max = w.parentElement.clientWidth - w.offsetWidth;
+    if (last) x += dir * 28 * Math.min(.1, (t - last) / 1000);
+    if (x <= 0 || x >= max) { x = Math.max(0, Math.min(max, x)); dir = x <= 0 ? 1 : -1; face(); }
+    w.style.transform = `translateX(${Math.round(x)}px)`;
+    last = t;
+    if (!reduced) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+render();
+dig(); addEventListener('load', dig);
+setTimeout(() => { if (!drops) $('#b2 small').style.opacity = 1; }, 3000);
+}
+</script>
+</body>
+</html>

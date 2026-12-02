@@ -1,0 +1,31 @@
+# Traefik routes for spieli's website (deploy/site/compose.yml). Copy to
+# ~/spieli-traefik/dynamic/site.yml. The hub's own route (dynamic/app.yml) answers only
+# for spieli.app, so the two never claim the same host.
+http:
+  routers:
+    site:
+      rule: "Host(`spieli.eu`)"
+      entryPoints:
+        - websecure
+      tls:
+        certResolver: le
+      service: site
+      middlewares:
+        - security-headers
+    # Enable once the DNS record docs.spieli.eu points at this host: Traefik asks
+    # Let's Encrypt for a certificate as soon as the router exists, and that fails without it.
+    # docs:
+    #   rule: "Host(`docs.spieli.eu`)"
+    #   entryPoints:
+    #     - websecure
+    #   tls:
+    #     certResolver: le
+    #   service: site
+    #   middlewares:
+    #     - security-headers
+
+  services:
+    site:
+      loadBalancer:
+        servers:
+          - url: "http://spieli-site:80"

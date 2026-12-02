@@ -27,6 +27,7 @@ docs/project-scan-report.json
 .claude/skills/
 
 # MkDocs
-site/
+/site/
 .venv
 /spieli/
+web/docs-theme/assets/spieli/mermaid.min.js

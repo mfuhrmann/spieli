@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="{{P}}favicon.ico" sizes="any">
+<title>spieli docs</title>
+<style>
+@font-face{font-family:Silkscreen;font-weight:400 700;font-display:swap;src:url({{P}}fonts/Silkscreen-Bold.ttf) format("truetype")}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url({{P}}fonts/nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-weight:200 1000;font-display:swap;src:url({{P}}fonts/nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+</style>
+<style>
+/* VOICE  calm, practical: a reference people come back to; the play stays in the frame
+   IDEA   a playground fence: four gates, each with a signpost like the one at the entrance
+   PICTURE the fence band with gates that swing open on hover and show what lies behind
+   COLOUR the landing page's sky, meadow, wood and ink; one colour band per sign
+   TYPE   Silkscreen for the name and sign titles only, Nunito for everything read. LAYOUT header, gates, links, footer */
+:root{--hills:#a9d9a4;--sky:#b9e3fb;--far:#9ad48e;--grass:#67bf5c;--grass-dark:#3d8b3d;--dirt:#a0673a;--rock:#5a3a22;--rock-dark:#432a17;--ink:#10243a;--red:#e53935;--paper:#fff;--page:#f5f7f0;--text:#10243a;--muted:#47566a;--wood:#c98f4e;--wood-dark:#8d5a34;--post:#7a4a26;--pole:#8f979f;--board:#fbfbf6;--sprite:none}
+:root.night{--hills:#2b5140;--sky:#13294d;--far:#335f3c;--grass:#2c6236;--grass-dark:#1d4425;--dirt:#5f3d22;--rock:#3a2616;--rock-dark:#2a1b0f;--paper:#f4f1e8;--page:#0f1b2c;--text:#e6ecf4;--muted:#a9b6c7;--wood:#8a6036;--wood-dark:#5c3b20;--post:#4f3019;--pole:#5d646c;--board:#ecebe3;--sprite:brightness(.6) saturate(.85)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--text);font:600 17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .5s}
+a{color:inherit}
+:focus-visible{outline:3px dashed var(--red);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;gap:10px;font-family:Silkscreen,monospace;font-weight:700;font-size:14px;text-decoration:none;color:#fff;background:var(--red);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 12px;min-height:40px;white-space:nowrap}
+.btn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.btn svg{width:16px;height:12px}
+
+/* header: the sky with a grass edge, like the top of the landing page */
+.top{position:relative;background:var(--sky);padding:14px max(4vw,16px) 30px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;transition:background .5s}
+.mark{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.night .mark{color:#fff}
+.mark svg{height:30px;width:auto;filter:drop-shadow(3px 3px 0 var(--paper))}
+.night .mark svg{filter:drop-shadow(3px 3px 0 var(--ink))}
+.mark span{font-family:Silkscreen,monospace;font-weight:700;font-size:15px;background:var(--ink);color:#fff;padding:2px 8px}
+.search{flex:1 1 220px;max-width:420px;margin-left:auto;display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:0 10px;min-height:40px;color:var(--ink)}
+.search-in{display:flex;align-items:center;gap:8px;width:100%}
+.search input{border:0;background:none;font:inherit;font-size:16px;width:100%;color:var(--ink);outline:0}
+.search svg{width:18px;height:18px;flex:none}
+.night-btn{position:absolute;right:7%;top:96px;z-index:2;border:0;background:none;width:84px;height:84px;padding:0;cursor:pointer}
+.night-btn:hover svg{animation:pulse .5s steps(2) infinite}
+@keyframes pulse{50%{transform:scale(1.1)}}
+.night-btn svg{width:100%;height:100%}
+.night-btn .moon,.night .night-btn .sun{display:none}.night .night-btn .moon{display:block}
+.jag{position:absolute;left:0;width:100%;height:60px;pointer-events:none;shape-rendering:crispEdges}
+.top .jag{top:calc(100% - 1px);z-index:3}
+nav.tabs{display:flex;gap:6px 22px;flex-wrap:wrap;padding:30px max(4vw,16px) 0;max-width:1240px;margin:0 auto;font-weight:800}
+nav.tabs a{text-decoration:none;padding:6px 0;border-bottom:3px solid transparent}
+nav.tabs a:hover,nav.tabs a[aria-current]{border-color:var(--red)}
+
+main{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 0}
+h1{font-family:Silkscreen,monospace;font-weight:700;font-size:clamp(30px,4vw,46px);line-height:1.1;margin:0 0 10px}
+.lead{font-size:19px;max-width:62ch;margin:0 0 6px;color:var(--muted)}
+/* the start page is one landscape: sky behind header and intro, the fence, then the soil */
+body.home{background:var(--sky)}
+.home .top{background:none}
+.home h1{text-shadow:.07em .07em 0 var(--paper)}
+.night.home h1,.night .home h1{text-shadow:.07em .07em 0 var(--ink)}
+.home .lead{color:var(--text)}
+.home .top,.home nav.tabs,.home main{position:relative;z-index:1}
+.clouds{position:absolute;inset:0 0 auto;height:460px;overflow:hidden;pointer-events:none}
+.cloud{position:absolute;left:0;background:#fff;width:var(--w);height:calc(var(--w)*.2);animation:drift var(--d) linear infinite;animation-delay:var(--dl);opacity:.95}
+.cloud::before,.cloud::after{content:"";position:absolute;background:inherit}
+.cloud::before{left:20%;top:-80%;width:50%;height:80%}
+.cloud::after{left:35%;top:-145%;width:25%;height:70%}
+.night .cloud{background:#4d6a92;opacity:.5}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(110vw)}}
+.soil{position:relative;background:var(--dirt);color:#10243a;padding:64px max(4vw,16px) 70px;transition:background .5s}
+.soil .jag{top:-1px}
+.soil .wrap{max-width:1240px;margin:0 auto}
+.card{background:var(--board);border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);padding:16px 20px;max-width:880px}
+.soil .note{color:#fff;opacity:.85;text-align:center}
+
+/* the yard: one playground, one fence, four entrances, each with its board over the gate.
+   Wide screens show them in one row; narrower ones wrap, and the rows in front stand in the meadow */
+.yard{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100vw;margin:30px calc(50% - 50vw) 0;overflow-x:clip}
+.unit{position:relative;height:450px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 0 64px;background:linear-gradient(transparent 0 calc(100% - 70px),var(--grass) 0);transition:background .5s}
+.unit::before,.unit::after{content:"";z-index:1;position:absolute;left:-1px;right:-1px;bottom:70px;height:120px;-webkit-mask:var(--m) 0 0/24px 120px repeat-x;mask:var(--m) 0 0/24px 120px repeat-x}
+.unit::before{background:var(--wood);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 30' width='24' height='120' shape-rendering='crispEdges'%3E%3Cpath d='M1 0h2v1H1zM0 1h4v29H0zM0 9h6v2H0zM0 21h6v2H0z'/%3E%3C/svg%3E")}
+.unit::after{background:var(--wood-dark);--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 6 30' width='24' height='120' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1H2zM3 1h1v29H3zM0 10h6v1H0zM0 22h6v1H0z'/%3E%3C/svg%3E")}
+.unit .jag.up{bottom:69px;transform:scaleY(-1);z-index:2}
+.gate,.sign{position:relative;z-index:3}
+/* behind the fence: hills and the far meadow (first row only), trees and play equipment peeking over it */
+.hz,.farband,.back{position:absolute;z-index:0;pointer-events:none}
+.hz{left:0;top:198px;height:60px;width:100%;shape-rendering:crispEdges}
+.hz,.farband{z-index:-1}
+/* the meadow inside the fence, with a path along it at the same height as in the gates */
+.farband{left:-1px;right:-1px;bottom:70px;height:126px;background:linear-gradient(to top,var(--far) 0 92px,color-mix(in srgb,var(--dirt) 62%,var(--grass)) 92px 100px,var(--far) 100px);transition:background .5s}
+.back{bottom:118px;image-rendering:pixelated;shape-rendering:crispEdges;filter:var(--sprite)}
+/* the paths: one out of every gate, and one along the fence joining them */
+.lamp{position:absolute;z-index:3;left:max(4px,calc(50% - 107px - var(--lh)*7/40 - 34px));bottom:34px;--lh:440px;width:calc(var(--lh)*7/40);height:var(--lh);--glass:#dfe7ee;pointer-events:none}
+.night .lamp{--glass:#ffe08a}
+.lamp svg{position:relative;display:block;width:100%;height:100%;shape-rendering:crispEdges}
+/* the light: stepped rings round the lantern and a pool on the path, only in the evening */
+.lamp .glow,.lamp .pool{position:absolute;left:50%;translate:-50% 0;opacity:0;transition:opacity .8s steps(4)}
+.lamp .glow{top:calc(var(--lh)*-.2);width:calc(var(--lh)*.6);aspect-ratio:1}
+.lamp .pool{bottom:-22px;width:calc(var(--lh)*.6);height:calc(var(--lh)*.6*5/21)}
+.lamp .glow svg,.lamp .pool svg{width:100%;height:100%;shape-rendering:crispEdges}
+.night .lamp .glow,.night .lamp .pool{opacity:1}
+/* one street lamp, left of the first sign: the moon has the right */
+.unit:not(:first-child) .lamp{display:none}
+@media (max-width:599px){.lamp{--lh:470px;left:max(2px,calc(50% - 100px - var(--lh)*7/40 - 4px))}}
+.fpath,.hpath{background:color-mix(in srgb,var(--dirt) 62%,var(--grass));transition:background .5s}
+.hpath{position:absolute;z-index:1;left:-1px;right:-1px;bottom:10px;height:18px;box-shadow:0 -4px 0 -2px color-mix(in srgb,var(--dirt) 40%,var(--grass))}
+.fpath{position:absolute;left:50%;top:100%;width:104px;height:50px;translate:-50% 0;clip-path:polygon(22% 0,78% 0,100% 100%,0 100%)}
+.fl{position:absolute;z-index:2;width:6px;height:6px;background:var(--c);box-shadow:0 6px 0 var(--grass-dark)}
+.spot{position:absolute;z-index:0;height:6px;background:var(--grass-dark);opacity:.45}
+.gate{width:136px;height:128px;flex:none;display:block}
+.gate::before,.gate::after{content:"";position:absolute;bottom:-4px;top:-30px;width:16px;background:var(--post);box-shadow:inset -4px 0 0 rgba(0,0,0,.18),0 -6px 0 -2px var(--post)}
+.gate::before{left:0}.gate::after{right:0}
+.opening{position:absolute;left:16px;right:16px;bottom:0;top:0;overflow:hidden;background:linear-gradient(to top,var(--grass) 0 20px,var(--far) 20px 98px,color-mix(in srgb,var(--dirt) 62%,var(--grass)) 98px 106px,var(--far) 106px)}
+.opening .path{position:absolute;left:50%;bottom:0;width:58px;height:102px;translate:-50% 0;background:color-mix(in srgb,var(--dirt) 62%,var(--grass));clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);transition:background .5s}
+.leaf{position:absolute;left:16px;right:16px;bottom:4px;top:8px;transform-origin:0 50%;transition:transform .45s steps(4)}
+.leaf svg{width:100%;height:100%;display:block;shape-rendering:crispEdges}
+.unit:hover .leaf,.unit:focus-within .leaf,.unit.open .leaf{transform:perspective(320px) rotateY(-78deg)}
+
+/* the signpost, after the boards at playground entrances */
+.sign{width:214px;flex:none;margin-bottom:30px}
+.board{position:relative;width:100%;min-height:196px;display:flex;flex-direction:column;background:var(--board);color:#10243a;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:9px 12px 10px;font-size:13px;line-height:1.35}
+.board small{display:block;font-weight:800;font-size:12px;color:#47566a}
+.board h2{font-family:Silkscreen,monospace;font-weight:700;font-size:18px;line-height:1.15;margin:1px 0 0}
+.board h2 a{text-decoration:none}
+.board h2 a::after{content:"";position:absolute;inset:0}
+.board h2 a:focus-visible{outline:0}.board:has(a:focus-visible){outline:3px dashed var(--red);outline-offset:4px}
+.dots{height:4px;margin:7px 0;background:repeating-linear-gradient(90deg,#8fb3df 0 4px,transparent 4px 8px)}
+.info{display:grid;grid-template-columns:1fr 1fr;font-weight:700}
+.info span+span{border-left:2px solid #b8c3cf;padding-left:8px;margin-left:8px}
+.lng{display:block;margin-top:5px;font-weight:700}.lng:empty{display:none}
+.lang{display:flex;border:3px solid var(--ink);background:var(--paper);box-shadow:3px 3px 0 var(--ink)}
+.lang button{font:inherit;font-family:Silkscreen,monospace;font-size:14px;border:0;background:none;color:var(--ink);padding:6px 10px;min-height:38px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+.nopx{font-family:Nunito,system-ui,sans-serif!important;font-weight:900!important;letter-spacing:0!important}
+.band{display:flex;gap:6px;padding:6px;margin-top:auto;background:var(--b)}
+.band i{flex:1;aspect-ratio:1;background:#fff;border:2px solid #10243a;display:grid;place-items:center}
+.band svg{width:70%;height:70%;shape-rendering:crispEdges}
+.pole{width:12px;height:58px;background:var(--pole);box-shadow:inset -4px 0 0 rgba(0,0,0,.2)}
+
+.how{margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 18px}
+.how b{flex-basis:100%;text-align:center;margin-bottom:4px;font-family:Silkscreen,monospace;font-size:16px}
+.how a{font-weight:800;text-decoration-thickness:2px;text-underline-offset:4px}
+.note{font-size:13px;color:var(--muted);margin:22px 0 0}
+
+.worm{position:absolute;bottom:6px;left:0;width:76px;height:44px;padding:13px 8px;border:0;background:none;cursor:pointer;z-index:1}
+.worm span{display:block;height:100%;transform:scaleX(var(--face,1))}
+.worm svg{display:block;width:100%;height:100%;animation:inch .6s steps(2) infinite;transform-origin:0 50%}
+.worm.turn span{animation:wormhop .3s steps(3)}
+@keyframes inch{50%{transform:scaleX(.8)}}
+@keyframes wormhop{50%{translate:0 -8px}}
+footer{position:relative;background:var(--rock);color:#e9eef5;padding:44px max(4vw,16px) 30px;transition:background .5s}
+footer .jag{top:-1px}
+footer .wrap{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;align-items:center}
+footer .wrap svg{height:30px;width:auto;color:#fff}
+footer a{font-weight:700}
+footer .fine{flex-basis:100%;font-size:13px;opacity:.8;text-align:center}
+
+/* only the first row stands against the sky; rows in front stand in the meadow */
+.back.pl{display:none}.unit:first-child .back.pl{display:block}
+@media (max-width:1099px){.yard{grid-template-columns:repeat(2,minmax(0,1fr))}.unit:nth-child(n+3){background:var(--grass)}.unit:nth-child(2n+1) .back.pl{display:block}.unit:nth-child(n+3) .opening{background:var(--grass)}.unit:nth-child(n+3) .opening .path{height:100%}.unit:nth-child(n+3) :is(.farband,.tr){display:none}}
+/* phones: one entrance per row, so no path along the back; the path just runs out towards the board */
+@media (max-width:599px){.farband{background:var(--far)}.opening{background:linear-gradient(to top,var(--grass) 0 20px,var(--far) 20px)}.opening .path{height:86%;clip-path:polygon(50% 0,100% 100%,0 100%)}.yard{grid-template-columns:minmax(0,1fr)}.unit:nth-child(n+2){background:var(--grass)}.unit .back.pl{display:block}.unit:nth-child(n+2) .opening{background:var(--grass)}.unit:nth-child(n+2) .opening .path{height:86%;clip-path:polygon(50% 0,100% 100%,0 100%)}.unit:nth-child(n+2) :is(.farband,.tr){display:none}}
+@media (max-width:520px){
+  .night-btn{width:56px;height:56px;right:4%;top:110px}
+  .unit{height:480px}
+  .hz{top:228px}
+  .sign{width:200px}
+  .board{font-size:12.5px;padding:8px 10px}
+  .board h2{font-size:16px}
+  /* the gates and the box below already lead everywhere the tabs do; on a phone they only wrap.
+     MkDocs Material hides them on phones on the other pages too (menu button instead) */
+  nav.tabs{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cloud{animation:none}.leaf{transition:none}.unit:hover .leaf,.unit:focus-within .leaf,.unit.open .leaf{transform:none}}
+</style>
+</head>
+<body class="home">
+<div class="clouds" id="clouds" aria-hidden="true"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+{{SPRITES}}
+<symbol id="arrow" viewBox="0 0 7 5"><path fill="currentColor" d="M0 2h5v1H0zM3 0h1v1H3zM4 1h1v1H4zM5 2h1v1H5zM4 3h1v1H4zM3 4h1v1H3z"/></symbol>
+<symbol id="lamp" viewBox="0 0 7 40"><path fill="#2b3644" d="M2 0h3v1H2zM1 1h5v1H1zM1 2h1v4H1zM5 2h1v4H5zM1 6h5v1H1zM2 7h3v1H2zM3 8h1v29H3zM2 37h3v1H2zM1 38h5v2H1z"/><path fill="var(--glass)" d="M2 2h3v4H2z"/><path fill="#3d4b5e" d="M3 1h2v1H3zM4 8h0.5v29H4z"/></symbol>
+<symbol id="moon" viewBox="0 0 9 9"><path fill="#f3efd6" d="M3 0h4v1H3zM2 1h2v1H2zM1 2h2v1H1zM1 3h2v3H1zM1 6h2v1H1zM2 7h2v1H2zM3 8h4v1H3zM6 7h2v1H6z"/></symbol>
+<symbol id="swing" viewBox="0 0 24 20"><path fill="#e53935" d="M0 0h24v2H0zM1 2h2v18H1zM21 2h2v18h-2z"/><path fill="#b71c1c" d="M2 2h1v18H2zM22 2h1v18h-1zM0 1h24v1H0z"/><path fill="#10243a" d="M7 2h1v11H7zM11 2h1v11h-1zM14 2h1v9h-1zM18 2h1v9h-1z"/><path fill="#ffca28" d="M6 13h7v2H6zM13 11h7v2h-7z"/></symbol>
+<symbol id="slide" viewBox="0 0 22 22"><path fill="#e53935" d="M1 0h9v1H1zM0 1h11v2H0z"/><path fill="#3d8fd6" d="M1 3h2v19H1zM8 3h2v19H8z"/><path fill="#ffca28" d="M1 6h9v1H1zM1 11h2v1H1zM1 15h2v1H1zM1 19h2v1H1zM10 6h2v2h-2zM12 8h2v2h-2zM14 10h2v2h-2zM16 12h2v2h-2zM18 14h2v2h-2zM19 16h3v2h-3z"/><path fill="#f08c2e" d="M10 8h2v1h-2zM12 10h2v1h-2zM14 12h2v1h-2zM16 14h2v1h-2zM18 16h1v1h-1z"/></symbol>
+<symbol id="tower" viewBox="0 0 16 26"><path fill="#e53935" d="M7 0h2v1H7zM5 1h6v1H5zM3 2h10v1H3zM1 3h14v1H1zM0 4h16v2H0z"/><path fill="#3d8fd6" d="M1 6h2v20H1zM13 6h2v20h-2z"/><path fill="#c98f4e" d="M3 12h10v2H3z"/><path fill="#10243a" d="M4 14h1v1H4zM6 14h1v1H6zM8 14h1v1H8zM10 14h1v1h-1zM5 15h1v1H5zM7 15h1v1H7zM9 15h1v1H9zM11 15h1v1h-1zM4 16h1v1H4zM6 16h1v1H6zM8 16h1v1H8zM10 16h1v1h-1zM5 17h1v1H5zM7 17h1v1H7zM9 17h1v1H9zM11 17h1v1h-1z"/></symbol>
+<symbol id="sandbox" viewBox="0 0 24 10"><path fill="#f3d27a" d="M9 1h6v1H9zM7 2h10v1H7zM2 3h20v5H2z"/><path fill="#e2b95c" d="M4 6h3v1H4zM12 5h4v1h-4zM18 7h3v1h-3z"/><path fill="var(--wood)" d="M0 3h2v7H0zM22 3h2v7h-2zM2 8h20v2H2z"/><path fill="var(--wood-dark)" d="M2 9h20v1H2zM1 3h1v7H1zM23 3h1v7h-1z"/><path fill="#e53935" d="M16 0h3v4h-3z"/><path fill="#b71c1c" d="M18 0h1v4h-1z"/><path fill="#10243a" d="M5 0h1v4H5z"/><path fill="#ffca28" d="M4 4h3v2H4z"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><path fill="#e53935" d="M11 0h2v24h-2z"/><path fill="#b71c1c" d="M12 0h1v24h-1z"/><path fill="#10243a" d="M10 3h1v2h-1zM13 3h1v2h-1zM9 5h1v2H9zM14 5h1v2h-1zM8 7h1v2H8zM15 7h1v2h-1zM7 9h1v2H7zM16 9h1v2h-1zM6 11h1v2H6zM17 11h1v2h-1zM5 13h1v2H5zM18 13h1v2h-1zM4 15h1v2H4zM19 15h1v2h-1zM3 17h1v2H3zM20 17h1v2h-1zM2 19h1v2H2zM21 19h1v2h-1zM1 21h1v2H1zM22 21h1v2h-1zM0 23h1v1H0zM23 23h1v1h-1z"/><path fill="#10243a" d="M8 8h3v1H8zM13 8h3v1h-3zM6 12h5v1H6zM13 12h5v1h-5zM4 16h7v1H4zM13 16h7v1h-7zM2 20h9v1H2zM13 20h9v1h-9zM9 6h1v3H9zM7 10h1v3H7zM14 6h1v3h-1zM16 10h1v3h-1zM5 14h1v3H5zM18 14h1v3h-1zM3 18h1v3H3zM20 18h1v3h-1z" opacity=".55"/><path fill="#ffca28" d="M10 0h4v2h-4z"/></symbol>
+<symbol id="zip" viewBox="0 0 40 18"><path fill="#3d8fd6" d="M3 2h2v16H3zM35 6h2v12h-2zM0 17h3v1H0zM5 17h3v1H5zM32 17h3v1h-3zM37 17h3v1h-3zM1 14h1v3H1zM6 14h1v3H6zM33 14h1v3h-1zM38 14h1v3h-1z"/><path fill="#e53935" d="M2 1h4v2H2zM34 5h4v2h-4z"/><path fill="#10243a" d="M6 2h4v1H6zM10 3h6v1h-6zM16 4h6v1h-6zM22 5h6v1h-6zM28 6h6v1h-6zM18 5h1v6h-1z"/><path fill="#ffca28" d="M15 11h7v2h-7z"/></symbol>
+<symbol id="worm" viewBox="0 0 10 3"><path fill="#e88f9e" d="M1 1h8v2H1zM0 2h1v1H0zM8 0h2v2H8z"/><path fill="#10243a" d="M9 0h1v1H9z"/></symbol>
+<symbol id="leaf" viewBox="0 0 27 25"><g fill="var(--wood)"><path d="M1 0h1v1H1zM0 1h3v24H0zM5 0h1v1H5zM4 1h3v24H4zM9 0h1v1H9zM8 1h3v24H8zM13 0h1v1h-1zM12 1h3v24h-3zM17 0h1v1h-1zM16 1h3v24h-3zM21 0h1v1h-1zM20 1h3v24h-3zM25 0h1v1h-1zM24 1h3v24h-3zM0 5h27v2H0zM0 18h27v2H0z"/></g><g fill="var(--wood-dark)"><path d="M2 1h1v24H2zM6 1h1v24H6zM10 1h1v24h-1zM14 1h1v24h-1zM18 1h1v24h-1zM22 1h1v24h-1zM26 1h1v24h-1zM0 6h27v1H0zM0 19h27v1H0zM1 17h3v1H1zM4 16h3v1H4zM7 15h3v1H7zM10 14h3v1h-3zM13 13h3v1h-3zM16 12h3v1h-3zM19 11h3v1h-3zM22 10h3v1h-3zM24 9h2v1h-2zM25 8h2v1h-2z"/></g></symbol>
+</defs></svg>
+
+<header class="top">
+  <a class="mark" href="https://spieli.eu"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg><span>docs</span></a>
+  <form class="search" role="search" action="/user-guide/" method="get"><label class="search-in"><svg viewBox="0 0 9 9" aria-hidden="true"><path fill="currentColor" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/></svg><input type="search" name="q" data-ph="search" placeholder="Search the docs" aria-label="Search the docs"></label></form>
+  <button class="night-btn" type="button" id="night" data-tl="night" aria-label="Day / night"><svg class="sun" viewBox="0 0 9 9"><use href="#sun"/></svg><svg class="moon" viewBox="0 0 9 9"><use href="#moon"/></svg></button>
+  <div class="lang" role="group" aria-label="Sprache / Language / Jazyk"><button type="button" data-lang="de">DE</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="sk">SK</button></div>
+  <a class="btn" href="https://spieli.app"><span data-t="toApp">Open the app</span><svg><use href="#arrow"/></svg></a>
+</header>
+<nav class="tabs" aria-label="Sections">
+  <a href="#" aria-current="page" data-t="tab0">Home</a><a href="/user-guide/" data-t="tab1">Use the map</a><a href="/reference/architecture/" data-t="tab2">How spieli works</a><a href="/getting-started/quick-start/" data-t="tab3">Run spieli</a><a href="/contributing/translation-guide/" data-t="tab4">Translate</a><a href="/contributing/local-dev/" data-t="tab5">Develop</a>
+</nav>
+
+<main>
+  <h1>spieli docs</h1>
+  <p class="lead" data-t="lead">A playground map built on OpenStreetMap. Pick the gate that fits what you want to do.</p>
+  <div class="yard" id="yard"></div>
+</main>
+<section class="soil">
+  <svg class="jag" data-top="--grass" data-dark="--grass-dark" data-seed="11" aria-hidden="true"></svg>
+  <div class="wrap">
+    <p class="how card"><b data-t="how">Curious how it works?</b><a href="/reference/architecture/" data-t="how0">Architecture</a><a href="/concepts/federation/" data-t="how1">One map, many owners</a><a href="/concepts/privacy/" data-t="how2">Privacy by design</a><a href="/reference/completeness/" data-t="how3">Mapping detail</a><a href="/reference/osm-tags/" data-t="how4">Reference</a></p>
+    <p class="note" style="margin-bottom:36px" data-h="note">Something missing or unclear? Ask in <a href="https://matrix.to/#/#spieli:matrix.org">#spieli:matrix.org</a> or open an <a href="https://github.com/mfuhrmann/spieli/issues">issue on GitHub</a>.</p>
+  </div>
+  <button class="worm" id="wormbtn" type="button" data-tl="worm" aria-label="Turn the worm around"><span><svg viewBox="0 0 10 3" aria-hidden="true"><use href="#worm"/></svg></span></button>
+</section>
+
+<footer>
+  <svg class="jag" data-top="--dirt" data-dark="--rock-dark" data-seed="9" aria-hidden="true"></svg>
+  <div class="wrap">
+    <a href="https://spieli.eu"><svg viewBox="0 0 41 9" role="img" aria-label="spieli.eu"><use href="#url"/></svg></a>
+    <a href="https://spieli.app" data-t="toApp">Open the app</a><a href="https://github.com/mfuhrmann/spieli" data-t="src">Source code</a><a href="https://matrix.to/#/#spieli:matrix.org">Chat: #spieli:matrix.org</a><a href="https://spieli.app/legal/impressum" data-t="imp">Imprint</a><a href="https://spieli.app/legal/datenschutz" data-t="priv">Privacy</a>
+    <p class="fine" data-t="fine">Data: © OpenStreetMap contributors (ODbL) · spieli is free software (GPL-3.0)</p>
+  </div>
+</footer>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const B = '#10243a';
+const ICON = {
+  search: `<path fill="${B}" d="M2 0h3v1H2zM1 1h1v1H1zM5 1h1v1H5zM0 2h1v3H0zM6 2h1v3H6zM1 5h1v1H1zM5 5h1v1H5zM2 6h3v1H2zM6 6h1v1H6zM7 7h1v1H7zM8 8h1v1H8z"/><path fill="#5ac8fa" d="M2 1h3v1H2zM1 2h5v3H1zM2 5h3v1H2z"/>`,
+  filter: `<path fill="${B}" d="M0 0h9v1H0zM1 1h7v1H1zM2 2h5v1H2zM3 3h3v1H3zM3 4h3v4H3zM4 8h2v1H4z"/>`,
+  hint: `<path fill="#e53935" d="M2 0h3v1H2zM1 1h5v3H1zM2 4h3v1H2zM3 5h1v2H3z"/><path fill="#fff" d="M3 2h1v1H3z"/><path fill="${B}" d="M7 3h1v5H7zM5 5h5v1H5z"/>`,
+  server: `<path fill="${B}" d="M1 0h7v9H1z"/><path fill="#3d4b5e" d="M2 1h5v2H2zM2 4h5v2H2zM2 7h5v1H2z"/><path fill="#5ee36b" d="M6 1h1v1H6zM6 4h1v1H6z"/>`,
+  import: `<path fill="${B}" d="M4 0h1v5H4zM2 3h1v1H2zM6 3h1v1H6zM3 4h1v1H3zM5 4h1v1H5zM0 6h1v3H0zM8 6h1v3H8zM0 8h9v1H0z"/>`,
+  lock: `<path fill="${B}" d="M3 0h3v1H3zM2 1h1v3H2zM6 1h1v3H6zM1 4h7v5H1z"/><path fill="#ffca28" d="M4 5h1v2H4z"/>`,
+  speech: `<rect x="0" y="0" width="9" height="7" fill="${B}"/><rect x="1" y="1" width="7" height="5" fill="#3d8fd6"/><rect x="1" y="7" width="2" height="1" fill="${B}"/><path fill="#fff" d="M3 2h2v1H3zM2 3h1v3H2zM5 3h1v3H5zM3 4h2v1H3z"/><rect x="7" y="2" width="8" height="9" fill="${B}"/><rect x="8" y="3" width="6" height="7" fill="#ffca28"/><rect x="12" y="11" width="2" height="1" fill="${B}"/><path fill="${B}" d="M11 3h1v1h-1zM10 5h2v1h-2zM9 6h1v3H9zM12 6h1v3h-1zM10 7h2v1h-2z"/>`,
+  globe: `<path fill="#5ac8fa" d="M2 0h5v1H2zM1 1h7v1H1zM0 2h9v5H0zM1 7h7v1H1zM2 8h5v1H2z"/><path fill="#67bf5c" d="M2 1h2v2H2zM1 3h3v2H1zM5 3h2v1H5zM5 4h3v2H5zM2 6h2v1H2zM6 7h1v1H6z"/>`,
+  pencil: `<path fill="#ffca28" d="M6 0h2v1H6zM5 1h3v1H5zM4 2h3v1H4zM3 3h3v1H3zM2 4h3v1H2zM1 5h3v1H1z"/><path fill="${B}" d="M0 6h2v1H0zM0 7h1v2H0zM8 1h1v1H8z"/>`,
+  code: `<path fill="${B}" d="M2 2h1v1H2zM1 3h1v1H1zM0 4h1v1H0zM1 5h1v1H1zM2 6h1v1H2zM6 2h1v1H6zM7 3h1v1H7zM8 4h1v1H8zM7 5h1v1H7zM6 6h1v1H6zM5 1h1v2H5zM4 3h1v3H4zM3 6h1v2H3z"/>`,
+  wrench: `<path fill="${B}" d="M5 0h3v1H5zM4 1h1v3H4zM8 1h1v2H8zM5 3h4v1H5zM3 4h2v1H3zM2 5h2v1H2zM1 6h2v1H1zM0 7h2v2H0z"/>`,
+  bug: `<path fill="${B}" d="M3 0h1v1H3zM5 0h1v1H5zM2 2h5v6H2zM0 3h2v1H0zM7 3h2v1H7zM0 6h2v1H0zM7 6h2v1H7z"/><path fill="#e53935" d="M3 3h3v4H3z"/><path fill="${B}" d="M4 3h1v4H4z"/>`,
+};
+/* audience, title, link, reading time, need, band colour, icons */
+const GATES = [
+  ['For parents', 'Use the map', '/user-guide/', 'Read: 10 min', 'Needs: nothing', '#3fa34d', ['search', 'filter', 'hint']],
+  ['For operators', 'Run a region', '/getting-started/host-a-region/', 'Work: < 1 hour', 'Needs: server + domain', '#f08c2e', ['server', 'import', 'lock']],
+  ['For translators', 'Translate', '/contributing/translation-guide/', 'Read: 5 min', 'Needs: Weblate account', '#3d8fd6', ['speech', 'globe', 'pencil']],
+  ['For developers', 'Develop', '/contributing/local-dev/', 'Stack: Svelte · PostGIS', 'Licence: GPL-3.0', '#e0533b', ['code', 'wrench', 'bug']],
+];
+/* what stands behind each fence: [symbol, viewBox, width px, side and offset] */
+/* what stands around each fence: [symbol, width px, side, bottom px, depth 0 near … 1 far].
+   Behind the fence the further things stand higher, smaller and paler; a bottom under 66 px
+   stands on the grass in front of the fence */
+const VB = { net: '0 0 24 24', zip: '0 0 40 18', swing: '0 0 24 20', slide: '0 0 22 22', tower: '0 0 16 26', bush: '0 0 11 11', tree: '0 0 7 9', sandbox: '0 0 24 10' };
+const back = ([id, w, pos, bottom, far = 0, cls = '']) => {
+  const [, , vw, vh] = VB[id].split(' ').map(Number);
+  const look = far ? `;filter:var(--sprite) saturate(${(1 - far * .5).toFixed(2)}) brightness(${(1 + far * .15).toFixed(2)})` : '';
+  return `<svg class="back ${cls}" viewBox="${VB[id]}" style="${pos};bottom:${bottom}px;z-index:${bottom < 66 ? 2 : 0};width:${w}px;height:${Math.round(w * vh / vw)}px${look}" aria-hidden="true"><use href="#${id}"/></svg>`;
+};
+/* trees and bushes (tr) stand only along the first row: in the rows in front they would be green on green. One prop on each unit's right edge, so one stands between every two entrances; a unit
+   that starts a row (CSS decides which, by the column count) also gets one on its left */
+const BACK = [
+  [['swing', 124, 'left:1%', 118, 0, 'pl'], ['tree', 70, 'right:0;translate:-66% 0', 140, 0, 'tr'], ['tower', 84, 'right:0;translate:50% 0', 120]],
+  [['net', 116, 'left:1%', 128, 0, 'pl'], ['bush', 76, 'right:0;translate:179% 0', 150, 0, 'tr'], ['slide', 112, 'right:0;translate:50% 0', 120]],
+  [['tower', 84, 'left:2%', 120, 0, 'pl'], ['tree', 64, 'right:0;translate:-100% 0', 146, 0, 'tr'], ['net', 120, 'right:0;translate:50% 0', 128]],
+  [['slide', 108, 'left:1%', 120, 0, 'pl'], ['zip', 180, 'right:0;translate:50% 0', 132]],
+].map(items => items.map(back).join(''));
+/* flowers and darker patches in the grass, the same on every load */
+let sd = 3; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+const deco = () => Array.from({ length: 6 }, () => rnd() < .55
+  ? `<i class="fl" style="left:${(rnd() * 96).toFixed(1)}%;bottom:${(34 + rnd() * 22).toFixed(0)}px;--c:${['#fff', '#ffca28', '#f48fb1'][rnd() * 3 | 0]}"></i>`
+  : `<i class="spot" style="left:${(rnd() * 94).toFixed(1)}%;bottom:${(34 + rnd() * 22).toFixed(0)}px;width:${12 + (rnd() * 3 | 0) * 6}px"></i>`).join('');
+/* the lamp's light in pixels: rings of square cells, no smooth gradient */
+const cells = (w, h, sx, sy, steps) => { let o = ''; for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  const d = Math.hypot((x + .5 - w / 2) / sx, (y + .5 - h / 2) / sy), st = steps.find(([r]) => d < r);
+  if (st) o += `<rect x="${x}" y="${y}" width="1" height="1" fill="${st[1]}" fill-opacity="${st[2]}"/>`; } return o; };
+const GLOW = cells(15, 15, 1, 1, [[2.2, '#fff3c4', .5], [3.8, '#ffd666', .32], [5.4, '#ffd666', .18], [7.3, '#ffd666', .08]]);
+const POOL = cells(21, 5, 1, .45, [[4.5, '#ffe08a', .45], [7.5, '#ffe08a', .25], [10.5, '#ffe08a', .1]]);
+$('#yard').innerHTML = GATES.map(([who, title, href, a, b, band, icons], i) => `
+  <div class="unit">
+    <div class="farband"></div>${BACK[i]}${deco(i)}<span class="hpath" aria-hidden="true"></span><div class="lamp" aria-hidden="true"><span class="pool"><svg viewBox="0 0 21 5">${POOL}</svg></span><span class="glow"><svg viewBox="0 0 15 15">${GLOW}</svg></span><svg viewBox="0 0 7 40"><use href="#lamp"/></svg></div>
+    <svg class="jag up" data-top="--grass" data-dark="--grass-dark" data-seed="${31 + i * 7}" aria-hidden="true"></svg>
+    <div class="sign">
+      <div class="board">
+        <small>${who}</small>
+        <h2><a href="${href}">${title}</a></h2>
+        <div class="dots"></div>
+        <div class="info"><span>${a}</span><span>${b}</span></div>
+        <span class="lng"></span>
+        <div class="band" style="--b:${band}">${icons.map(n => `<i><svg viewBox="${n === 'speech' ? '0 0 15 12' : '0 0 9 9'}" aria-hidden="true">${ICON[n]}</svg></i>`).join('')}</div>
+      </div>
+    </div>
+    <a class="gate" href="${href}" tabindex="-1" aria-hidden="true">
+      <span class="opening"><span class="path"></span></span><span class="fpath"></span>
+      <span class="leaf"><svg viewBox="0 0 27 25"><use href="#leaf"/></svg></span>
+    </a>
+  </div>`).join('') + '<svg class="hz" id="hz" aria-hidden="true"></svg>';
+
+
+/* the page speaks the visitor's language, as the app does: ?lang=, else the browser's, else English.
+   Everything it links to is in English, so the boards say so */
+const T = {
+  de: {
+    lead: 'Eine Spielplatzkarte auf Basis von OpenStreetMap. Such dir das Tor aus, das zu deinem Vorhaben passt.',
+    gates: [['Für Eltern', 'Karte nutzen', 'Lesen: 10 min', 'Braucht: nichts'], ['Für Betreiber', 'Eigene Region', 'Arbeit: < 1 Stunde', 'Braucht: Server + Domain'], ['Für Übersetzer', 'Übersetzen', 'Lesen: 5 min', 'Braucht: Weblate-Konto'], ['Für Entwickler', 'Mitentwickeln', 'Stack: Svelte · PostGIS', 'Lizenz: GPL-3.0']],
+    lng: 'Sprache: Englisch',
+    tabs: ['Start', 'Karte nutzen', 'So funktioniert spieli', 'spieli betreiben', 'Übersetzen', 'Entwickeln'],
+    how: 'Wie funktioniert das?', hows: ['Architektur', 'Eine Karte, viele Betreiber', 'Datenschutz eingebaut', 'Detailgrad der Daten', 'Nachschlagen'],
+    note: 'Etwas fehlt oder ist unklar? Frag in <a href="https://matrix.to/#/#spieli:matrix.org">#spieli:matrix.org</a> oder öffne ein <a href="https://github.com/mfuhrmann/spieli/issues">Issue auf GitHub</a>.',
+    toApp: 'Zur App', imp: 'Impressum', priv: 'Datenschutz', src: 'Quellcode', fine: 'Daten: © OpenStreetMap-Mitwirkende (ODbL) · spieli ist freie Software (GPL-3.0)',
+    search: 'Doku durchsuchen', night: 'Tag / Nacht', worm: 'Wurm umdrehen',
+  },
+  en: {
+    lead: 'A playground map built on OpenStreetMap. Pick the gate that fits what you want to do.',
+    gates: [['For parents', 'Use the map', 'Read: 10 min', 'Needs: nothing'], ['For operators', 'Run a region', 'Work: < 1 hour', 'Needs: server + domain'], ['For translators', 'Translate', 'Read: 5 min', 'Needs: Weblate account'], ['For developers', 'Develop', 'Stack: Svelte · PostGIS', 'Licence: GPL-3.0']],
+    lng: '',
+    tabs: ['Home', 'Use the map', 'How spieli works', 'Run spieli', 'Translate', 'Develop'],
+    how: 'Curious how it works?', hows: ['Architecture', 'One map, many owners', 'Privacy by design', 'Mapping detail', 'Reference'],
+    note: 'Something missing or unclear? Ask in <a href="https://matrix.to/#/#spieli:matrix.org">#spieli:matrix.org</a> or open an <a href="https://github.com/mfuhrmann/spieli/issues">issue on GitHub</a>.',
+    toApp: 'Open the app', imp: 'Imprint', priv: 'Privacy', src: 'Source code', fine: 'Data: © OpenStreetMap contributors (ODbL) · spieli is free software (GPL-3.0)',
+    search: 'Search the docs', night: 'Day / night', worm: 'Turn the worm around',
+  },
+  sk: {
+    lead: 'Mapa ihrísk postavená na OpenStreetMap. Vyberte si bránu podľa toho, čo chcete robiť.',
+    gates: [['Pre rodičov', 'Ako na mapu', 'Čítanie: 10 min', 'Treba: nič'], ['Pre prevádzkovateľov', 'Váš región', 'Práca: < 1 hodina', 'Treba: server + doména'], ['Pre prekladateľov', 'Preklady', 'Čítanie: 5 min', 'Treba: účet vo Weblate'], ['Pre vývojárov', 'Vývoj', 'Stack: Svelte · PostGIS', 'Licencia: GPL-3.0']],
+    lng: 'Jazyk: angličtina',
+    tabs: ['Domov', 'Používať mapu', 'Ako funguje spieli', 'Prevádzkovať spieli', 'Prekladať', 'Vývoj'],
+    how: 'Ako to funguje?', hows: ['Architektúra', 'Jedna mapa, veľa prevádzkovateľov', 'Súkromie od základu', 'Detail mapovania', 'Referencia'],
+    note: 'Niečo chýba alebo nie je jasné? Opýtajte sa v <a href="https://matrix.to/#/#spieli:matrix.org">#spieli:matrix.org</a> alebo založte <a href="https://github.com/mfuhrmann/spieli/issues">issue na GitHube</a>.',
+    toApp: 'Do aplikácie', imp: 'Impressum', priv: 'Ochrana súkromia', src: 'Zdrojový kód', fine: 'Údaje: © prispievatelia OpenStreetMap (ODbL) · spieli je slobodný softvér (GPL-3.0)',
+    search: 'Hľadať v dokumentácii', night: 'Deň / noc', worm: 'Otočiť dážďovku',
+  },
+};
+const CARON = { 'ľ': "l'", 'Ľ': "L'", 'ď': "d'", 'Ď': "D'", 'ť': "t'", 'Ť': "T'" };
+const pxSafe = (el, text) => {
+  el.classList.remove('nopx');
+  if (!getComputedStyle(el).fontFamily.includes('Silkscreen')) return text;
+  text = text.replace(/[ľĽďĎťŤ]/g, c => CARON[c]);
+  el.classList.toggle('nopx', /[čČňŇĺĹŕŔ]/.test(text));
+  return text;
+};
+const asked = new URLSearchParams(location.search).get('lang');
+let lang = T[asked] ? asked : (T[(navigator.language || '').split('-')[0].toLowerCase()] ? (navigator.language || '').split('-')[0].toLowerCase() : 'en');
+function render() {
+  const t = T[lang];
+  root.lang = lang;
+  const flat = { ...t, ...Object.fromEntries(t.tabs.map((v, i) => [`tab${i}`, v])), ...Object.fromEntries(t.hows.map((v, i) => [`how${i}`, v])) };
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = pxSafe(el, flat[el.dataset.t]);
+  for (const el of document.querySelectorAll('[data-tl]')) el.setAttribute('aria-label', t[el.dataset.tl]);
+  for (const el of document.querySelectorAll('[data-h]')) el.innerHTML = t[el.dataset.h];
+  for (const el of document.querySelectorAll('[data-ph]')) { el.placeholder = t[el.dataset.ph]; el.setAttribute('aria-label', t[el.dataset.ph]); }
+  document.querySelectorAll('.unit').forEach((u, i) => {
+    const [who, title, a, b] = t.gates[i], h = u.querySelector('.board h2 a');
+    u.querySelector('.board small').textContent = who;
+    h.textContent = pxSafe(h, title);
+    u.querySelectorAll('.info span').forEach((sp, k) => { sp.textContent = k ? b : a; });
+    u.querySelector('.lng').textContent = t.lng;
+  });
+  for (const b of document.querySelectorAll('.lang button')) b.setAttribute('aria-pressed', b.dataset.lang === lang);
+  evenBoards();
+}
+/* all boards as tall as the tallest, so they hang on one line whatever the language */
+function evenBoards() {
+  const bs = [...document.querySelectorAll('.board')];
+  bs.forEach(b => { b.style.minHeight = ''; });
+  const m = Math.max(...bs.map(b => b.offsetHeight));
+  bs.forEach(b => { b.style.minHeight = `${m}px`; });
+}
+addEventListener('resize', evenBoards);
+for (const b of document.querySelectorAll('.lang button')) b.addEventListener('click', () => { lang = b.dataset.lang; render(); });
+document.fonts.ready.then(render);
+render();
+
+/* a click lets the gate swing open first, then goes through it */
+for (const u of document.querySelectorAll('.unit')) u.addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a || reduced || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); u.classList.add('open'); setTimeout(() => { location.href = a.href; }, 450);
+});
+
+/* edges: the same seeded pixel walk as on the landing page */
+const CELL = 6;
+function jag(svg) {
+  let sd = +svg.dataset.seed; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const top = `var(${svg.dataset.top})`, dark = `var(${svg.dataset.dark})`;
+  const cols = Math.ceil(svg.parentElement.clientWidth / CELL) + 1;
+  let h = 2, out = '';
+  for (let x = 0; x < cols; x++) {
+    const prev = h;
+    h = Math.max(1, Math.min(4, h + (r() < .35 ? -1 : r() < .55 ? 1 : 0)));
+    out += `<rect x="${x}" y="0" width="1" height="${h}" fill="${top}"/>`;
+    if (h !== prev || r() < .15) out += `<rect x="${x}" y="${h}" width="1" height="1" fill="${dark}"/>`;
+    if (r() < .05) out += `<rect x="${x}" y="${h + 2}" width="1" height="1" fill="${top}"/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${cols} 10`);
+  svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
+  svg.style.width = `${cols * CELL}px`;
+  svg.innerHTML = out;
+}
+for (const [w, top, d, dl, x] of [[140, 70, 95, -20, 8], [100, 150, 120, -75, 70], [170, 260, 150, -45, 35]]) {
+  const c = document.createElement('div'); c.className = 'cloud';
+  c.style.cssText = `top:${top}px;--w:${w}px;--d:${d}s;--dl:${dl}s${reduced ? `;left:${x}%` : ''}`;
+  $('#clouds').append(c);
+}
+const jags = () => { document.querySelectorAll('.jag').forEach(jag); hills(); };
+/* the far hills: one slow pixel walk across the whole yard, peeking over the first fence row */
+function hills() {
+  let sd = 5; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const svg = $('#hz'), cols = Math.ceil(svg.parentElement.clientWidth / CELL) + 1;
+  let h = 4, out = '';
+  for (let x = 0; x < cols; x++) {
+    if (r() < .3) h = Math.max(1, Math.min(8, h + (r() < .5 ? -1 : 1)));
+    out += `<rect x="${x}" y="${10 - h}" width="1" height="${h}" fill="var(--hills)"/>`;
+  }
+  svg.setAttribute('viewBox', `0 0 ${cols} 10`);
+  svg.setAttribute('preserveAspectRatio', 'xMinYMax slice');
+  svg.innerHTML = out;
+}
+let jt; addEventListener('resize', () => { clearTimeout(jt); jt = setTimeout(jags, 150); });
+jags();
+
+/* evening follows the visitor's clock, as on spieli.eu: dark from dusk to dawn, the lamps on.
+   Sunrise and sunset in local clock time for central Europe, one pair per month.
+   ?night=1|0 forces it, the sun toggles it */
+const SUN = [[7.9, 16.75], [7.3, 17.6], [6.4, 18.35], [6.4, 20.15], [5.6, 20.9], [5.15, 21.5], [5.4, 21.45], [6.15, 20.7], [7, 19.6], [7.85, 18.5], [7.65, 16.75], [8.2, 16.35]];
+const byClock = (d = new Date()) => { const h = d.getHours() + d.getMinutes() / 60, [rise, set] = SUN[d.getMonth()]; return h < rise - .25 || h > set + .5; };
+const setNight = on => root.classList.toggle('night', on);
+const forced = new URLSearchParams(location.search).get('night');
+let manual = forced === '1' || forced === '0';
+setNight(manual ? forced === '1' : byClock());
+setInterval(() => { if (!manual) setNight(byClock()); }, 60000);
+$('#night').addEventListener('click', () => { manual = true; setNight(!root.classList.contains('night')); });
+/* the worm crawls to and fro in the soil; a click turns it around */
+{
+  const w = $('#wormbtn');
+  let x = 60, dir = 1, last = 0;
+  const face = () => w.style.setProperty('--face', dir);
+  w.addEventListener('click', () => { dir = -dir; face(); w.classList.remove('turn'); void w.offsetWidth; w.classList.add('turn'); });
+  const step = t => {
+    const max = w.parentElement.clientWidth - w.offsetWidth;
+    if (last) x += dir * 28 * Math.min(.1, (t - last) / 1000);
+    if (x <= 0 || x >= max) { x = Math.max(0, Math.min(max, x)); dir = x <= 0 ? 1 : -1; face(); }
+    w.style.transform = `translateX(${Math.round(x)}px)`;
+    last = t;
+    if (!reduced) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+}
+</script>
+</body>
+</html>

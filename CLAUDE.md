@@ -284,7 +284,7 @@ Deeplinks at low zoom use the new `fetchPlaygroundByOsmId` (RPC `get_playground(
 
 ### Region URL resolution (`app/src/lib/regionUrl.js`)
 
-`resolveRegionFromPath(pathname, { near })` parses a single-segment URL path (e.g. `/fulda`), geocodes it via Nominatim (`featureType=settlement`), and returns `{ name, extent, osmId }` or `null`. Skips reserved prefixes (`api`, `api2`, `ext`, `legal`, `metrics`) and segments containing a dot. Used by both StandaloneApp and HubApp on page load to support shareable region URLs like `spieli.eu/fulda`. `near` (optional `[lon, lat]`) is the deployment's configured region centroid; when supplied it disambiguates same-named settlements by nearest bbox centroid (so a Fulda instance's `/Lauterbach` resolves to Lauterbach (Hessen), not the higher-importance Lauterbach in Czechia). StandaloneApp passes the configured region's centre; HubApp omits it.
+`resolveRegionFromPath(pathname, { near })` parses a single-segment URL path (e.g. `/fulda`), geocodes it via Nominatim (`featureType=settlement`), and returns `{ name, extent, osmId }` or `null`. Skips reserved prefixes (`api`, `api2`, `ext`, `legal`, `metrics`) and segments containing a dot. Used by both StandaloneApp and HubApp on page load to support shareable region URLs like `spieli.app/fulda`. `near` (optional `[lon, lat]`) is the deployment's configured region centroid; when supplied it disambiguates same-named settlements by nearest bbox centroid (so a Fulda instance's `/Lauterbach` resolves to Lauterbach (Hessen), not the higher-importance Lauterbach in Czechia). StandaloneApp passes the configured region's centre; HubApp omits it.
 
 Two helpers support auto-locate coordination: `isRegionPath(pathname)` is the synchronous structural predicate (single non-reserved, non-dotted segment) shared with LocateButton; `shouldAutoCenterOnLocate({ hasDeeplink, regionPath, framingApplied })` is the pure policy deciding whether auto-locate may pan to the GPS fix — a deeplink hash or a *resolved* region framing suppresses centering, but a failed region path (typo) does not. The framing outcome flows through the `urlFraming` store.
 
@@ -344,6 +344,10 @@ With mapping detail off (the default, #924) `Map.svelte` swaps every tier's styl
 - `treeStyle` — small green dot for trees
 - `locationDotStyleFn` — pulsing blue dot for user's GPS position (60 pre-computed styles, 2s cycle)
 - `locationAccuracyStyle` — translucent blue circle showing GPS accuracy in real meters
+
+## Website (`web/`, `oci/site/`, `deploy/site/`)
+
+spieli.eu is a landing page; the hub (the map) is at **spieli.app**; the docs are self-hosted at docs.spieli.eu. Both sites come from one nginx image, `spieli-site` (`oci/site/`), built by `.github/workflows/site.yml` (`:latest` on every merge to `main`, not versioned with spieli releases). `web/landing.html` and `web/docs-start.html` are built by `web/build.py`; the docs use the theme in `web/docs-theme/` (`custom_dir` in `mkdocs.yml`), and `docs-start.html` replaces MkDocs' own `index.html` in the image. Mermaid is fetched at image build, pinned by checksum, and loaded only on pages with a diagram, so readers never contact unpkg.com. Old spieli.eu map links are deliberately not forwarded to spieli.app. Details: [`docs/contributing/website.md`](docs/contributing/website.md).
 
 ## Ops scripts (`scripts/`)
 
