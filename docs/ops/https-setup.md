@@ -29,7 +29,7 @@ Which mode to choose:
 |---|---|
 | `data-node-ui` | 1 (`data-node-ui`, proxies to the app on port 8080) |
 | `ui` (a hub, or a remote frontend) | 1 as well: the app is on port 8080 |
-| `data-node` | 2 (`data-node`) — **currently broken**: it proxies to port 3000, which the installed stack does not publish ([#1062](https://github.com/mfuhrmann/spieli/issues/1062)). Run `data-node-ui` and mode 1 instead |
+| `data-node` | 2 (`data-node`): proxies `/api/` to PostgREST on `127.0.0.1:$API_PORT` (default 3000) and adds the CORS headers. Traefik runs in the host's network for this, because the API is published on loopback only |
 
 Traefik issues the TLS certificate on the first HTTPS request (takes ~10 seconds). If your browser shows a certificate error immediately after startup, wait a moment and reload.
 

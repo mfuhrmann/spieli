@@ -14,6 +14,7 @@ Every variable a stack reads from `.env`. The installer writes most of them; edi
 | `PBF_URL` | Hessen extract | importer | Geofabrik `.osm.pbf` download URL |
 | `API_BASE_URL` | `/api` | app | Base URL of the PostgREST API. Set to the remote URL for `ui` mode (e.g. `https://data.example.com/api`). |
 | `APP_PORT` | `8080` | Compose | Host port the app is exposed on |
+| `API_PORT` | *(unset: a random port)* | Compose | Port PostgREST is published on, on `127.0.0.1` only, for a reverse proxy on the same host. `install.sh` sets it to `3000` for `data-node`, which has no app in front of the API; full stacks leave it unset, so several stacks on one host do not collide ([#1062](https://github.com/mfuhrmann/spieli/issues/1062)) |
 | `POSTGRES_PASSWORD` | `CHANGE_ME` (installed stack), `change-me` (source) | db, importer, PostgREST | Database password. The installer generates a random one (`openssl rand -hex 32`); **change it** if you set the stack up by hand. Hex avoids characters that break the connection URI |
 
 ## Map and interface
