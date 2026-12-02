@@ -34,6 +34,8 @@
 :root.night{--hills:#2b5140;--sky:#13294d;--far:#335f3c;--grass:#2c6236;--grass-dark:#1d4425;--dirt:#5f3d22;--rock:#3a2616;--rock-dark:#2a1b0f;--paper:#f4f1e8;--page:#0f1b2c;--text:#e6ecf4;--muted:#a9b6c7;--wood:#8a6036;--wood-dark:#5c3b20;--post:#4f3019;--pole:#5d646c;--board:#ecebe3;--sprite:brightness(.6) saturate(.85)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--page);color:var(--text);font:600 17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;transition:background .5s}
+/* body's clip stops scrolling by script, not panning by touch on a phone (#1116) */
+html{overflow-x:clip}
 a{color:inherit}
 :focus-visible{outline:3px dashed var(--red);outline-offset:3px}
 .btn{display:inline-flex;align-items:center;gap:10px;font-family:Silkscreen,monospace;font-weight:700;font-size:14px;text-decoration:none;color:#fff;background:var(--red);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);padding:6px 12px;min-height:40px;white-space:nowrap}
@@ -154,6 +156,7 @@ body.home{background:var(--sky)}
 .how a{font-weight:800;text-decoration-thickness:2px;text-underline-offset:4px}
 .note{font-size:13px;color:var(--muted);margin:22px 0 0}
 
+.worm,.night-btn{-webkit-tap-highlight-color:transparent}
 .worm{position:absolute;bottom:6px;left:0;width:76px;height:44px;padding:13px 8px;border:0;background:none;cursor:pointer;z-index:1}
 .worm span{display:block;height:100%;transform:scaleX(var(--face,1))}
 .worm svg{display:block;width:100%;height:100%;animation:inch .6s steps(2) infinite;transform-origin:0 50%}
@@ -408,9 +411,11 @@ function jag(svg) {
     if (h !== prev || r() < .15) out += `<rect x="${x}" y="${h}" width="1" height="1" fill="${dark}"/>`;
     if (r() < .05) out += `<rect x="${x}" y="${h + 2}" width="1" height="1" fill="${top}"/>`;
   }
-  svg.setAttribute('viewBox', `0 0 ${cols} 10`);
+  svg.setAttribute('viewBox', `0 0 ${svg.parentElement.clientWidth / CELL} 10`);
   svg.setAttribute('preserveAspectRatio', 'xMinYMin slice');
-  svg.style.width = `${cols * CELL}px`;
+  /* drawn a cell wider than needed, shown exactly as wide as the section: a wider
+     SVG made the page pannable sideways on phones (#1116) */
+  svg.style.width = '100%';
   svg.innerHTML = out;
 }
 for (const [w, top, d, dl, x] of [[140, 70, 95, -20, 8], [100, 150, 120, -75, 70], [170, 260, 150, -45, 35]]) {
