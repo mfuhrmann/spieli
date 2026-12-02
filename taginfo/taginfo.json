@@ -6,7 +6,7 @@
         "name": "spieli",
         "description": "Interactive web map for exploring playgrounds, deployable per region, based on OpenStreetMap data.",
         "project_url": "https://spieli.eu",
-        "doc_url": "https://mfuhrmann.github.io/spieli/",
+        "doc_url": "https://spieli.eu/docs/",
         "icon_url": "https://raw.githubusercontent.com/mfuhrmann/spieli/main/app/src/images/favicon/favicon.svg",
         "contact_name": "Marcel Fuhrmann",
         "contact_email": "spieli@mailbox.org"

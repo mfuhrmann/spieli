@@ -15,7 +15,7 @@ In English, it is used as a neuter noun: "the spieli".
 
 A free, interactive web map for exploring playgrounds based on [OpenStreetMap](https://openstreetmap.org) data — configurable for any region.
 
-**See it live at [spieli.app](https://spieli.app)**: one map over many regions, each served by its own data-node. Anyone can run one for their city, district or country, and with it a map of their own ([why it works this way](https://mfuhrmann.github.io/spieli/concepts/federation/)).
+**See it live at [spieli.app](https://spieli.app)**: one map over many regions, each served by its own data-node. Anyone can run one for their city, district or country, and with it a map of their own ([why it works this way](https://spieli.eu/docs/concepts/federation/)).
 
 ### Historically
 
@@ -29,17 +29,17 @@ An interactive installer downloads everything it needs and walks you through con
 
 **Requirements:** Docker with the Compose plugin, `bash`, `openssl`
 
-The command for the current release is in the [Quick Start](https://mfuhrmann.github.io/spieli/getting-started/quick-start/).
+The command for the current release is in the [Quick Start](https://spieli.eu/docs/getting-started/quick-start/).
 
-To run it from a clone and work on it, see [Local Development](https://mfuhrmann.github.io/spieli/contributing/local-dev/).
+To run it from a clone and work on it, see [Local Development](https://spieli.eu/docs/contributing/local-dev/).
 
-To add your region to [spieli.app](https://spieli.app), see [Host a Region for spieli.app](https://mfuhrmann.github.io/spieli/getting-started/host-a-region/).
+To add your region to [spieli.app](https://spieli.app), see [Host a Region for spieli.app](https://spieli.eu/docs/getting-started/host-a-region/).
 
 ---
 
 ## Documentation
 
-**[mfuhrmann.github.io/spieli](https://mfuhrmann.github.io/spieli/)**
+**[spieli.eu/docs](https://spieli.eu/docs/)**
 
 Sorted by who you are: using the map, how spieli works, running it, translating, developing, and a reference section for everything you look up.
 
@@ -49,15 +49,15 @@ Sorted by who you are: using the map, how spieli works, running it, translating,
 
 Svelte 5 · Vite 8 · OpenLayers · Tailwind CSS · PostgreSQL/PostGIS · PostgREST · osm2pgsql · osmium · nginx · Docker
 
-Full details: [Tech stack reference](https://mfuhrmann.github.io/spieli/reference/tech-stack/)
+Full details: [Tech stack reference](https://spieli.eu/docs/reference/tech-stack/)
 
 ---
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow (branch → commit → PR), or the [docs](https://mfuhrmann.github.io/spieli/) for how-to guides (e.g. [adding a playground device](https://mfuhrmann.github.io/spieli/contributing/add-device/)).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the full workflow (branch → commit → PR), or the [docs](https://spieli.eu/docs/) for how-to guides (e.g. [adding a playground device](https://spieli.eu/docs/contributing/add-device/)).
 
-New to OSM concepts like relation IDs or PBF files? See the [glossary](https://mfuhrmann.github.io/spieli/reference/glossary/).
+New to OSM concepts like relation IDs or PBF files? See the [glossary](https://spieli.eu/docs/reference/glossary/).
 
 ---
 
@@ -67,7 +67,7 @@ New to OSM concepts like relation IDs or PBF files? See the [glossary](https://m
 
 spieli is translated with [Weblate](https://weblate.org/), a libre web-based translation platform. Weblate hosts the project free of charge under its [Libre plan](https://weblate.org/hosting/) for free software projects.
 
-**[Help translate spieli →](https://hosted.weblate.org/engage/spieli/)** — no GitHub account and no JSON knowledge needed; a free Weblate account is enough. See the [translator instructions](https://mfuhrmann.github.io/spieli/contributing/translation-guide/).
+**[Help translate spieli →](https://hosted.weblate.org/engage/spieli/)** — no GitHub account and no JSON knowledge needed; a free Weblate account is enough. See the [translator instructions](https://spieli.eu/docs/contributing/translation-guide/).
 
 <a href="https://hosted.weblate.org/engage/spieli/">
   <img src="https://hosted.weblate.org/widget/spieli/ui-strings/multi-auto.svg" alt="Translation status per language" />

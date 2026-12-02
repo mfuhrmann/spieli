@@ -56,7 +56,7 @@ LINK_ONLY = {
     'www.mapillary.com',
     'github.com',
     'hosted.weblate.org',
-    'mfuhrmann.github.io',
+    'spieli.eu',              # the docs (spieli.eu/docs/), linked from the hub's troubleshooting hints
     'openfreemap.org',        # attribution link only; tiles are server-side
     'www.openmaptiles.org',   # attribution link only
     'mangrove.reviews',       # the human-facing site; the API host is disclosed
