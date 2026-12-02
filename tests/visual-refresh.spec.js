@@ -25,7 +25,7 @@ test('Nunito is served from this origin; no font request leaves it', async ({ pa
   for (const u of fontRequests) expect(new URL(u).origin).toBe(origin);
 });
 
-test('photos show as a strip of thumbnails; a tap opens the viewer', async ({ page }) => {
+test('photos show as a strip of thumbnails; a tap opens that photo', async ({ page }) => {
   const pg = makePlayground({ osmId: 1081, name: 'Streifenplatz' });
   pg.properties.panoramax = 'aaaaaaaa-0000-0000-0000-000000000001';
   pg.properties['panoramax:1'] = 'aaaaaaaa-0000-0000-0000-000000000002';
@@ -42,7 +42,7 @@ test('photos show as a strip of thumbnails; a tap opens the viewer', async ({ pa
   await expect(strip.locator('.commons-hero, .panoramax-preview img[style*="240px"]')).toHaveCount(0);
   await expect(page.locator('iframe')).toHaveCount(0);
   await strip.locator('button.strip-thumb').nth(1).click();
-  await expect(page.locator('.panoramax-modal iframe')).toHaveCount(1);
+  await expect(page.locator('.panoramax-modal img.photo')).toHaveAttribute('src', /aaaaaaaa-0000-0000-0000-000000000002\/sd\.jpg$/);
 });
 
 test('Bootstrap Icons load, so bi-* icons are not empty (#1085)', async ({ page }) => {

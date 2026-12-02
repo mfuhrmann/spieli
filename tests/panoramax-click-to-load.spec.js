@@ -24,12 +24,23 @@ const PNG_1x1 = Buffer.from(
   'base64',
 );
 
+// 2:1, the shape of an equirectangular 360° photo: the dialog hands it to the
+// interactive viewer instead of showing it flat (#1098).
+const PNG_2x1 = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAAD0lEQVR4nGM8ceIEAwMDAAvGAloJGnUNAAAAAElFTkSuQmCC',
+  'base64',
+);
+
 /** Fixture playground carrying a Panoramax photo, with the host stubbed out. */
-async function loadWithPhoto(page) {
+async function loadWithPhoto(page, { photo = PNG_1x1 } = {}) {
   const panoramaxHits = [];
   await page.route('**://api.panoramax.xyz/**', route => {
-    panoramaxHits.push(route.request().url());
-    return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1x1 });
+    const url = route.request().url();
+    panoramaxHits.push(url);
+    // The thumbnail is always the small square; the sd picture is the shape
+    // under test.
+    return route.fulfill({ status: 200, contentType: 'image/png',
+                           body: url.includes('/sd.jpg') ? photo : PNG_1x1 });
   });
 
   await injectApiConfig(page);
@@ -62,16 +73,29 @@ test.describe('The Panoramax viewer waits to be asked', () => {
     expect(hits.filter(u => u.includes('?pic='))).toEqual([]);
   });
 
-  test('activating the preview loads the viewer', async ({ page }) => {
-    await loadWithPhoto(page);
+  test('activating the preview shows the photo itself, not the viewer', async ({ page }) => {
+    // A flat photo opens whole as a picture (#1098): the viewer showed a
+    // portrait photo as a zoomed-in middle part of a landscape box.
+    const hits = await loadWithPhoto(page);
+    await preview(page).click();
+    const img = page.locator('.panoramax-modal img.photo');
+    await expect(img).toHaveAttribute('src', /api\.panoramax\.xyz\/api\/pictures\/.+\/sd\.jpg$/);
+    await expect(img).toHaveAttribute('referrerpolicy', 'no-referrer');
+    await page.waitForTimeout(300);
+    await expect(page.locator('iframe')).toHaveCount(0);
+    expect(hits.filter(u => u.includes('?pic='))).toEqual([]);
+  });
+
+  test('a 360° photo opens in the viewer', async ({ page }) => {
+    await loadWithPhoto(page, { photo: PNG_2x1 });
     await preview(page).click();
     const frame = page.locator('.panoramax-modal iframe');
     await expect(frame).toHaveCount(1);
-    await expect(frame).toHaveAttribute('src', /api\.panoramax\.xyz/);
+    await expect(frame).toHaveAttribute('src', /api\.panoramax\.xyz\/\?pic=/);
   });
 
   test('the viewer iframe is hardened', async ({ page }) => {
-    await loadWithPhoto(page);
+    await loadWithPhoto(page, { photo: PNG_2x1 });
     await preview(page).click();
     const frame = page.locator('.panoramax-modal iframe');
     await expect(frame).toHaveAttribute('referrerpolicy', 'no-referrer');
@@ -89,7 +113,7 @@ test.describe('The Panoramax viewer waits to be asked', () => {
     await expect(btn).toBeFocused();
     await expect(btn).toHaveAttribute('aria-label', /.+/);
     await page.keyboard.press('Enter');
-    await expect(page.locator('.panoramax-modal iframe')).toHaveCount(1);
+    await expect(page.locator('.panoramax-modal img.photo')).toHaveCount(1);
   });
 
   test('the thumbnail sends no Referer either', async ({ page }) => {
@@ -117,7 +141,7 @@ test.describe('The Panoramax viewer waits to be asked', () => {
   });
 
   test('closing the modal destroys the iframe again', async ({ page }) => {
-    await loadWithPhoto(page);
+    await loadWithPhoto(page, { photo: PNG_2x1 });
     await preview(page).click();
     await expect(page.locator('.panoramax-modal iframe')).toHaveCount(1);
     await page.keyboard.press('Escape');

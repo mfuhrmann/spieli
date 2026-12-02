@@ -1,7 +1,6 @@
 <script>
-  import { modal } from '../stores/modalOpen.js';
-  import { onMount } from 'svelte';
-  import { panoramaxThumbUrl, panoramaxViewerUrl } from '../lib/panoramax.js';
+  import { panoramaxThumbUrl } from '../lib/panoramax.js';
+  import PanoramaxPhotoDialog from './PanoramaxPhotoDialog.svelte';
   import { _ } from 'svelte-i18n';
   import MapCompleteLink from './MapCompleteLink.svelte';
   import { Play, Camera } from 'lucide-svelte';
@@ -18,7 +17,6 @@
   // Host lives in lib/panoramax.js, which documents why Panoramax is the one
   // service that is not proxied.
   const thumbUrl  = panoramaxThumbUrl;
-  const viewerUrl = panoramaxViewerUrl;
 
   let fullscreen = $state(false);
   let modalIndex = $state(0);
@@ -46,38 +44,6 @@
     fullscreen = true;
   }
   function closeModal() { fullscreen = false; }
-  function prev() { modalIndex = (modalIndex - 1 + uuids.length) % uuids.length; }
-  function next() { modalIndex = (modalIndex + 1) % uuids.length; }
-
-  // Registered in capture phase so this fires before PlaygroundPanel's bubble-phase
-  // ESC handler, preventing the panel from closing when only the photo modal should close.
-  function onKeydown(e) {
-    if (!fullscreen) return;
-    if (e.key === 'ArrowLeft')  { e.preventDefault(); prev(); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
-    if (e.key === 'Escape')     { e.stopImmediatePropagation(); closeModal(); }
-  }
-
-  onMount(() => {
-    window.addEventListener('keydown', onKeydown, { capture: true });
-    return () => window.removeEventListener('keydown', onKeydown, { capture: true });
-  });
-
-  /**
-   * Svelte action to portal an element to document.body.
-   * This ensures the modal escapes the sidebar's stacking context
-   * and works correctly in all browsers including Safari.
-   */
-  function portal(node) {
-    document.body.appendChild(node);
-    return {
-      destroy() {
-        if (node.parentNode) {
-          node.parentNode.removeChild(node);
-        }
-      }
-    };
-  }
 </script>
 
 {#if strip}
@@ -161,47 +127,10 @@
 
 {/if}
 
-<!-- Fullscreen modal: portaled to document.body to escape sidebar stacking context -->
-<!-- svelte-ignore a11y_click_events_have_key_events -->
-<!-- svelte-ignore a11y_no_static_element_interactions -->
+<!-- The photo dialog (#1098): the picture itself, the viewer only for a 360°
+     photo. Created on activation only, so no viewer before a click (#852). -->
 {#if fullscreen}
-  <div use:portal class="panoramax-modal-backdrop" onclick={closeModal}>
-    <div class="panoramax-modal" onclick={e => e.stopPropagation()}
-         role="dialog" aria-modal="true" use:modal aria-label={$_('modal.streetPhoto')} tabindex="-1">
-      <div class="panoramax-modal-header">
-        <div class="panoramax-nav">
-          <button type="button" class="nav-btn"
-                  onclick={prev} disabled={uuids.length < 2} title={$_('modal.prevPhoto')}>
-            &#8249;
-          </button>
-          <button type="button" class="nav-btn"
-                  onclick={next} disabled={uuids.length < 2} title={$_('modal.nextPhoto')}>
-            &#8250;
-          </button>
-          <span class="photo-counter">{modalIndex + 1} / {uuids.length}</span>
-          <span class="photo-title">{$_('modal.streetPhoto')}</span>
-        </div>
-        <button type="button" class="close-btn" onclick={closeModal} aria-label={$_('modal.closeBtn')}>
-          &#10005;
-        </button>
-      </div>
-      <!-- The narrowest sandbox the viewer actually works under, established by
-           probing the live viewer rather than assumed: with allow-scripts
-           alone it renders nothing (no canvas), and adding allow-same-origin
-           makes it identical to an unsandboxed frame. Combining those two is
-           safe here specifically because the framed document is cross-origin —
-           the usual warning applies when it is same-origin with the embedder,
-           which this never is. -->
-      <iframe
-        src={viewerUrl(uuids[modalIndex])}
-        style="width:100%; flex:1; border:none;"
-        title={$_('photos.thumbnailTitle', { values: { n: modalIndex + 1, total: uuids.length } })}
-        referrerpolicy="no-referrer"
-        sandbox="allow-scripts allow-same-origin"
-        allowfullscreen
-      ></iframe>
-    </div>
-  </div>
+  <PanoramaxPhotoDialog {uuids} bind:index={modalIndex} title={$_('modal.streetPhoto')} onclose={closeModal} />
 {/if}
 
 <style>
@@ -272,96 +201,6 @@
     padding: 0; cursor: pointer;
   }
   .thumb-active { border-color: var(--color-primary); }
-
-  .panoramax-modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(0, 0, 0, 0.75);
-    z-index: 9999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .panoramax-modal {
-    background: #fff;
-    border-radius: 8px;
-    width: min(92vw, 1100px);
-    height: min(85vh, 750px);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-    margin: auto;
-    max-width: 1100px;
-  }
-  @media (max-width: 768px) {
-    .panoramax-modal {
-      border-radius: 0;
-      width: 100vw;
-      height: 100dvh;
-      margin: 0;
-      max-width: none;
-    }
-  }
-
-  .panoramax-modal-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.5rem 0.75rem;
-    border-bottom: 1px solid var(--color-border);
-    background: var(--color-muted);
-    flex-shrink: 0;
-  }
-
-  .panoramax-nav {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-
-  .nav-btn {
-    background: #ffffff;
-    border: 1px solid var(--color-border);
-    border-radius: 4px;
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.1rem;
-    line-height: 1;
-    cursor: pointer;
-    color: var(--color-foreground);
-    padding: 0;
-  }
-  .nav-btn:hover:not(:disabled) { background: var(--color-muted); }
-  .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-  .photo-counter {
-    font-size: 0.8rem;
-    color: var(--color-muted-foreground);
-  }
-
-  .photo-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-foreground);
-    margin-left: 0.25rem;
-  }
-
-  .close-btn {
-    background: none;
-    border: none;
-    font-size: 1rem;
-    color: var(--color-muted-foreground);
-    cursor: pointer;
-    padding: 0.25rem 0.5rem;
-    border-radius: 4px;
-    line-height: 1;
-  }
-  .close-btn:hover { background: var(--color-muted); color: var(--color-foreground); }
 
   .strip-thumb {
     position: relative;

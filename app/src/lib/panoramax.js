@@ -29,6 +29,24 @@ export function panoramaxThumbUrl(uuid) {
     return `${PANORAMAX}/api/pictures/${uuid}/thumb.jpg`;
 }
 
+// The picture itself, at the size Panoramax serves for screens (2048 px on
+// the long side). Same endpoint and redirect as the thumbnail (#1098).
+export function panoramaxPhotoUrl(uuid) {
+    return `${PANORAMAX}/api/pictures/${uuid}/sd.jpg`;
+}
+
+// The photo's page on Panoramax, with map and sequence, for a plain link.
+export function panoramaxPageUrl(uuid) {
+    return `${PANORAMAX}/?pic=${uuid}`;
+}
+
+// An equirectangular 360° photo is exactly twice as wide as it is high; as a
+// flat picture it is an unreadable strip, so it goes to the viewer instead.
+// The 0.5 % tolerance covers rounding in the served derivative.
+export function isPanoramaShape(width, height) {
+    return width > 0 && height > 0 && Math.abs(width / height - 2) < 0.01;
+}
+
 // Viewer URL for a Panoramax photo UUID.
 export function panoramaxViewerUrl(uuid) {
     return `${PANORAMAX}/?pic=${uuid}&nav=none&focus=pic`;

@@ -119,7 +119,7 @@ Click any playground to open its detail panel. It is ordered by the question you
 **At the top: what decides a visit.** You see this without scrolling on a phone.
 
 - Name, place, the average review rating in stars when there are reviews (only on maps that reach Mangrove through their own server, which is the default), and a lock or cup badge when the playground is private or for customers only (see [Who can use a playground](#who-can-use-a-playground)). "Take me there" opens navigation (your phone's map app, or OpenStreetMap directions on a computer); the share button shares or copies a link (see [Sharing a playground](#sharing-a-playground))
-- Photos — from Wikimedia Commons when the playground links them (tap one for full screen; the author and licence are shown with it), and street-level photos from Panoramax. The street-level viewer opens only when you tap the preview. Without a photo there is one short line with a link to add one
+- Photos — from Wikimedia Commons when the playground links them (tap one for full screen; the author and licence are shown with it), and street-level photos from Panoramax. Tap a street-level photo to see it whole; a 360° photo opens in Panoramax's own viewer, where you can look around. Nothing beyond the small preview loads before you tap. Without a photo there is one short line with a link to add one
 - Labels for what is recorded, and only then: **Babies** and **Toddlers** (equipment suited to them), **Shaded** / **Partly shaded** / **No shade**, **Wheelchair-friendly** equipment (see [Wheelchair accessibility](#wheelchair-accessibility)), **Fenced** and **Dogs allowed**
 - **What kids can do** — first the highlights: the playground's theme (see [Playground themes](#playground-themes)), water play, and rare equipment worth a detour (zip line, trampoline, marble run, funnel ball, sledding hill, musical instruments and similar). Below them the activities: swing, slide, rock, climb, balance, spin, bounce, exercise, dig, explore — worked out from the equipment. Five swings are one "swing"; parts of a climbing frame (platforms, ladders) are not counted
 
@@ -282,7 +282,7 @@ Print at **actual size / 100 %**, not "fit to page", and scan the QR code off th
 
 - No user accounts, no analytics, no cookies. A few settings are kept in your browser itself (for example whether mapping detail is on).
 - By default your browser only talks to the spieli site you opened. Search, the background map, photos and reviews are fetched by that server for you, so those services never see your address.
-- The exceptions: street-level photo thumbnails (and the viewer, once you open it) come from Panoramax directly, and a "Missing a playground?" hint goes to OpenStreetMap when you send it.
+- The exceptions: street-level photo thumbnails (and the photo or 360° viewer, once you open it) come from Panoramax directly, and a "Missing a playground?" hint goes to OpenStreetMap when you send it.
 - The server keeps no log of what you look at or search for.
 
 How and why: [Privacy by design](concepts/privacy.md). The full list of services: [External Services](reference/external-services.md).
