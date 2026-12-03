@@ -15,6 +15,8 @@ RAM is the whole stack (database, PostgREST, app, idle importer) while serving; 
 
 All 15 states plus the hub use about 2.6 GB of memory together while serving.
 
+Your own map costs almost nothing on top. The app container (nginx and the web UI) uses about 3 MiB per region while idle: 2.4–2.9 MiB in each of the 15 state stacks, about 42 MiB together (measured December 2026). So `data-node-ui` needs practically the same RAM as `data-node`. Its basemap and photo caches live on disk, not in memory.
+
 ## During an import
 
 An import is the memory peak, well above serving: for a single region, 2 GB RAM plus swap is enough in most cases, and 4 GB for the largest. That assumes the default database tuning values, which are meant for small hosts ([Configure the instance → RAM sizing](../ops/configure.md#ram-sizing)); a stack installed from an older release may still pass higher ones.
