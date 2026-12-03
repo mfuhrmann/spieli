@@ -27,7 +27,7 @@
     "tailwind-variants": "^4.0.2"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tailwindcss/postcss": "^4.3.5",
     "intl-messageformat": "^10.0.0",
     "tailwindcss": "^4.3.5",
