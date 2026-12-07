@@ -278,6 +278,8 @@ There is a poster for hanging up locally, at a kindergarten, a café or a playgr
 
 Print at **actual size / 100 %**, not "fit to page", and scan the QR code off the printout before hanging it up. (Changing or rebuilding it: [Build the Poster](contributing/poster.md).)
 
+There is also an info card the size of a business card, to hand out or leave lying around, in the same three languages: [`marketing/card/print/`](https://github.com/mfuhrmann/spieli/tree/main/marketing/card/print), `card-<lang>-a4.pdf`, ten cards on A4. Print it **double-sided, flipped on the long edge**, at actual size, and cut along the marks. (Changing it: [Build the Info Card](contributing/card.md).)
+
 ## Privacy
 
 - No user accounts, no analytics, no cookies. A few settings are kept in your browser itself (for example whether mapping detail is on).

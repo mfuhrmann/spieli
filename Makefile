@@ -189,6 +189,9 @@ basemap-assets: basemap-style basemap-outline basemap-fonts  ## Rebuild all base
 poster: require-python3  ## Render the printable poster to PDF and PNG (marketing/poster/print/)
 	python3 tools/build-poster.py
 
+card: require-python3  ## Render the printable info card to PDF and PNG (marketing/card/print/)
+	python3 tools/build-card.py
+
 shirt: require-python3  ## Render the shirt print uploads (marketing/shirt/); FRAME=1 adds mock-up frames
 	python3 tools/build-shirt.py $(if $(FRAME),--frame)
 

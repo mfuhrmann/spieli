@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>spieli card – ten on A4</title>
+<style>
+  /* Ten info cards (85 x 55 mm, landscape) on A4 portrait, laid out like the
+     OSM Fulda Motivkarten sheets: a 2 x 5 grid, centred, so front and back
+     meet when printed duplex, flipped on the long edge. A card turned over
+     sideways shows its back upright.
+     sheet.html?side=front|back&lang=de|en|sk
+
+     Cut marks outside the grid on both sides; light hairlines across the
+     whole sheet only on the front (a duplex offset would push them onto the
+     cards on the back). Cut with the front facing up. */
+  @page { size: A4; margin: 0; }
+  :root { --w: 85mm; --h: 55mm; --x0: 20mm; --y0: 11mm; }   /* (210 - 2*85)/2, (297 - 5*55)/2 */
+  * { margin: 0; padding: 0; }
+  html, body { width: 210mm; height: 297mm; overflow: hidden; background: #fff; }
+  body { position: relative; }
+  .slot { position: absolute; width: var(--w); height: var(--h); overflow: hidden; }
+  .slot iframe { position: absolute; left: 0; top: 0; width: 85mm; height: 55mm; border: 0; display: block; }
+  .guide { position: absolute; background: #aaa; }
+  .guide.v { top: 0; bottom: 0; width: 0.1mm; margin-left: -0.05mm; }
+  .guide.h { left: 0; right: 0; height: 0.1mm; margin-top: -0.05mm; }
+  .mark { position: absolute; background: #000; }
+  .mark.v { width: 0.15mm; height: 6mm; margin-left: -0.075mm; }
+  .mark.h { width: 6mm; height: 0.15mm; margin-top: -0.075mm; }
+</style>
+</head>
+<body>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const side = params.get('side') === 'back' ? 'back' : 'front';
+    document.body.dataset.side = side;
+    const W = 85, H = 55, X0 = 20, Y0 = 11, COLS = 2, ROWS = 5, GAP = 2, LEN = 6;
+    const add = (cls, style, child) => {
+      const el = document.createElement('div');
+      el.className = cls;
+      Object.assign(el.style, style);
+      if (child) el.append(child);
+      document.body.append(el);
+    };
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const f = document.createElement('iframe');
+        f.src = 'card.html' + location.search;
+        add('slot', { left: `${X0 + c * W}mm`, top: `${Y0 + r * H}mm` }, f);
+      }
+    }
+    for (let c = 0; c <= COLS; c++) {
+      const x = `${X0 + c * W}mm`;
+      if (side === 'front') add('guide v', { left: x });
+      add('mark v', { left: x, top: `${Y0 - GAP - LEN}mm` });
+      add('mark v', { left: x, top: `${Y0 + ROWS * H + GAP}mm` });
+    }
+    for (let r = 0; r <= ROWS; r++) {
+      const y = `${Y0 + r * H}mm`;
+      if (side === 'front') add('guide h', { top: y });
+      add('mark h', { top: y, left: `${X0 - GAP - LEN}mm` });
+      add('mark h', { top: y, left: `${X0 + COLS * W + GAP}mm` });
+    }
+  </script>
+</body>
+</html>
