@@ -261,7 +261,7 @@ CREATE INDEX IF NOT EXISTS idx_osm_point_natural ON planet_osm_point   ("natural
 
 -- =========================================================================
 -- playground_stats — materialized view pre-computing per-playground stats.
--- Rebuilt on every import / db-apply so get_playgrounds is a plain lookup.
+-- Rebuilt on every import / db-apply so the tier RPCs are plain lookups.
 --
 -- The rebuild is a build-then-swap, not a DROP followed by a CREATE. The
 -- build takes ~9 min on a Bundesland-sized region; with the DROP first, the
@@ -787,107 +787,12 @@ END
 $playground_stats_swap$;
 
 -- =========================================================================
--- 1. get_playgrounds(relation_id)
---    Returns all leisure=playground polygons inside the given OSM admin
---    relation as a GeoJSON FeatureCollection.
+-- get_playgrounds(relation_id) — removed (#1068). The region-scoped RPC was
+-- deprecated in v0.3.0 and only served as a 404 fallback for backends older
+-- than the tier RPCs; none are left. Dropped so an upgraded backend does not
+-- keep serving it from an earlier apply.
 -- =========================================================================
 DROP FUNCTION IF EXISTS api.get_playgrounds(bigint);
-
-CREATE OR REPLACE FUNCTION api.get_playgrounds(relation_id bigint DEFAULT ${OSM_RELATION_ID})
-RETURNS json
-LANGUAGE sql STABLE SECURITY DEFINER
-SET search_path = public, api
-AS $$
-  WITH region AS (
-    -- osm2pgsql stores relation IDs as negative numbers. Union all matching
-    -- rows: assembly can emit multiple polygon rows per relation when member
-    -- ways are clipped (e.g. by a narrow PBF extract), and picking one at
-    -- random yields inconsistent results.
-    SELECT ST_Union(way) AS way FROM planet_osm_polygon
-    WHERE osm_id = -relation_id
-  ),
-  playgrounds AS (
-    SELECT
-      p.osm_id,
-      CASE WHEN p.osm_id < 0 THEN 'R' ELSE 'W' END        AS osm_type,
-      MAX(p.name)                                          AS name,
-      MAX(p.leisure)                                       AS leisure,
-      MAX(p.operator)                                      AS operator,
-      MAX(p.access)                                        AS access,
-      MAX(p.surface)                                       AS surface,
-      SUM(ST_Area(ST_Transform(p.way, 4326)::geography))::int AS area,
-      (array_agg(p.tags ORDER BY ST_Area(p.way) DESC))[1] AS tags,
-      ST_Transform(ST_Union(p.way), 4326)                  AS geom
-    FROM planet_osm_polygon p
-    JOIN region r ON ST_Within(p.way, r.way)
-    WHERE p.leisure = 'playground'
-    GROUP BY p.osm_id
-    UNION ALL
-    SELECT
-      n.osm_id,
-      'N'::text                                            AS osm_type,
-      n.name,
-      n.leisure,
-      n.operator,
-      n.access,
-      n.surface,
-      0                                                    AS area,
-      n.tags,
-      ST_Buffer(ST_Transform(n.way, 4326)::geography, 5)::geometry AS geom
-    FROM planet_osm_point n
-    JOIN region r ON ST_Within(n.way, r.way)
-    WHERE n.leisure = 'playground'
-  )
-  SELECT json_build_object(
-    'type', 'FeatureCollection',
-    'features', COALESCE(
-      json_agg(
-        json_build_object(
-          'type', 'Feature',
-          'geometry', ST_AsGeoJSON(pl.geom)::json,
-          'properties', (
-            jsonb_build_object(
-              'osm_id',             abs(pl.osm_id),
-              'osm_type',           pl.osm_type,
-              'name',               pl.name,
-              'leisure',            pl.leisure,
-              'operator',           pl.operator,
-              'access',             pl.access,
-              'surface',            pl.surface,
-              'area',               pl.area,
-              'tree_count',         COALESCE(s.tree_count, 0),
-              'device_count',       COALESCE(s.device_count, 0),
-              'bench_count',        COALESCE(s.bench_count, 0),
-              'shelter_count',      COALESCE(s.shelter_count, 0),
-              'picnic_count',       COALESCE(s.picnic_count, 0),
-              'table_tennis_count', COALESCE(s.table_tennis_count, 0),
-              'has_soccer',         COALESCE(s.has_soccer, false),
-              'has_basketball',     COALESCE(s.has_basketball, false),
-              'is_water',           COALESCE(s.is_water, false),
-              'for_baby',           COALESCE(s.for_baby, false),
-              'for_toddler',        COALESCE(s.for_toddler, false),
-              'for_wheelchair',     COALESCE(s.for_wheelchair, false),
-              'wheelchair_play',    s.wheelchair_play,
-              'has_fence',          COALESCE(s.has_fence, false),
-              'has_dogs',           COALESCE(s.has_dogs, false),
-              'has_theme',          COALESCE(s.has_theme, false),
-              'has_shade',          s.has_shade,
-              'has_lit',            s.has_lit
-            ) || COALESCE(hstore_to_jsonb(pl.tags), '{}'::jsonb)
-          )
-        )
-      ),
-      '[]'::json
-    )
-  )
-  FROM playgrounds pl
-  LEFT JOIN public.playground_stats s ON s.osm_id = pl.osm_id AND s.osm_type = pl.osm_type;
-$$;
-
-GRANT EXECUTE ON FUNCTION api.get_playgrounds(bigint) TO web_anon;
-
-COMMENT ON FUNCTION api.get_playgrounds(bigint) IS
-  'DEPRECATED: use api.get_playgrounds_bbox. Scheduled for removal in the release after next.';
 
 -- =========================================================================
 -- 1a. get_playground_clusters(z, bbox)
@@ -1094,9 +999,8 @@ GRANT EXECUTE ON FUNCTION api.get_playground_centroids(float8, float8, float8, f
 
 -- =========================================================================
 -- 1c. get_playgrounds_bbox(bbox)
---     Bbox-scoped counterpart of get_playgrounds. Same response shape as the
---     region-scoped version so the polygon-tier client (zoom > clusterMaxZoom)
---     can reuse its existing feature parser. Uses ST_Intersects so
+--     Polygon tier (zoom > clusterMaxZoom): the playgrounds in a bbox as a
+--     GeoJSON FeatureCollection. Uses ST_Intersects so
 --     playgrounds touching the viewport edge are still returned.
 -- =========================================================================
 DROP FUNCTION IF EXISTS api.get_playgrounds_bbox(float8, float8, float8, float8);

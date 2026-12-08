@@ -3,7 +3,7 @@
 // `macroAggregate.test.js` covers the pure per-backend sum and ring
 // derivation. This covers what lives in the async, fanOut-coupled
 // `orchestrateMacroFilter`: accumulation across backends, the per-backend
-// bbox the cluster RPC is asked for, the can't-filter / 404 fallback, the
+// bbox the cluster RPC is asked for, the can't-filter fallback, the
 // abort guard — and P12, that leaving the polygon tier for macro after the
 // filters were cleared cannot paint the previous filter's rings.
 //
@@ -161,7 +161,7 @@ function reset() {
   orch.detach();
 }
 
-// ── 5. 404 → can't filter, sticky; 500 → can't filter, retried next run ─────
+// ── 5. 404 or 500 → can't filter, and asked again next run ─────────────────
 {
   reset();
   respond = (url) => url.startsWith(A.url) ? { status: 404, body: null } : { status: 500, body: null };
@@ -169,18 +169,17 @@ function reset() {
   await settle();
   assert.deepEqual([...get(macroCoverageStore).cantFilter].sort(), [A.url, B.url]);
   assert.equal(get(macroFilteredStore).size, 0);
-  // The 404 warns once (it makes the fallback sticky); the 500 is silent.
-  assert.equal(warnings.length, 1);
-  assert.match(warnings.splice(0)[0], new RegExp(`${A.url} returned 404`));
+  // Neither failure warns or makes the backend sticky: there is no legacy
+  // path to fall back to any more (#1068).
+  assert.equal(warnings.length, 0);
 
-  // Next run: the 404 peer is can't-filter from the start and not asked
-  // again (pre-tier backend); the 500 peer was a transient error and is.
+  // Next run: both peers are asked again and, now answering, filter.
   calls = [];
   respond = () => ({ status: 200, body: [{ count: 2, complete: 2, partial: 0, missing: 0 }] });
   orch.rerun();
   await settle();
-  assert.deepEqual(calls.map(u => u.origin), ['https://b.example']);
-  assert.deepEqual(get(macroCoverageStore), { answered: 1, total: 2, cantFilter: [A.url], settling: false });
+  assert.deepEqual(calls.map(u => u.origin).sort(), ['https://a.example', 'https://b.example']);
+  assert.deepEqual(get(macroCoverageStore), { answered: 2, total: 2, cantFilter: [], settling: false });
   assert.deepEqual(get(macroFilteredStore).get(B.url), { count: 2, complete: 2, partial: 0, missing: 0 });
   orch.detach();
 }

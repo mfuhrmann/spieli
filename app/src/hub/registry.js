@@ -2,10 +2,8 @@
 // (`get_meta`) on a 5-min poll, exposes the resulting `backends` readable
 // store.
 //
-// Note (P2 §3): the eager `get_playgrounds(relation_id)` fetch that this
-// module used to do at startup has moved to `hubOrchestrator.js`, which
-// fans out the per-tier RPCs (clusters / bbox-polygons) on every moveend.
-// The registry now only handles registry discovery + metadata.
+// Playground data is not fetched here: `hubOrchestrator.js` fans out the
+// per-tier RPCs (clusters / bbox-polygons) on every moveend.
 
 import { readable, writable, derived } from 'svelte/store';
 import { registryUrl, hubPollInterval } from '../lib/config.js';

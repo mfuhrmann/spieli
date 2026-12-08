@@ -277,13 +277,12 @@ Equipment and tree layers are driven by `overlayFeaturesStore` (written by Playg
 
 ### Zoom-tier orchestrator (`app/src/lib/tieredOrchestrator.js`)
 
-Standalone's data path is no longer a one-shot `fetchPlaygrounds` on mount. Instead `attachTieredOrchestrator(...)` wires a debounced (300 ms) `moveend` handler that:
+Standalone loads playgrounds through `attachTieredOrchestrator(...)`, which wires a debounced (300 ms) `moveend` handler that:
 
 1. Computes the active tier from `view.getZoom()` against `clusterMaxZoom`.
 2. Publishes the tier via `activeTierStore`.
 3. Aborts any in-flight request via `AbortController`.
 4. Fetches the tier's RPC (`fetchPlaygroundClusters` or `fetchPlaygroundsBbox`) and populates the corresponding source. Cluster buckets first go through `mergeOverlappingBuckets` (`lib/clusterMerge.js`, #941): the server's grid cell is about as wide as a marker, so neighbouring buckets are merged where their markers would overlap at the current resolution (counts summed, count-weighted position). The hub orchestrator runs the same merge over all backends' buckets — it replaced Supercluster.
-5. Falls back to the legacy `fetchPlaygrounds(relation_id)` once if a tier RPC 404s (backend skew during a deploy).
 
 Deeplinks at low zoom use the new `fetchPlaygroundByOsmId` (RPC `get_playground(osm_id)`) to hydrate the polygon source on demand without waiting for a polygon-tier moveend.
 
@@ -305,14 +304,13 @@ All PostgREST calls. Key functions:
 - `fetchPlaygroundEquipment(extentEPSG3857, osmId, baseUrl)` — equipment within a playground's bbox
 - `fetchStandaloneEquipment(extentEPSG3857, baseUrl)` — pitches + equipment NOT within any playground
 - `fetchTrees`, `fetchNearbyPOIs`, `fetchMeta`
-- `fetchPlaygrounds(baseUrl)` — region-scoped legacy fetcher; **deprecated**, logs a one-time console warning, will be removed in the release after next
 
 ### Database API (`importer/api.sql`)
 
 All PostgREST-exposed functions live in the `api` schema. See [`docs/reference/api.md`](docs/reference/api.md) for full request/response shapes.
 
 - `get_playground_clusters(z, bbox)` — pre-aggregated cluster buckets with `{count, complete, partial, missing}` (no `restricted` since #626)
-- `get_playgrounds_bbox(bbox)` — polygon tier; same response shape as the legacy `get_playgrounds`
+- `get_playgrounds_bbox(bbox)` — polygon tier; a GeoJSON FeatureCollection
 - `get_playground(osm_id)` — single-feature lookup for deeplink hydration
 - `get_playground_centroids(bbox)` — lightweight per-feature rows (federation-ready, client unused in P1)
 - `get_meta()` — federation discovery; returns `{relation_id, name, playground_count, complete, partial, missing, bbox}`
@@ -322,7 +320,6 @@ All PostgREST-exposed functions live in the `api` schema. See [`docs/reference/a
 - `get_trees(bbox)`, `get_pois(lat, lon, radius_m)`, `get_nearest_playgrounds(lat, lon)` (frontend no longer calls it, #949; kept so hubs on older releases keep working)
 - `get_legal(type)` — imprint / legal text fetched from the `legal_content` table
 - Helper (not an RPC, lives in `public`): `metres_to_3857(metres, lat)` — a ground distance in EPSG:3857 units. Every `ST_DWithin` on `way` with a metre value must go through it (#954); comparing metres to Web Mercator units directly shrinks the distance by cos(latitude)
-- `get_playgrounds(relation_id)` — **deprecated** region-scoped variant; SQL `COMMENT` flags it for removal
 
 The `playground_stats` materialised view is rebuilt with each `make db-apply` and carries the per-playground `completeness` (`'complete' | 'partial' | 'missing'`) plus its two inputs `has_equipment` / `has_info` and the separate `has_photo` signal — the rule mirrors `app/src/lib/completeness.js` exactly. The db-smoke workflow's "Assert JS/SQL rule parity" step guards the mirror: it reads `has_equipment` straight out of the live view definition and fails if it stops counting play infrastructure, starts counting street furniture again (#776), or if the classification CASE moves off `has_equipment AND has_info`. The job is path-filtered, so `app/src/lib/completeness.js` is listed as a trigger alongside `importer/api.sql`. The same job checks the second mirrored rule, `has_lit` (#1035): `public.lit_state()` against `litState()` in `pitchInfo.js`, both run over the one truth table `app/src/lib/litState.cases.json`.
 
