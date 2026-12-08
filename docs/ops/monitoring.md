@@ -42,6 +42,8 @@ scrape_configs:
     scrape_interval: 60s
 ```
 
+For a ready-made dashboard, import [`deploy/monitoring/grafana/dashboards/federation.json`](https://github.com/mfuhrmann/spieli/blob/main/deploy/monitoring/grafana/dashboards/federation.json) in Grafana (*Dashboards → New → Import*). It has no fixed data source: pick your Prometheus in the *Data source* selector at the top. Keep the job name `spieli_hub`, which every panel selects on. The panels are described under [Recipe 3](#recipe-3-bundled-prometheus-grafana-dashboard).
+
 Useful PromQL expressions:
 
 ```promql
@@ -97,6 +99,8 @@ Keep the job name `spieli_hub` when changing the target; every panel selects on 
 | get_meta latency | Probe round-trip from the hub server |
 | Import age, OSM data age | Time since the last import, and age of the OSM extract it imported |
 | Detailed share, mapping-detail bars, counts table, totals | Playgrounds per backend split into detailed / basic / no details yet |
+
+Two selectors sit at the top: *Data source* (any Prometheus that scrapes the hub) and *Backend* (one, several or all; narrows every per-backend panel and the headline counts — *Hub poll age* is the hub's own and ignores it).
 
 Every panel carries a description (the ⓘ next to its title) of what it shows and what an unusual value means; the data source and the mapping-detail rule are explained once, in the *About this dashboard* panel at the top.
 

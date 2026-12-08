@@ -7,6 +7,50 @@
   "to": "now"
  },
  "refresh": "1m",
+ "templating": {
+  "list": [
+   {
+    "name": "datasource",
+    "label": "Data source",
+    "type": "datasource",
+    "query": "prometheus",
+    "current": {},
+    "hide": 0,
+    "refresh": 1,
+    "options": []
+   },
+   {
+    "name": "backend",
+    "label": "Backend",
+    "type": "query",
+    "datasource": {
+     "type": "prometheus",
+     "uid": "${datasource}"
+    },
+    "definition": "label_values(spielplatz_backend_up{job=\"spieli_hub\"}, backend)",
+    "query": {
+     "query": "label_values(spielplatz_backend_up{job=\"spieli_hub\"}, backend)",
+     "refId": "backend"
+    },
+    "multi": true,
+    "includeAll": true,
+    "allValue": ".*",
+    "current": {
+     "selected": true,
+     "text": [
+      "All"
+     ],
+     "value": [
+      "$__all"
+     ]
+    },
+    "refresh": 2,
+    "sort": 1,
+    "hide": 0,
+    "options": []
+   }
+  ]
+ },
  "panels": [
   {
    "id": 14,
@@ -16,12 +60,12 @@
     "x": 0,
     "y": 0,
     "w": 24,
-    "h": 8
+    "h": 9
    },
    "description": "What the data is and how mapping detail is defined. Every other panel refers here.",
    "options": {
     "mode": "markdown",
-    "content": "**Source.** Everything here comes from one spieli hub's `/metrics`, written by `oci/app/poll-federation.sh`. The hub probes each backend's `get_meta` every 60 s from its own server (3 s timeout); Prometheus scrapes the hub every 60 s. A backend is one regional data node listed in the hub's `registry.json`.\n\n**Mapping detail** says how much of a playground is mapped in OpenStreetMap, not how good it is:\n\n- **Detailed** (`complete`): play equipment (any `playground=*` object, or a soccer/basketball/table-tennis pitch) **and** info (`opening_hours`, `surface` or a meaningful `access`).\n- **Basic** (`partial`): one of the two.\n- **No details yet** (`missing`): neither.\n\nBenches, shelters, picnic tables and photos do not count. The rule lives in `app/src/lib/completeness.js` (mirrored in `importer/api.sql`); see `docs/reference/completeness.md`.\n\nHover the ⓘ next to a panel title for what it shows and what an unusual value means."
+    "content": "**Source.** Everything here comes from one spieli hub's `/metrics`, written by `oci/app/poll-federation.sh`. The hub probes each backend's `get_meta` every 60 s from its own server (3 s timeout); Prometheus scrapes the hub every 60 s. A backend is one regional data node listed in the hub's `registry.json`.\n\n**Mapping detail** says how much of a playground is mapped in OpenStreetMap, not how good it is:\n\n- **Detailed** (`complete`): play equipment (any `playground=*` object, or a soccer/basketball/table-tennis pitch) **and** info (`opening_hours`, `surface` or a meaningful `access`).\n- **Basic** (`partial`): one of the two.\n- **No details yet** (`missing`): neither.\n\nBenches, shelters, picnic tables and photos do not count. The rule lives in `app/src/lib/completeness.js` (mirrored in `importer/api.sql`); see `docs/reference/completeness.md`.\n\nHover the ⓘ next to a panel title for what it shows and what an unusual value means.\n\n**Filters.** *Data source* picks the Prometheus that scrapes the hub (job `spieli_hub`); *Backend* narrows every per-backend panel and the headline counts to the backends chosen. *Hub poll age* is the hub's own and ignores it."
    }
   },
   {
@@ -30,11 +74,11 @@
    "type": "stat",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 8,
+    "y": 9,
     "w": 6,
     "h": 4
    },
@@ -43,9 +87,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum(spielplatz_backend_up{job=\"spieli_hub\"})",
+     "expr": "sum(spielplatz_backend_up{job=\"spieli_hub\", backend=~\"$backend\"})",
      "legendFormat": ""
     }
    ],
@@ -66,11 +110,11 @@
    "type": "stat",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 6,
-    "y": 8,
+    "y": 9,
     "w": 6,
     "h": 4
    },
@@ -79,9 +123,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "count(spielplatz_backend_up{job=\"spieli_hub\"} == 0) or vector(0)",
+     "expr": "count(spielplatz_backend_up{job=\"spieli_hub\", backend=~\"$backend\"} == 0) or vector(0)",
      "legendFormat": ""
     }
    ],
@@ -111,11 +155,11 @@
    "type": "stat",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 12,
-    "y": 8,
+    "y": 9,
     "w": 6,
     "h": 4
    },
@@ -124,9 +168,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum(spielplatz_backend_playgrounds_total{job=\"spieli_hub\"})",
+     "expr": "sum(spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"})",
      "legendFormat": ""
     }
    ],
@@ -147,11 +191,11 @@
    "type": "stat",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 18,
-    "y": 8,
+    "y": 9,
     "w": 6,
     "h": 4
    },
@@ -160,7 +204,7 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "expr": "time() - spielplatz_poll_generated_timestamp{job=\"spieli_hub\"}",
      "legendFormat": "{{job}}"
@@ -184,11 +228,11 @@
    "type": "state-timeline",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 12,
+    "y": 13,
     "w": 24,
     "h": 8
    },
@@ -197,9 +241,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "spielplatz_backend_up{job=\"spieli_hub\"}",
+     "expr": "spielplatz_backend_up{job=\"spieli_hub\", backend=~\"$backend\"}",
      "legendFormat": "{{backend}}"
     }
    ],
@@ -260,11 +304,11 @@
    "type": "timeseries",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 20,
+    "y": 21,
     "w": 8,
     "h": 8
    },
@@ -273,9 +317,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "spielplatz_backend_latency_seconds{job=\"spieli_hub\"} and on(backend) (spielplatz_backend_up{job=\"spieli_hub\"} == 1)",
+     "expr": "spielplatz_backend_latency_seconds{job=\"spieli_hub\", backend=~\"$backend\"} and on(backend) (spielplatz_backend_up{job=\"spieli_hub\", backend=~\"$backend\"} == 1)",
      "legendFormat": "{{backend}}"
     }
    ],
@@ -293,11 +337,11 @@
    "type": "timeseries",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 8,
-    "y": 20,
+    "y": 21,
     "w": 8,
     "h": 8
    },
@@ -306,9 +350,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "spielplatz_backend_data_age_seconds{job=\"spieli_hub\"}",
+     "expr": "spielplatz_backend_data_age_seconds{job=\"spieli_hub\", backend=~\"$backend\"}",
      "legendFormat": "{{backend}}"
     }
    ],
@@ -326,11 +370,11 @@
    "type": "bargauge",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 28,
+    "y": 29,
     "w": 12,
     "h": 10
    },
@@ -339,9 +383,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "spielplatz_backend_playgrounds_complete{job=\"spieli_hub\"} / on(backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\"} > 0)",
+     "expr": "spielplatz_backend_playgrounds_complete{job=\"spieli_hub\", backend=~\"$backend\"} / on(backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"} > 0)",
      "legendFormat": "{{backend}}"
     }
    ],
@@ -376,11 +420,11 @@
    "type": "state-timeline",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 12,
-    "y": 28,
+    "y": 29,
     "w": 12,
     "h": 10
    },
@@ -389,9 +433,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "spielplatz_backend_importing{job=\"spieli_hub\"}",
+     "expr": "spielplatz_backend_importing{job=\"spieli_hub\", backend=~\"$backend\"}",
      "legendFormat": "{{backend}}"
     }
    ],
@@ -452,11 +496,11 @@
    "title": "Playgrounds per backend by mapping detail",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 38,
+    "y": 39,
     "w": 24,
     "h": 16
    },
@@ -465,9 +509,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -476,9 +520,9 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -487,9 +531,9 @@
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -498,9 +542,9 @@
      "refId": "D",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_missing{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_missing{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -629,11 +673,11 @@
    "title": "Counts per backend",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 58,
+    "y": 59,
     "w": 24,
     "h": 14
    },
@@ -642,9 +686,9 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -653,9 +697,9 @@
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -664,9 +708,9 @@
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -675,9 +719,9 @@
      "refId": "D",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_missing{job=\"spieli_hub\"})",
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_missing{job=\"spieli_hub\", backend=~\"$backend\"})",
      "instant": true,
      "range": false,
      "format": "table"
@@ -686,23 +730,23 @@
      "refId": "E",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "instant": true,
      "range": false,
      "format": "table",
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\"}) / sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\"} > 0)"
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_complete{job=\"spieli_hub\", backend=~\"$backend\"}) / sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"} > 0)"
     },
     {
      "refId": "F",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "instant": true,
      "range": false,
      "format": "table",
-     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\"}) / sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\"} > 0)"
+     "expr": "sum by (backend) (spielplatz_backend_playgrounds_partial{job=\"spieli_hub\", backend=~\"$backend\"}) / sum by (backend) (spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"} > 0)"
     }
    ],
    "transformations": [
@@ -792,11 +836,11 @@
    "title": "All backends by mapping detail",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 0,
-    "y": 54,
+    "y": 55,
     "w": 24,
     "h": 4
    },
@@ -805,41 +849,41 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "legendFormat": "Total",
      "instant": true,
-     "expr": "sum(spielplatz_backend_playgrounds_total{job=\"spieli_hub\"})"
+     "expr": "sum(spielplatz_backend_playgrounds_total{job=\"spieli_hub\", backend=~\"$backend\"})"
     },
     {
      "refId": "B",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "legendFormat": "Detailed",
      "instant": true,
-     "expr": "sum(spielplatz_backend_playgrounds_complete{job=\"spieli_hub\"})"
+     "expr": "sum(spielplatz_backend_playgrounds_complete{job=\"spieli_hub\", backend=~\"$backend\"})"
     },
     {
      "refId": "C",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "legendFormat": "Basic",
      "instant": true,
-     "expr": "sum(spielplatz_backend_playgrounds_partial{job=\"spieli_hub\"})"
+     "expr": "sum(spielplatz_backend_playgrounds_partial{job=\"spieli_hub\", backend=~\"$backend\"})"
     },
     {
      "refId": "D",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "legendFormat": "No details yet",
      "instant": true,
-     "expr": "sum(spielplatz_backend_playgrounds_missing{job=\"spieli_hub\"})"
+     "expr": "sum(spielplatz_backend_playgrounds_missing{job=\"spieli_hub\", backend=~\"$backend\"})"
     }
    ],
    "options": {
@@ -916,11 +960,11 @@
    "title": "OSM data age",
    "datasource": {
     "type": "prometheus",
-    "uid": "prom"
+    "uid": "${datasource}"
    },
    "gridPos": {
     "x": 16,
-    "y": 20,
+    "y": 21,
     "w": 8,
     "h": 8
    },
@@ -929,10 +973,10 @@
      "refId": "A",
      "datasource": {
       "type": "prometheus",
-      "uid": "prom"
+      "uid": "${datasource}"
      },
      "legendFormat": "{{backend}}",
-     "expr": "spielplatz_backend_osm_data_age_seconds{job=\"spieli_hub\"}"
+     "expr": "spielplatz_backend_osm_data_age_seconds{job=\"spieli_hub\", backend=~\"$backend\"}"
     }
    ],
    "fieldConfig": {
