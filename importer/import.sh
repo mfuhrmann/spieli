@@ -80,9 +80,14 @@ for var in PG_MAX_PARALLEL_WORKERS PG_MAX_PARALLEL_WORKERS_PER_GATHER PG_MAX_PAR
 done
 for var in PG_MAINTENANCE_WORK_MEM PG_WORK_MEM; do
     eval "value=\${$var}"
+    # Only digits and a decimal point in front of the unit: the value also
+    # lands in osm2pgsql's PGOPTIONS, where a space would start another option.
     case "$value" in
-        *[0-9]kB|*[0-9]MB|*[0-9]GB|*[0-9]TB) ;;
-        *)
+        *kB|*MB|*GB|*TB) number="${value%??}" ;;
+        *) number='' ;;
+    esac
+    case "$number" in
+        ''|[!0-9]*|*[!0-9.]*)
             echo "[importer] $var must be a number followed by a unit (kB|MB|GB|TB) (got: '$value')" >&2
             exit 1
             ;;
@@ -566,6 +571,13 @@ run_import() (
     # schema half-built, so the record must not survive it.
     _forget_apply
     echo "[importer] Starting osm2pgsql import on $IMPORT_PBF..."
+    # The PG_* tuning reaches the server through api.sql's ALTER SYSTEM, which
+    # runs only *after* osm2pgsql — so on a fresh volume osm2pgsql's index
+    # builds and clustering would run on PostgreSQL's defaults (#1130). Pass
+    # the per-session values to osm2pgsql's own connections via libpq instead.
+    # max_parallel_workers is a server-wide cap and stays with ALTER SYSTEM.
+    # The values were validated at the top (digits and a unit only).
+    PGOPTIONS="-c maintenance_work_mem=${PG_MAINTENANCE_WORK_MEM} -c max_parallel_maintenance_workers=${PG_MAX_PARALLEL_MAINTENANCE_WORKERS} -c work_mem=${PG_WORK_MEM}" \
     osm2pgsql \
         --host     "$POSTGRES_HOST" \
         --port     "$POSTGRES_PORT" \
