@@ -4,69 +4,41 @@
 <meta charset="utf-8">
 <title>spieli poster – two on A4</title>
 <style>
-  /* Two posters side by side on A4 landscape, laid out like the OSM Fulda
-     Aushang sheets: each cut to 137 x 194 mm (the A5 ratio, as large as fits
-     with room for the marks), the two touching in the middle, cut marks
-     outside, light hairlines across the sheet. Five cuts per sheet.
+  /* Two posters on one A4 sheet, laid out like the OSM Fulda Aushang sheets:
+     each half of the sheet is exactly one A5 poster, white margin included,
+     so one cut across the middle (along the light grey line) gives two
+     finished A5 posters that fit A5 laminating pouches.
 
-     The paper margin is cut away, so a printer's unprintable edge does not
-     matter, and a printer that shrinks the page to ~97 % shrinks the marks
-     with it: both halves still come out the same size.
+     The page is A4 portrait with the posters turned on their side, not A4
+     landscape: a printer that interprets the PDF itself (the Brother inkjet
+     over IPP) did not turn a landscape page, and the sheet came out wrong.
+     A portrait page leaves the printer nothing to turn.
 
-     The poster is designed on A5 (148 x 210, its white margin included) and
-     scaled to the cell; the 0.4 mm it is taller than the A5 ratio is trimmed
-     evenly top and bottom. */
-  @page { size: A4 landscape; margin: 0; }
-  :root {
-    --w: 137mm; --h: 194mm;
-    --x0: calc((297mm - 2 * var(--w)) / 2);    /* 11.5 mm */
-    --y0: calc((210mm - var(--h)) / 2);        /* 8 mm */
-    --scale: calc(137 / 148);
-  }
+     The cut lies in the 12 mm white strip between the two posters (each
+     brings its own 6 mm margin), so a few millimetres off the line do no
+     harm, and neither does a printer that shrinks the page slightly. The
+     outer 6 mm margin also covers a printer's unprintable edge. */
+  @page { size: A4 portrait; margin: 0; }
   * { margin: 0; padding: 0; }
-  html, body { width: 297mm; height: 210mm; overflow: hidden; background: #fff; }
+  html, body { width: 210mm; height: 297mm; overflow: hidden; background: #fff; }
   body { position: relative; }
-  .cell { position: absolute; top: var(--y0); width: var(--w); height: var(--h); overflow: hidden; }
-  .cell iframe {
-    position: absolute; left: 0; top: calc((var(--h) - 210mm * var(--scale)) / 2);
-    width: 148mm; height: 210mm; border: 0; display: block;
-    transform: scale(var(--scale)); transform-origin: 0 0;
+  /* each poster is laid out upright (148.5 x 210) and turned a quarter
+     clockwise into its half of the page (210 x 148.5) */
+  iframe {
+    position: absolute; left: 0; width: 148.5mm; height: 210mm; border: 0; display: block;
+    transform-origin: 0 0; transform: translateX(210mm) rotate(90deg);
   }
-  /* hairlines across the whole sheet: visible on every piece, whatever the cutting order */
-  .guide { position: absolute; background: #aaa; }
-  .guide.v { top: 0; bottom: 0; width: 0.1mm; margin-left: -0.05mm; }
-  .guide.h { left: 0; right: 0; height: 0.1mm; margin-top: -0.05mm; }
-  /* black cut marks in the margin: 6 mm long, 2 mm from the posters */
-  .mark { position: absolute; background: #000; }
-  .mark.v { width: 0.15mm; height: 6mm; margin-left: -0.075mm; }
-  .mark.h { width: 6mm; height: 0.15mm; margin-top: -0.075mm; }
+  /* the one cut line: light grey, so a slightly-off cut leaves no dark edge */
+  .cut { position: absolute; left: 0; right: 0; top: 148.5mm; height: 0.1mm; margin-top: -0.05mm; background: #ccc; }
 </style>
 </head>
 <body>
-  <div class="cell" style="left: var(--x0)"><iframe></iframe></div>
-  <div class="cell" style="left: calc(var(--x0) + var(--w))"><iframe></iframe></div>
+  <iframe style="top: 0"></iframe>
+  <iframe style="top: 148.5mm"></iframe>
+  <div class="cut"></div>
   <script>
     // sheet.html?lang=en passes the language on to both posters.
     for (const f of document.querySelectorAll('iframe')) f.src = 'poster.html' + location.search;
-
-    // Cut lines: three vertical (left, middle, right), two horizontal (top, bottom).
-    const W = 137, H = 194, X0 = (297 - 2 * W) / 2, Y0 = (210 - H) / 2, GAP = 2, LEN = 6;
-    const add = (cls, style) => {
-      const el = document.createElement('div');
-      el.className = cls;
-      Object.assign(el.style, style);
-      document.body.append(el);
-    };
-    for (const x of [X0, X0 + W, X0 + 2 * W]) {
-      add('guide v', { left: `${x}mm` });
-      add('mark v', { left: `${x}mm`, top: `${Y0 - GAP - LEN}mm` });
-      add('mark v', { left: `${x}mm`, top: `${Y0 + H + GAP}mm` });
-    }
-    for (const y of [Y0, Y0 + H]) {
-      add('guide h', { top: `${y}mm` });
-      add('mark h', { top: `${y}mm`, left: `${X0 - GAP - LEN}mm` });
-      add('mark h', { top: `${y}mm`, left: `${X0 + 2 * W + GAP}mm` });
-    }
   </script>
 </body>
 </html>

@@ -273,7 +273,7 @@ These choices only apply while mapping detail is switched on. Switch it off and 
 There is a poster for hanging up locally, at a kindergarten, a café or a playground noticeboard: a pixel-art scene and a QR code to [spieli.eu](https://spieli.eu), in German, English and Slovak. The print-ready files are in the repository under [`marketing/poster/print/`](https://github.com/mfuhrmann/spieli/tree/main/marketing/poster/print):
 
 - `poster-<lang>-a4.pdf` — one poster on an A4 page
-- `poster-<lang>-2up-a4.pdf` — two posters on A4 landscape with cut marks, for handing out
+- `poster-<lang>-2up-a4.pdf` — two A5 posters on one A4 sheet, for handing out: cut once across the middle (light grey line)
 - `poster-<lang>.png` — for use online
 
 Print at **actual size / 100 %**, not "fit to page", and scan the QR code off the printout before hanging it up. (Changing or rebuilding it: [Build the Poster](contributing/poster.md).)
