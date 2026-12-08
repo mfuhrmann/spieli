@@ -49,7 +49,6 @@ spieli/                            ← Monorepo root
 │       │   ├── overlayLayer.js    ← Equipment + tree arrays (PlaygroundPanel → Map bridge)
 │       │   ├── playgroundSource.js ← Shared OL VectorSource reference (Map → other widgets)
 │       │   ├── map.js             ← OL Map instance reference
-│       │   └── hubLoading.js      ← Hub fan-out load progress {loaded, total, settling}
 │       │
 │       ├── components/            ← Shared Svelte UI components
 │       │   ├── Map.svelte         ★ OL map, all layers, click/hover handlers
