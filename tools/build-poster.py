@@ -5,9 +5,9 @@ For every language the template knows, writes three files to
 marketing/poster/print/ (committed, so people can print without building):
 
   poster-<lang>-a4.pdf       one poster filling an A4 page (a4.html)
-  poster-<lang>-2up-a4.pdf   two posters on A4 landscape, each cut to
-                             137 x 194 mm, with cut marks (sheet.html; same
-                             layout as the OSM Fulda Aushang sheets)
+  poster-<lang>-2up-a4.pdf   two A5 posters on A4 portrait, turned on their
+                             side, one cut across the middle (sheet.html;
+                             same layout as the OSM Fulda Aushang sheets)
   poster-<lang>.png          the poster on its own, 150 dpi on A4, for use
                              online (rendered from the A4 PDF)
 

@@ -10,7 +10,7 @@ Per language, `make poster` writes three files:
 
 | File | What it is |
 |---|---|
-| `poster-<lang>-2up-a4.pdf` | Two posters on A4 landscape, for handing out. Laid out like the OSM Fulda Aushang sheets: each poster is cut to 137 × 194 mm (the A5 ratio, as large as fits with room for the marks), the two touch in the middle, cut marks sit outside, light hairlines run across the sheet — five cuts. The paper margin is cut away, so a printer's unprintable edge does not matter, and a printer that shrinks the page to about 97 % shrinks the marks with it (`sheet.html`). |
+| `poster-<lang>-2up-a4.pdf` | Two posters on one A4 sheet, for handing out. Laid out like the OSM Fulda Aushang sheets: each half of the sheet is one full A5 poster with its white margin, so a single cut across the middle (light grey line) gives two A5 posters that fit A5 laminating pouches. The cut lies in the 12 mm white strip between the posters, so a few millimetres off the line do no harm, and the outer margin covers a printer's unprintable edge. The page is A4 *portrait* with the posters turned on their side: a printer that interprets PDF itself (the Brother inkjet over IPP) did not turn a landscape page, so the sheet leaves it nothing to turn (`sheet.html`). |
 | `poster-<lang>-a4.pdf` | One poster filling an A4 page (`a4.html`; A4 and A5 share their ratio, so the design is only scaled). |
 | `poster-<lang>.png` | The poster on its own, 150 dpi on A4, for use online. Rendered from the A4 PDF. |
 
