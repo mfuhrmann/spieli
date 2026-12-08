@@ -1,6 +1,6 @@
 // Tiered playground delivery — orchestrator picks the right RPC per zoom,
-// and the legacy fetcher emits a one-time deprecation warning when the
-// tier RPC 404s on an older backend.
+// and a tier RPC that 404s no longer falls back to the removed
+// get_playgrounds (#1068).
 //
 // `injectApiConfig` defaults to `clusterMaxZoom: 0` (polygon-only) so the
 // other suites stay isolated from cluster-tier orchestration. These tests
@@ -43,33 +43,26 @@ test.describe('Tiered delivery', () => {
     await expect(page.locator('canvas')).toBeVisible();
   });
 
-  test('legacy fetchPlaygrounds emits a one-time deprecation warning', async ({ page }) => {
+  test('a 404 from the tier RPC does not fall back to get_playgrounds', async ({ page }) => {
     await injectApiConfig(page, { clusterMaxZoom: 13, mapZoom: 12 });
-    // Apply the default 200 stubs first; the cluster-tier 404 override
-    // below is registered last so Playwright (which processes the
-    // most-recently-registered handler first) routes the cluster URL to
-    // the 404 path, forcing the orchestrator into legacy fallback.
+    // Default 200 stubs first; the cluster-tier 404 override is registered
+    // last, so Playwright (most recent handler first) routes it to the 404.
     await stubApiRoutes(page);
     await page.route('**/rpc/get_playground_clusters**', route =>
       route.fulfill({ status: 404, contentType: 'application/json', body: '{}' })
     );
 
-    const deprecationLogs = [];
-    page.on('console', msg => {
-      if (msg.type() === 'warning' && msg.text().includes('fetchPlaygrounds is deprecated')) {
-        deprecationLogs.push(msg.text());
-      }
+    const legacyRequests = [];
+    page.on('request', req => {
+      if (/\/rpc\/get_playgrounds(\?|$)/.test(req.url())) legacyRequests.push(req.url());
     });
 
+    const clusterResp = page.waitForResponse(/\/rpc\/get_playground_clusters/);
     await page.goto('/');
-    // Wait deterministically for the warning to surface — the orchestrator
-    // debounces moveend by 300 ms and the legacy fallback adds one fetch
-    // round-trip, but on a slow runner that can drift past a fixed
-    // sleep. Polling with a generous deadline avoids the flake.
-    await expect.poll(
-      () => deprecationLogs.length,
-      { timeout: 8000, message: 'expected the deprecation warning to fire after the cluster RPC 404s' },
-    ).toBeGreaterThanOrEqual(1);
-    expect(deprecationLogs.length).toBe(1);
+    await clusterResp;
+    // The removed fallback fired one round-trip after the 404; give a slow
+    // runner well over that before asserting it stayed away.
+    await page.waitForTimeout(1500);
+    expect(legacyRequests).toEqual([]);
   });
 });
