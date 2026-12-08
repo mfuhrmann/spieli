@@ -17,7 +17,6 @@ PostgREST exposes the functions of the `api` schema as endpoints under `/api/rpc
 | [`get_trees`](#get_treesbbox) | PlaygroundPanel tree layer | natural=tree nodes and natural=tree_row lines |
 | [`get_meta`](#get_meta) | Hub federation discovery | instance metadata + import freshness |
 | [`get_nearest_playgrounds`](#get_nearest_playgroundslat-lon) | Not used by the frontend since #949 | ordered by distance |
-| [`get_playgrounds` (deprecated)](#deprecated-get_playgroundsrelation_id) | Legacy fallback | region-scoped, deprecated |
 
 ## Two-tier client contract
 
@@ -94,7 +93,7 @@ curl 'https://example.com/api/rpc/get_playground_clusters?z=12&min_lon=9&min_lat
 
 ## `get_playgrounds_bbox(bbox)`
 
-Polygon-tier RPC. Returns the same `FeatureCollection` shape as the legacy region-scoped `get_playgrounds(relation_id)`, but restricted to playgrounds whose geometry intersects the bbox (so polygons straddling the viewport edge are returned in full).
+Polygon-tier RPC. Returns a GeoJSON `FeatureCollection` of the playgrounds whose geometry intersects the bbox (so polygons straddling the viewport edge are returned in full).
 
 **Parameters**
 
@@ -190,11 +189,11 @@ spieli's own frontend does not call it: the server-bucketed cluster tier covers 
 
 > Note: the `filter_attrs` object includes `has_fence`, `has_dogs`, `has_theme`, `has_shade` and `has_lit` for the playground filters. `has_shade` and `has_lit` are nullable — `has_shade` is `true` when `shade=yes`, `false` when `shade=no`; `has_lit` is `true` for a recognised lighting value (`yes`, `24/7`, `automatic`, `limited`, `interval`, times), `false` for `no` / `disused`; each is `null` when untagged (`has_lit` also when the value is not recognised).
 
-## Deprecated: `get_playgrounds(relation_id)`
+## Removed: `get_playgrounds(relation_id)`
 
-The pre-tiered region-scoped RPC, deprecated since v0.3.0. It stays as the fallback a client or hub uses when a backend answers a tier RPC with 404, and for external consumers. Marked DEPRECATED via SQL `COMMENT`; the client `fetchPlaygrounds` logs a one-time console warning. No release for its removal is set.
+The pre-tiered region-scoped RPC, deprecated since v0.3.0, is removed (#1068); `api.sql` drops it. A client or hub no longer falls back to it when a tier RPC answers 404 — the backend is then treated like any other failing one.
 
-Migration: replace any caller with `fetchPlaygroundsBbox(extent, baseUrl)` driven by viewport extent.
+Migration: call `get_playgrounds_bbox` with the region's bbox (from `get_meta`) or the viewport extent.
 
 ## `get_equipment(bbox)`
 

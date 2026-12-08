@@ -45,9 +45,9 @@ export async function injectApiConfig(page, overrides = {}) {
 }
 
 /**
- * Stub the PostgREST endpoints used by the standalone app. Both the legacy
- * `get_playgrounds` and the new tiered RPCs are stubbed so tests run
- * cleanly regardless of which tier the orchestrator activates.
+ * Stub the PostgREST endpoints used by the standalone app. Both tier RPCs
+ * are stubbed so tests run cleanly regardless of which tier the
+ * orchestrator activates.
  *
  * `clusters` defaults to one bucket covering every fixture playground; tests
  * exercising cluster-tier rendering can pass their own array.
@@ -69,9 +69,7 @@ export async function stubApiRoutes(page, playgrounds = fixture, clusters = null
       }]);
 
   await page.route('**/rpc/get_playgrounds**', route => {
-    // Both legacy `get_playgrounds(relation_id)` and bbox-scoped
-    // `get_playgrounds_bbox(...)` return the same FeatureCollection shape;
-    // the same fixture works for both — Playwright's URL glob matches both.
+    // `get_playgrounds_bbox(...)`, matched by the glob.
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(playgrounds) });
   });
   await page.route('**/rpc/get_playground_clusters**', route =>

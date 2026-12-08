@@ -16,9 +16,8 @@ A data-node joins a hub by answering these RPCs under its public `/api/`, with C
 | `get_standalone_equipment` | The *Sports pitches (outside playgrounds)* layer |
 | `get_pitch` | Restoring a pitch deep link (`#<slug>/P<id>`); a backend without it answers 404 and is skipped |
 | `get_legal` | The region's legal text, when it has `has_legal` but no legal URLs |
-| `get_playgrounds` | **Deprecated** fallback: used once per backend and session if a tier RPC answers 404, with a one-time warning |
 
-Backends older than the tiered API (before v0.4.9) still join: the cluster tier skips them rather than fetching the whole region through the legacy RPC only to discard it, and the macro view marks them (see [Ring states](#ring-states)).
+A backend that answers a tier RPC with an error (a 404 included) shows no playgrounds at that tier until it answers again; there is no region-wide fallback any more (#1068). With a filter active, the macro view marks it *unfiltered* (see [Ring states](#ring-states)).
 
 ## Hub UI
 

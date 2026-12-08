@@ -65,7 +65,7 @@ export function serverFilterFingerprint(filters) {
 
 /**
  * Returns true if the feature properties satisfy all active filters.
- * Property names match what get_playgrounds returns.
+ * Property names match what get_playgrounds_bbox returns.
  * @param {Object} props - OL feature properties
  * @param {Object} filters - current filterStore value
  */

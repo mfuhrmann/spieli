@@ -8,8 +8,6 @@
 //   zoom >  clusterMaxZoom → get_playgrounds_bbox   (existing polygon style)
 //
 // Cancels any in-flight request from a superseded moveend via AbortController.
-// On tier-RPC 404 (backend older than this change) logs a one-time warning
-// and falls back to the legacy region-scoped get_playgrounds.
 
 import Feature from 'ol/Feature.js';
 import Point from 'ol/geom/Point.js';
@@ -20,7 +18,6 @@ import { mergeOverlappingBuckets } from './clusterMerge.js';
 import {
   fetchPlaygroundClusters,
   fetchPlaygroundsBbox,
-  fetchPlaygrounds,
 } from './api.js';
 import { clusterMaxZoom } from './config.js';
 import { activeTierStore } from '../stores/tier.js';
@@ -53,13 +50,12 @@ export function attachTieredOrchestrator({
   getFilters = () => null,
 }) {
   let abort = null;
-  let useLegacy = false; // sticky: once a tier RPC 404s, route to legacy for the rest of the session
 
   async function orchestrate() {
     const view = map.getView();
     const zoom = view.getZoom();
     if (!Number.isFinite(zoom)) return;
-    const tier = useLegacy ? 'polygon' : tierForZoom(zoom);
+    const tier = tierForZoom(zoom);
     activeTierStore.set(tier);
 
     if (abort) abort.abort();
@@ -70,11 +66,7 @@ export function attachTieredOrchestrator({
     const filters = getFilters();
 
     try {
-      if (useLegacy) {
-        const geojson = await fetchPlaygrounds(baseUrl);
-        if (signal.aborted) return;
-        fillPolygonSource(polygonSource, geojson);
-      } else if (tier === 'cluster') {
+      if (tier === 'cluster') {
         const buckets = await fetchPlaygroundClusters(Math.floor(zoom), extent3857, baseUrl, signal, filters);
         if (signal.aborted) return;
         fillClusterSource(clusterSource, buckets, view.getResolution());
@@ -85,19 +77,6 @@ export function attachTieredOrchestrator({
       }
     } catch (err) {
       if (err.name === 'AbortError') return;
-      if (isNotFound(err) && !useLegacy) {
-        useLegacy = true;
-        console.warn(`[tier] ${tier} RPC returned 404 — backend does not support tiered delivery; switching to legacy get_playgrounds for the rest of the session`);
-        try {
-          const geojson = await fetchPlaygrounds(baseUrl);
-          if (signal.aborted) return;
-          fillPolygonSource(polygonSource, geojson);
-          activeTierStore.set('polygon');
-        } catch (fallbackErr) {
-          console.error('[tier] legacy fallback failed:', fallbackErr);
-        }
-        return;
-      }
       console.warn(`[tier] ${tier} fetch failed:`, err);
     }
   }
@@ -117,10 +96,6 @@ export function attachTieredOrchestrator({
       orchestrate();
     },
   };
-}
-
-function isNotFound(err) {
-  return typeof err?.message === 'string' && /\b404\b/.test(err.message);
 }
 
 // Buckets are merged where their markers would overlap at the current

@@ -112,10 +112,10 @@ make test
 
 ## Handling deprecations
 
-The codebase currently has one deprecated API: `fetchPlaygrounds` (region-scoped, replaced by `fetchPlaygroundsBbox`).
+The codebase currently has no deprecated API (the last one, `get_playgrounds` / `fetchPlaygrounds`, was removed in #1068).
 
 Deprecation process:
-1. Add a `console.warn` in the deprecated function (already done)
+1. Add a `console.warn` in the deprecated function
 2. Add a `COMMENT ON FUNCTION` in `api.sql` flagging it for removal
 3. Document the planned removal version in the function's JSDoc `@deprecated` tag
 4. Remove in the release **after** next (one release grace period)

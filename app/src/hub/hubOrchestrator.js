@@ -34,7 +34,6 @@ import {
   fetchPlaygroundClusters,
   backendIgnoresHidePrivate,
   fetchPlaygroundsBbox,
-  fetchPlaygrounds,
 } from '../lib/api.js';
 import { clusterMaxZoom, macroMaxZoom } from '../lib/config.js';
 import { activeTierStore } from '../stores/tier.js';
@@ -77,12 +76,6 @@ export function attachHubOrchestrator({
 }) {
   let abort = null;
   let allBackends = [];
-  // Sticky per-backend legacy fallback. When a backend's tier RPC 404s once,
-  // every subsequent fan-out for that backend uses fetchPlaygrounds (region-
-  // scoped, P1 deprecated) instead, with a one-time warning. Keeps the hub
-  // serviceable when one peer is on a pre-tier release.
-  const backendUseLegacy = new Set();
-  const backendLegacyWarned = new Set();
   // Per-backend "malformed cluster bucket" warning de-dup. A backend returning
   // a bucket with non-finite lon/lat would otherwise place a feature at
   // [NaN, NaN] (projects to ~0,0); we drop
@@ -182,7 +175,7 @@ export function attachHubOrchestrator({
       const accumulated = [];
       const resolution = view.getResolution();
       await fanOut({
-        fetcher: (url, sig) => clusterFetcherFor(url)(z, extent3857, url, sig, filters),
+        fetcher: (url, sig) => fetchPlaygroundClusters(z, extent3857, url, sig, filters),
         backends: selected,
         signal,
         onResult: (entry) => {
@@ -211,15 +204,13 @@ export function attachHubOrchestrator({
             const merged = mergeOverlappingBuckets(accumulated, resolution);
             clusterSource.clear();
             clusterSource.addFeatures(merged.map(bucketToOlFeature));
-          } else if (!entry.ok && isNotFound(entry.error)) {
-            markBackendLegacy(entry.backendUrl);
           }
         },
       });
     } else {
       // polygon tier
       await fanOut({
-        fetcher: (url, sig) => polygonFetcherFor(url)(extent3857, url, sig),
+        fetcher: (url, sig) => fetchPlaygroundsBbox(extent3857, url, sig),
         backends: selected,
         signal,
         onResult: (entry) => {
@@ -240,8 +231,6 @@ export function attachHubOrchestrator({
             const { toAdd, toRemove } = applyDedup(features, polyByOsmId);
             polygonSource.removeFeatures(toRemove);
             polygonSource.addFeatures(toAdd);
-          } else if (isNotFound(entry.error)) {
-            markBackendLegacy(entry.backendUrl);
           }
         },
       });
@@ -258,7 +247,7 @@ export function attachHubOrchestrator({
   // `macroMaxZoom` (the coarsest tier) to minimise bucket payload, since the
   // per-cell detail is discarded by the sum. Results are published progressively
   // on `macroFilteredStore`; MacroView overrides each ring as its entry
-  // settles. A pre-tier peer that 404s keeps its cached-meta ring.
+  // settles. A peer that fails keeps its cached-meta ring.
   async function orchestrateMacroFilter(signal) {
     const filters = getFilters();
     if (!filters || !hasActiveFilters(filters)) {
@@ -269,8 +258,7 @@ export function attachHubOrchestrator({
 
     // Macro viewport is global, so every healthy backend is in scope (offline
     // peers carry their own offline ring and are excluded from coverage). A
-    // backend can only be filtered if it has a bbox and hasn't 404'd the
-    // cluster RPC; the rest are "can't filter" — they keep a distinct ring and
+    // backend can only be filtered if it has a bbox; the rest are "can't filter" — they keep a distinct ring and
     // count against coverage, so the country view never reads as fully filtered
     // when it isn't (#688).
     const inScope = filterHealthy(allBackends);
@@ -279,7 +267,7 @@ export function attachHubOrchestrator({
     // would answer with unfiltered counts, so it cannot apply that filter.
     const ignoresFilter = (url) => filters.hidePrivate && backendIgnoresHidePrivate(url);
     const selectedUrls = new Set(
-      inScope.filter(b => Array.isArray(b.bbox) && !backendUseLegacy.has(b.url) && !ignoresFilter(b.url))
+      inScope.filter(b => Array.isArray(b.bbox) && !ignoresFilter(b.url))
         .map(b => b.url),
     );
     const selected   = inScope.filter(b => selectedUrls.has(b.url));
@@ -322,8 +310,7 @@ export function attachHubOrchestrator({
           // silently dropped a filter it does not know, means this backend
           // couldn't apply the filter → flag it can't-filter so its ring is
           // marked "unfiltered" rather than silently shown as a normal filtered
-          // ring. Only a 404 makes the legacy fallback sticky for the session.
-          if (!entry.ok && isNotFound(entry.error)) markBackendLegacy(entry.backendUrl);
+          // ring.
           cantFilter.add(entry.backendUrl);
         }
         publishCoverage(true);
@@ -334,37 +321,6 @@ export function attachHubOrchestrator({
     // partial coverage. Skip if a newer orchestrate() aborted us — its own
     // run owns the store now.
     if (!signal.aborted) publishCoverage(false);
-  }
-
-  // Pick the per-backend cluster fetcher. If we've previously seen a 404
-  // from this backend's tier RPC, return [] without dispatching any fetch
-  // — the legacy `get_playgrounds(relation_id)` RPC doesn't bucket, and
-  // downloading every polygon in the region just to discard them at the
-  // cluster tier wastes bandwidth without any visible benefit. The user
-  // sees a temporary hole over that backend until they zoom past
-  // `clusterMaxZoom`, where the polygon tier will use the legacy fetch.
-  function clusterFetcherFor(url) {
-    if (backendUseLegacy.has(url)) {
-      return async () => [];
-    }
-    return fetchPlaygroundClusters;
-  }
-
-  function polygonFetcherFor(url) {
-    if (backendUseLegacy.has(url)) {
-      return async (_extent, baseUrl, signal) => {
-        return fetchPlaygrounds(baseUrl, signal);
-      };
-    }
-    return fetchPlaygroundsBbox;
-  }
-
-  function markBackendLegacy(url) {
-    backendUseLegacy.add(url);
-    if (!backendLegacyWarned.has(url)) {
-      backendLegacyWarned.add(url);
-      console.warn(`[hub-tier] backend ${url} returned 404 on a tier RPC — falling back to legacy get_playgrounds for the rest of the session`);
-    }
   }
 
   map.on('moveend', debounced);
@@ -383,15 +339,6 @@ export function attachHubOrchestrator({
       orchestrate();
     },
   };
-}
-
-// Matches the exact format thrown by api.js fetchers: `<rpc> failed: 404`.
-// Anchored on the trailing `failed: 404` so a transient error whose message
-// happens to mention "404" elsewhere (URL fragment, payload echo) cannot
-// permanently degrade a backend to the legacy fallback for the rest of the
-// session.
-function isNotFound(err) {
-  return typeof err?.message === 'string' && /failed: 404$/.test(err.message);
 }
 
 // A server cluster bucket as a merge input in EPSG:3857. All count fields are
@@ -426,8 +373,6 @@ function bucketToOlFeature(b) {
 }
 
 function parsePolygonFeatures(geojson, backendUrl, backend) {
-  // Legacy fetchPlaygrounds also returns a FeatureCollection — same
-  // parsing path works for both bbox-scoped and legacy responses.
   if (!geojson || !geojson.features) return [];
   const features = geojsonFormat.readFeatures(geojson, {
     dataProjection:    'EPSG:4326',
