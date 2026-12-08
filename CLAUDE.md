@@ -102,7 +102,7 @@ Browser ──► nginx ──► Vite-built static assets (app/dist/)
 - **PostgREST**: auto-generates REST API from the `api` schema. All DB functions are in `importer/api.sql`.
 - **nginx** (`oci/app/`): serves the build, proxies `/api/`, writes `app/public/config.js` at startup from env vars
 - **osm2pgsql**: imports OSM PBF data in default pgsql mode (`--slim --drop --hstore`); creates `planet_osm_*` tables; schema bootstrap in `db/init.sql`
-- **osmium-tool**: bbox clip + tag filter before osm2pgsql (reduces ~300 MB → ~5 MB per region)
+- **osmium-tool**: bbox clip + tag filter before osm2pgsql (reduces ~300 MB → ~5 MB per region). The clip is `--strategy=simple` on a padded box, and the importer deletes the outer 0.05° again after osm2pgsql, where `simple` truncates objects (#1129): same data as `smart` for everything spieli reads, at about 2.2 instead of 4 GB RAM
 
 ## App modes
 

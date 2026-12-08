@@ -7,7 +7,7 @@ This guide explains how OSM data flows from a Geofabrik PBF extract into the Pos
 ```
 Geofabrik PBF (~300 MB state extract)
         │
-        ▼  osmium extract (bbox clip — Nominatim lookup or OSM_BBOX override)
+        ▼  osmium extract --strategy=simple (padded bbox — Nominatim lookup or OSM_BBOX override)
 Bbox-clipped PBF (~5–20 MB)
         │
         ▼  osmium tags-filter
@@ -20,6 +20,8 @@ Tag-filtered PBF (~1–5 MB)
         │   planet_osm_point    — OSM nodes
         │   planet_osm_line     — open ways (fences, boundary segments)
         │   planet_osm_polygon  — closed ways and relations as polygons
+        │
+        ▼  trim: delete objects in the outer 0.05° of the bbox
         │
         ▼  api.sql applied by import.sh
         │   ALTER SYSTEM (pg tuning)
@@ -63,6 +65,16 @@ Two distinct cases:
 4. Run `make import` to load the data. Use `make db-apply` for subsequent SQL-only iterations.
 
 > **Testing**: there are no SQL unit tests. Verify changes with a real import (`make import`) against a region that has the relevant data, then check the feature appears correctly in the UI.
+
+## Bbox clip
+
+The first osmium step cuts the region's bounding box out of the state extract: looked up from Nominatim by `OSM_RELATION_ID`, or `OSM_BBOX`, padded on every side by `OSM_BBOX_PADDING` (default 0.20°, at least 0.10°). It is skipped when the source PBF is smaller than `OSM_PREFILTER_MIN_MB`, or when the Nominatim lookup fails; then the whole file is imported.
+
+The cut uses `--strategy=simple`, which keeps exactly the nodes inside the box. A way or multipolygon crossing the edge therefore comes out truncated, or osm2pgsql drops it when its geometry is no longer valid. `--strategy=smart` would complete those objects, but it needs about 4 GB of RAM on x86-64, for any region, against about 2.2 GB for `simple` (#1129): osmium tracks the IDs it keeps in tables over the whole OSM ID range, which the objects of any region are spread across.
+
+So after osm2pgsql the importer deletes every object that does not lie wholly inside the box shrunk by 0.05° again. A truncated object had nodes beyond the edge, so it is always within that strip. The region's own boundary is never deleted. What remains is the same as with `smart` for everything spieli reads: on Landkreis Fulda all 389 playgrounds of the region came through with the same geometry, even with the minimum padding; only foreign administrative boundaries, rivers and similar unused objects differ.
+
+The padding is what keeps the region whole: below 0.10° the deleted strip would reach objects at the region's own boundary, so a smaller value is raised with a warning. The cut extract is cached next to the box and strategy it was made with (`*.pbf.extract`), so changing the padding re-cuts it on the next import.
 
 ## The tag filter (`importer/import.sh`)
 

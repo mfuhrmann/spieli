@@ -23,7 +23,7 @@ Choose `data-node-ui` if you want a map you can point people to locally under it
 
 ## Server requirements
 
-A small VPS is enough. A city-sized region uses about 100 MB of memory while serving and a large state up to about 550 MB; an import needs more, about 2 GB plus swap for a single region. Disk needs range from 0.2 GB for a city to about 4 GB for a large state, plus room for the import. Measured figures per region, and what to watch during an import: [Sizing](../reference/sizing.md).
+A small VPS is enough. A city-sized region uses about 100 MB of memory while serving and a large state up to about 550 MB; an import needs more: plan 4 GB of RAM, whatever the size of the region, because cutting the region out of the OpenStreetMap extract alone needs about 2.2 GB. Disk needs range from 0.2 GB for a city to about 4 GB for a large state, plus room for the import. Measured figures per region, and what to watch during an import: [Sizing](../reference/sizing.md).
 
 Once it runs, there is little to do: keep the server's operating system up to date and read the [release notes](https://github.com/mfuhrmann/spieli/releases) now and then. If a release needs more than pulling the new images, its notes say so (see also [Upgrading](../ops/upgrade.md)).
 

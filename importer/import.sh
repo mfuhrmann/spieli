@@ -6,8 +6,10 @@
 #   PBF_URL                Geofabrik .osm.pbf download URL
 #                          Default: Hessen extract (≈ 300 MB, covers Fulda)
 #   OSM_RELATION_ID        OSM relation ID of the target region (used for Nominatim bbox lookup)
-#   OSM_BBOX               Optional bbox override: west,south,east,north (skips Nominatim)
-#   OSM_BBOX_PADDING       Degrees to pad bbox on each side (default: 0.15 ≈ 15 km)
+#   OSM_BBOX               Optional bbox override: west,south,east,north (skips Nominatim).
+#                          Padded like the Nominatim bbox.
+#   OSM_BBOX_PADDING       Degrees to pad the bbox on each side (default: 0.20, at least 0.10).
+#                          The outer 0.05° are cut off again after osm2pgsql (#1129).
 #   OSM_PREFILTER_MIN_MB   Skip bbox pre-filter if source PBF is smaller than this (default: 20)
 #   POSTGRES_HOST          Default: db
 #   POSTGRES_PORT          Default: 5432
@@ -44,7 +46,12 @@ PBF_FILE="/data/$(basename "$PBF_URL")"
 PBF_BASENAME=$(basename "$PBF_FILE" .pbf)
 
 OSM_BBOX="${OSM_BBOX:-}"
-OSM_BBOX_PADDING="${OSM_BBOX_PADDING:-0.15}"
+OSM_BBOX_PADDING="${OSM_BBOX_PADDING:-0.20}"
+# The strip at the edge of the extract that is deleted again after osm2pgsql,
+# in degrees (#1129). Not configurable: it is what makes the cheap
+# `--strategy=simple` extract safe, see the trim step below.
+OSM_BBOX_TRIM=0.05
+OSM_BBOX_PADDING_MIN=0.10
 OSM_PREFILTER_MIN_MB="${OSM_PREFILTER_MIN_MB:-20}"
 
 POSTGRES_HOST="${POSTGRES_HOST:-db}"
@@ -88,6 +95,23 @@ for var in PG_MAINTENANCE_WORK_MEM PG_WORK_MEM; do
             ;;
     esac
 done
+case "$OSM_BBOX_PADDING" in
+    ''|*[!0-9.]*|*.*.*|.)
+        echo "[importer] OSM_BBOX_PADDING must be a number of degrees, e.g. 0.20 (got: '$OSM_BBOX_PADDING')" >&2
+        exit 1
+        ;;
+esac
+# Below the minimum the trimmed strip would reach into the region itself.
+if awk -v p="$OSM_BBOX_PADDING" -v m="$OSM_BBOX_PADDING_MIN" 'BEGIN { exit !(p < m) }'; then
+    echo "[importer] WARNING: OSM_BBOX_PADDING=${OSM_BBOX_PADDING} is below the minimum, using ${OSM_BBOX_PADDING_MIN}" >&2
+    OSM_BBOX_PADDING="$OSM_BBOX_PADDING_MIN"
+fi
+OSM_BBOX=$(printf '%s' "$OSM_BBOX" | tr -d ' ')
+if [ -n "$OSM_BBOX" ] && ! printf '%s' "$OSM_BBOX" | grep -Eq '^-?[0-9]+(\.[0-9]+)?(,-?[0-9]+(\.[0-9]+)?){3}$'; then
+    echo "[importer] OSM_BBOX must be west,south,east,north in degrees (got: '$OSM_BBOX')" >&2
+    exit 1
+fi
+
 if [ "$PG_MAX_PARALLEL_WORKERS_PER_GATHER" -gt "$PG_MAX_PARALLEL_WORKERS" ] \
     || [ "$PG_MAX_PARALLEL_MAINTENANCE_WORKERS" -gt "$PG_MAX_PARALLEL_WORKERS" ]; then
     echo "[importer] PG_MAX_PARALLEL_WORKERS_PER_GATHER and PG_MAX_PARALLEL_MAINTENANCE_WORKERS must each be ≤ PG_MAX_PARALLEL_WORKERS ($PG_MAX_PARALLEL_WORKERS); PostgreSQL silently caps the excess otherwise" >&2
@@ -397,9 +421,10 @@ run_import() (
     fi
 
     if [ "$SKIP_PREFILTER" -eq 0 ]; then
+        REGION_BBOX=""
         if [ -n "$OSM_BBOX" ]; then
             echo "[importer] Using OSM_BBOX override: $OSM_BBOX"
-            RESOLVED_BBOX="$OSM_BBOX"
+            REGION_BBOX="$OSM_BBOX"
         else
             echo "[importer] Querying Nominatim for bbox of relation ${OSM_RELATION_ID}..."
             NOMINATIM_RESPONSE=$(curl -sf --max-time 15 \
@@ -412,24 +437,44 @@ run_import() (
                 echo "[importer] WARNING: bbox lookup failed, importing full PBF"
                 SKIP_PREFILTER=1
             else
-                # Nominatim returns [south, north, west, east]; reorder and pad to west,south,east,north
-                SOUTH=$(echo "$RAW_BBOX" | jq -r '.[0]')
-                NORTH=$(echo "$RAW_BBOX" | jq -r '.[1]')
-                WEST=$(echo "$RAW_BBOX"  | jq -r '.[2]')
-                EAST=$(echo "$RAW_BBOX"  | jq -r '.[3]')
-                RESOLVED_BBOX=$(awk -v w="$WEST" -v s="$SOUTH" -v e="$EAST" -v n="$NORTH" \
-                    -v pad="$OSM_BBOX_PADDING" \
-                    'BEGIN { printf "%.6f,%.6f,%.6f,%.6f", w-pad, s-pad, e+pad, n+pad }')
-                echo "[importer] Resolved bbox (padded ${OSM_BBOX_PADDING}°): $RESOLVED_BBOX"
+                # Nominatim returns [south, north, west, east]; reorder to west,south,east,north
+                REGION_BBOX=$(echo "$RAW_BBOX" | jq -r '"\(.[2]),\(.[0]),\(.[3]),\(.[1])"')
             fi
         fi
+    fi
+
+    # The extract is cut with --strategy=simple, which keeps exactly the nodes
+    # inside the box: a way or multipolygon that crosses its edge comes out
+    # truncated (a playground 924 m² → 160 m² in the #1129 test) or not at
+    # all. --strategy=smart completes such objects, but it needs about 4 GB
+    # RAM on x86-64 whatever the size of the region; simple about 2.2 GB.
+    # So the box is padded, and after osm2pgsql every object that is not
+    # wholly inside the box shrunk by OSM_BBOX_TRIM is deleted (TRIM_BBOX):
+    # a truncated object had nodes beyond the edge, so it lies within that
+    # strip. What is left is identical to a smart extract for everything
+    # spieli reads — measured on Landkreis Fulda, 389 of 389 playgrounds in
+    # the region, same geometry. The padding applies to OSM_BBOX as well:
+    # an unpadded box would cut objects at the region's own boundary.
+    TRIM_BBOX=""
+    if [ "$SKIP_PREFILTER" -eq 0 ]; then
+        RESOLVED_BBOX=$(printf '%s' "$REGION_BBOX" | awk -F, -v pad="$OSM_BBOX_PADDING" \
+            '{ printf "%.6f,%.6f,%.6f,%.6f", $1-pad, $2-pad, $3+pad, $4+pad }')
+        TRIM_BBOX=$(printf '%s' "$RESOLVED_BBOX" | awk -F, -v t="$OSM_BBOX_TRIM" \
+            '{ printf "%.6f,%.6f,%.6f,%.6f", $1+t, $2+t, $3-t, $4-t }')
+        echo "[importer] Resolved bbox (padded ${OSM_BBOX_PADDING}°): $RESOLVED_BBOX"
     fi
 
     if [ "$SKIP_PREFILTER" -eq 0 ]; then
         BBOX_PBF="/data/${PBF_BASENAME}_${OSM_RELATION_ID}.pbf"
 
+        # Like the tag-filter cache below, the extract is only valid for the
+        # box and strategy it was cut with; both sit next to it, so a changed
+        # padding (or the switch from smart, #1129) re-cuts it.
+        BBOX_EXTRACT_KEY="simple $RESOLVED_BBOX"
         BBOX_CACHE_OK=0
-        if [ -f "$BBOX_PBF" ] && [ "$BBOX_PBF" -nt "$PBF_FILE" ]; then
+        if [ -f "$BBOX_PBF" ] && [ "$(cat "$BBOX_PBF.extract" 2>/dev/null)" != "$BBOX_EXTRACT_KEY" ]; then
+            echo "[importer] Bbox or extract strategy changed since $BBOX_PBF was cut — re-running osmium extract"
+        elif [ -f "$BBOX_PBF" ] && [ "$BBOX_PBF" -nt "$PBF_FILE" ]; then
             BBOX_SIZE=$(wc -c < "$BBOX_PBF")
             if [ "$BBOX_SIZE" -ge 10240 ]; then
                 BBOX_CACHE_OK=1
@@ -446,10 +491,11 @@ run_import() (
             osmium extract \
                 --overwrite \
                 --bbox="$RESOLVED_BBOX" \
-                --strategy=smart \
+                --strategy=simple \
                 -o "$BBOX_TMP" \
                 "$PBF_FILE"
             mv "$BBOX_TMP" "$BBOX_PBF"
+            printf '%s' "$BBOX_EXTRACT_KEY" > "$BBOX_PBF.extract"
             trap - EXIT
             echo "[importer] Bbox extract complete: $(du -sh "$BBOX_PBF" | cut -f1)"
         fi
@@ -578,6 +624,23 @@ run_import() (
         "$IMPORT_PBF"
 
     echo "[importer] osm2pgsql finished."
+
+    # Trim the edge of the extract (#1129): delete every object not wholly
+    # inside TRIM_BBOX, which removes what --strategy=simple truncated at the
+    # box edge (see where RESOLVED_BBOX is built). The region's own boundary
+    # is kept whatever happens; it lies inside the box by construction.
+    if [ -n "$TRIM_BBOX" ]; then
+        echo "[importer] Trimming objects outside $TRIM_BBOX..."
+        _TRIM_SQL=""
+        for _t in point line polygon roads; do
+            _TRIM_SQL="${_TRIM_SQL}DELETE FROM planet_osm_${_t} WHERE osm_id <> -${OSM_RELATION_ID} AND NOT ST_CoveredBy(way, ST_Transform(ST_MakeEnvelope(${TRIM_BBOX}, 4326), 3857));
+"
+        done
+        psql -v ON_ERROR_STOP=1 -q \
+            -h "$POSTGRES_HOST" -p "$POSTGRES_PORT" -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+            -c "$_TRIM_SQL"
+        echo "[importer] Trim complete."
+    fi
 
     # Sanity check: any legitimate Bundesland import produces at least some
     # playground polygons. Zero means the PBF was empty or corrupt — the import
