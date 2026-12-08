@@ -38,7 +38,6 @@ import {
 } from '../lib/api.js';
 import { clusterMaxZoom, macroMaxZoom } from '../lib/config.js';
 import { activeTierStore } from '../stores/tier.js';
-import { hubLoadingStore } from '../stores/hubLoading.js';
 import { macroFilteredStore } from '../stores/macroFiltered.js';
 import { macroCoverageStore } from '../stores/macroCoverage.js';
 import { hasActiveFilters } from '../stores/filters.js';
@@ -114,10 +113,9 @@ export function attachHubOrchestrator({
     debounced();
   });
 
-  function clearSourcesAndProgress() {
+  function clearSources() {
     polygonSource.clear();
     clusterSource.clear();
-    hubLoadingStore.set({ loaded: 0, total: 0, settling: false });
   }
 
   async function orchestrate() {
@@ -140,7 +138,7 @@ export function attachHubOrchestrator({
       // The MacroView component (P2 §5) renders directly from
       // backendsStore. Clear feature sources so old cluster / polygon
       // features from a previous higher zoom don't bleed through.
-      clearSourcesAndProgress();
+      clearSources();
       await orchestrateMacroFilter(signal);
       return;
     }
@@ -151,11 +149,9 @@ export function attachHubOrchestrator({
     const selected = filterHealthy(selectBackends(viewportBbox, allBackends));
 
     if (selected.length === 0) {
-      clearSourcesAndProgress();
+      clearSources();
       return;
     }
-
-    hubLoadingStore.set({ loaded: 0, total: selected.length, settling: true });
 
     // Per-backend lookup map; the polygon onResult needs the backend's slug
     // so it can stamp `_backendSlug` on each feature. O(1) per arrival.
@@ -218,12 +214,8 @@ export function attachHubOrchestrator({
           } else if (!entry.ok && isNotFound(entry.error)) {
             markBackendLegacy(entry.backendUrl);
           }
-          hubLoadingStore.update(s => ({ ...s, loaded: s.loaded + 1 }));
         },
       });
-      if (!signal.aborted) {
-        hubLoadingStore.update(s => ({ ...s, settling: false }));
-      }
     } else {
       // polygon tier
       await fanOut({
@@ -251,12 +243,8 @@ export function attachHubOrchestrator({
           } else if (isNotFound(entry.error)) {
             markBackendLegacy(entry.backendUrl);
           }
-          hubLoadingStore.update(s => ({ ...s, loaded: s.loaded + 1 }));
         },
       });
-      if (!signal.aborted) {
-        hubLoadingStore.update(s => ({ ...s, settling: false }));
-      }
     }
   }
 

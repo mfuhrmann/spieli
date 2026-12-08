@@ -28,8 +28,6 @@ balance_beam: {
 | `image` | No | Commons (or OSM wiki) `File:` title for an example illustration (see Step 4). Omit if no good image exists. |
 | `category` | Yes | Decides the device's symbol in the equipment list and on the map. One of `stationary`, `structure_parts`, `swing`, `balance`, `climbing`, `rotating`, `sand`, `water`, `activity`, `motion`, `topographical`, `other` — see [Equipment Types](../reference/equipment.md). |
 
-Some older entries also carry `filterable` and `filter_attr`. The current app does not read them; leave them out.
-
 ## Step 3 — Add the display name
 
 The panel shows `equipment.devices.<key>` from the locale files; a locale without the key shows the English one, and `name_de` appears only if English lacks it too. Add the key to `locales/en.json` and `locales/de.json` in the same commit (no other locale file by hand — see [Translation Workflow](translations.md)):

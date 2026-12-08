@@ -34,7 +34,6 @@ The app uses Svelte writable stores (`src/stores/`). Components import stores di
 | `mapStore` | OL Map \| null | Map.svelte | LocateButton, other map-interacting components |
 | `location` | `{ lat, lon, accuracy } \| null` | LocateButton (manual + auto-locate) | Map.svelte (location marker), PlaygroundPanel (navigation origin) |
 | `regionFramingApplied` | `null \| true \| false` (region-URL framing outcome; `false` → unresolved, map left at default extent) | StandaloneApp | LocateButton (auto-locate centering decision) |
-| `hubLoadingStore` | `{ loaded, total, settling }` | hubOrchestrator | nothing at the moment — the region pill's progress comes from the registry store |
 | `macroFilteredStore` | `Map<backendUrl, {count, complete, partial, missing}> \| null` | hubOrchestrator (macro tier, filter active) | MacroView |
 | `macroCoverageStore` | `{ answered, total, cantFilter[], settling } \| null` | hubOrchestrator (macro tier, filter active) | MacroView, MacroCoverageBanner |
 | `outsideBasemapCoverage` | `null \| boolean` (no limit declared / inside / outside `BASEMAP_COVERAGE_BBOX`) | Map.svelte (moveend) | BasemapCoverageNotice |

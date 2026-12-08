@@ -28,8 +28,6 @@
 //        name_de:     "German name",        // REQUIRED — fallback if locale key is absent
 //        image:       "File:Example.jpg",   // OPTIONAL — Wikimedia Commons filename
 //        category:    "stationary",         // OPTIONAL — groups the device in filters
-//        filterable:  true,                 // OPTIONAL — show in sidebar filter?
-//        filter_attr: ["length", "height"], // OPTIONAL — OSM sub-attributes to filter by
 //        activity:    "climb",              // REQUIRED — activity row, or null
 //        highlight:   false,                // REQUIRED — worth a detour?
 //    },
@@ -55,17 +53,6 @@
 //                Known values: "stationary", "structure_parts", "active".
 //                Omit if the device doesn't belong to a filter group.
 //
-//   filterable   (boolean, optional)
-//                When true, this device type appears as a checkbox in the
-//                sidebar filter so users can show/hide playgrounds that have it.
-//                Defaults to false when omitted.
-//
-//   filter_attr  (array of strings, optional)
-//                OSM sub-attributes of this device to expose as filter controls
-//                (e.g. ["length", "height"] for a slide). Only meaningful when
-//                filterable is true. Omit for devices with no useful numeric
-//                attributes.
-//
 //   activity     (string | null, REQUIRED)
 //                What a child does on the device, shown as the activity row in
 //                the detail panel (lib/activities.js). One of ACTIVITIES there:
@@ -89,8 +76,6 @@ export const objDevices = {
         name_de: "Rutsche",
         image: "File:Playground Slide Metal.jpg",
         category: "stationary",
-        filterable: true,
-        filter_attr: ["length", "height"],
         activity: "slide",
         highlight: false,
     },
@@ -98,7 +83,6 @@ export const objDevices = {
         name_de: "Wippe",
         image: "File:Seesaw-aa.jpg",
         category: "stationary",
-        filterable: true,
         activity: "rock",
         highlight: false,
     },
@@ -127,8 +111,6 @@ export const objDevices = {
         name_de: "Hängebrücke",
         image: "File:Playground ropebridge Trusepark Berlin Neukölln.jpg",
         category: "structure_parts",
-        filterable: true,
-        filter_attr: ["length"],
         activity: "balance",
         highlight: false,
     },
@@ -171,7 +153,6 @@ export const objDevices = {
         name_de: "Korbschaukel",
         image: "File:Playground swing 03.jpg",
         category: "swing",
-        filterable: true,
         activity: "swing",
         highlight: false,
     },
@@ -228,8 +209,6 @@ export const objDevices = {
         name_de: "Klettergerüst",
         image: "File:DeimosXL1.jpg",
         category: "climbing",
-        filterable: true,
-        filter_attr: ["height"],
         activity: "climb",
         highlight: false,
     },
@@ -237,8 +216,6 @@ export const objDevices = {
         name_de: "Kletterwand",
         image: "File:Playground climbingwall.jpg",
         category: "climbing",
-        filterable: true,
-        filter_attr: ["height"],
         activity: "climb",
         highlight: false,
     },
@@ -358,7 +335,6 @@ export const objDevices = {
         name_de: "Spielbagger",
         image: "File:Playground excavator, unpowered.jpg",
         category: "sand",
-        filterable: true,
         activity: "dig",
         highlight: false,
     },
@@ -373,7 +349,6 @@ export const objDevices = {
         name_de: "Wasserpumpe",
         image: "File:Wasserspielplatz an der Schäferwiese 01.jpg",
         category: "water",
-        filterable: true,
         activity: null,
         highlight: false,
     },
@@ -486,8 +461,6 @@ export const objDevices = {
         name_de: "Seilbahn",
         image: "File:Ropeway play.jpg",
         category: "motion",
-        filterable: true,
-        filter_attr: ["length"],
         activity: null,
         highlight: true,
     },
@@ -495,7 +468,6 @@ export const objDevices = {
         name_de: "Trampolin",
         image: "File:playground_trampoline.jpg",
         category: "motion",
-        filterable: true,
         activity: "bounce",
         highlight: true,
     },
@@ -538,7 +510,6 @@ export const objDevices = {
         name_de: "Kriechtunnel",
         image: "File:Example of tunnel tube on a playground.jpg",
         category: "other",
-        filterable: true,
         activity: "explore",
         highlight: false,
     },
@@ -546,7 +517,6 @@ export const objDevices = {
         name_de: "Sprechrohr",
         image: "File:Speaking Tube - Garden Exhibit - NCSM - Kolkata 2016-06-02 4046.JPG",
         category: "other",
-        filterable: true,
         activity: null,
         highlight: true,
     },
@@ -631,7 +601,6 @@ export const objDevices = {
         name_de: "Hängematte",
         image: "File:Playground hammock.jpg",
         category: "other",
-        filterable: true,
         activity: null,
         highlight: false,
     },
