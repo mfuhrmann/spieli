@@ -17,7 +17,11 @@ All 15 states plus the hub use about 2.6 GB of memory together while serving.
 
 ## During an import
 
-An import is the memory peak, well above serving: for a single region, 2 GB RAM plus swap is enough in most cases, and 4 GB for the largest. That assumes the default database tuning values, which are meant for small hosts ([Configure the instance → RAM sizing](../ops/configure.md#ram-sizing)); a stack installed from an older release may still pass higher ones.
+An import is the memory peak, well above serving. Plan **4 GB RAM** for a host that imports, whatever the size of the region: 2 GB is not enough, swap included.
+
+The peak is the two osmium steps that cut the region out of the extract and filter its tags: about 2.2 GB each on x86-64 (measured December 2026, #1129). osmium keeps track of the objects it keeps in tables over the whole range of OSM IDs, and the objects of any region are spread across all of it, so it is the same for a city cut from a 30 MB file as for a whole state; neither fewer threads nor a newer osmium (1.18) changes it. The database and PostgREST need memory next to it. Until #1129 the cut used osmium's `smart` strategy, which needs about 4 GB on its own; see [Import pipeline → Bbox clip](../contributing/import-pipeline.md#bbox-clip) for why the cheaper one loses nothing.
+
+Everything after osmium needs much less. That assumes the default database tuning values, which are meant for small hosts ([Configure the instance → RAM sizing](../ops/configure.md#ram-sizing)); a stack installed from an older release may still pass higher ones.
 
 The database temporarily grows during an import (the new `playground_stats` is built next to the old one), so plan for about twice the disk in the table. The Docker images take another 1–2 GB.
 
