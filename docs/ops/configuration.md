@@ -80,7 +80,7 @@ Every variable a stack reads from `.env`. The installer writes most of them; edi
 | `PG_MAX_PARALLEL_WORKERS` | `2` | importer | Total parallel worker processes available to PostgreSQL (set ≤ CPU count). Persisted via `ALTER SYSTEM` in `api.sql`. |
 | `PG_MAX_PARALLEL_WORKERS_PER_GATHER` | `2` | importer | Parallel workers per query. Must be ≤ `PG_MAX_PARALLEL_WORKERS`. |
 | `PG_MAX_PARALLEL_MAINTENANCE_WORKERS` | `2` | importer | Parallel workers for `CREATE INDEX` / `VACUUM`. Must be ≤ `PG_MAX_PARALLEL_WORKERS`. |
-| `PG_MAINTENANCE_WORK_MEM` | `256MB` | importer | Memory per maintenance operation (index builds etc.). Total peak ≈ `value × (PG_MAX_PARALLEL_MAINTENANCE_WORKERS + 1)`. **Must include a unit suffix** (`kB`, `MB`, `GB`, `TB`); a bare integer is interpreted as kilobytes by PostgreSQL. |
+| `PG_MAINTENANCE_WORK_MEM` | `256MB` | importer | Memory per maintenance operation (index builds etc.). Total peak ≈ `value × (PG_MAX_PARALLEL_MAINTENANCE_WORKERS + 1)`. Applies to osm2pgsql's index builds as well, from the first import on. **Must include a unit suffix** (`kB`, `MB`, `GB`, `TB`); a bare integer is interpreted as kilobytes by PostgreSQL. |
 | `PG_WORK_MEM` | `32MB` | importer | Memory per sort/hash operation inside parallel workers. Total peak per query ≈ `value × (PG_MAX_PARALLEL_WORKERS_PER_GATHER + 1) × hash/sort nodes`. **Must include a unit suffix** (`kB`, `MB`, `GB`, `TB`); a bare integer is interpreted as kilobytes by PostgreSQL. |
 
 ## Hub
