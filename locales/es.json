@@ -27,14 +27,25 @@
       "basketball": "Cancha de baloncesto",
       "fence": "Vallado",
       "hasDogs": "Perros permitidos",
-      "shade": "Con sombra"
-    }
+      "shade": "Con sombra",
+      "hidePrivate": "No se permiten centros privados (p. ej., guarderías, escuelas)",
+      "lit": "Iluminado por la noche",
+      "theme": "Temática"
+    },
+    "mappingDetail": {
+      "showComplete": "detallado",
+      "showPartial": "básico",
+      "title": "Detalles del mapa",
+      "showMissing": "Aún no hay detalles"
+    },
+    "standalonePitchesZoomHint": "Se muestra al ampliar la imagen."
   },
   "hover": {
     "tagWater": "Agua",
     "tagBaby": "Bebé",
     "tagTrees": "Árboles",
-    "playground": "Parque infantil"
+    "playground": "Parque infantil",
+    "tagWheelchair": "Silla de ruedas"
   },
   "zoom": {
     "in": "Acercar",
@@ -42,12 +53,15 @@
   },
   "panoramax": {
     "noPhotos": "Aún no hay fotos.",
-    "fullscreen": "Mostrar a pantalla completa"
+    "fullscreen": "Mostrar a pantalla completa",
+    "loadViewer": "Mostrar foto a nivel de calle",
+    "loadViewerHint": "Muestra la foto. Una foto de 360° se abre en el visor interactivo Panoramax, que establece sus propias cookies",
+    "openInPanoramax": "Abrir en Panoramax"
   },
   "search": {
     "placeholder": "Buscar …",
-    "ariaLabel": "Location search",
-    "clearLabel": "Clear search",
+    "ariaLabel": "Búsqueda de ubicación",
+    "clearLabel": "Limpiar búsqueda",
     "found": "\"{query}\" en {location}",
     "foundGeneric": "\"{query}\" encontrado",
     "notFound": "¡No se encontraron resultados!"
@@ -58,8 +72,8 @@
     "menu": "Menú"
   },
   "info": {
-    "hint": "Toca un parque para ver detalles",
-    "shareBtn": "Compartir parque",
+    "hint": "Toca un parque infantil para ver detalles",
+    "shareBtn": "Compartir parque infantil",
     "osmBtn": "Ver en OpenStreetMap",
     "closeBtn": "Cerrar",
     "copyLink": "Copiar enlace",
@@ -71,14 +85,15 @@
     "equipment": "Equipamiento",
     "shadow": "Sombra",
     "surroundings": "Entorno",
-    "reviews": "Reseñas"
+    "reviews": "Reseñas",
+    "mappingDetail": "Detalles del mapa"
   },
   "location": {
     "btn": "Mi ubicación",
     "yourLocation": "tu ubicación",
-    "am": "near {name}",
-    "anDer": "near {name}",
-    "near": "near {name}"
+    "am": "cerca de {name}",
+    "anDer": "cerca de {name}",
+    "near": "cerca de {name}"
   },
   "nearby": {
     "defaultName": "Parque infantil"
@@ -94,7 +109,7 @@
     "pitchDefault": "Campo deportivo",
     "addHint": "Equipos aún no mapeados individualmente – ¡ayuda! 👇",
     "addLink": "Añadir equipo",
-    "mapcompleteHint": "Help map equipment on {link}.",
+    "mapcompleteHint": "Ayuda a mapear el equipo en {link}.",
     "pitches": {
       "soccer": "Campo de fútbol",
       "basketball": "Cancha de baloncesto",
@@ -249,10 +264,11 @@
       "tree": "Árbol",
       "waste_basket": "Papelera"
     },
-    "groupParts": "{count, plural, one {# pieza} other {# piezas}}"
+    "groupParts": "{count, plural, one {# pieza} other {# piezas}}",
+    "deviceDefault": "Equipamiento de juego"
   },
   "photos": {
-    "none": "Aún no hay fotos de este parque.<br>¿Has estado allí?",
+    "none": "Aún no hay fotos de este parque infantil.<br>¿Has estado allí?",
     "addLink": "Añadir foto",
     "enlarge": "Clic para ampliar",
     "thumbnail": "Foto {n}",
@@ -304,7 +320,7 @@
         "wikiUrl": "https://es.wikipedia.org/wiki/OpenStreetMap"
       },
       "contribute": {
-        "label": "Contribuir a los parques",
+        "label": "Contribuir a los parques infantiles",
         "text": "Cualquiera puede contribuir. Un buen punto de partida es {learnOsmLink}. Las etiquetas relevantes están documentadas en el {wikiLink} y en la página sobre {equipmentLink}.",
         "learnOsmUrl": "https://learnosm.org/es/beginner/",
         "wikiLabel": "wiki de OSM",
@@ -312,7 +328,7 @@
       },
       "photos": {
         "label": "Añadir fotos",
-        "text": "Las fotos se pueden subir directamente a través de {mapcompleteLink} — abre un parque y haz clic en \"Añadir foto\". Las fotos son proporcionadas por {panoramaxLink}."
+        "text": "Las fotos se pueden subir directamente a través de {mapcompleteLink} — abre un parque infantil y haz clic en \"Añadir foto\". Las fotos son proporcionadas por {panoramaxLink}."
       },
       "community": {
         "label": "Comunidad",
@@ -320,18 +336,22 @@
         "chatLabel": "chat de la comunidad OSM local",
         "simpleText": "Preguntas y debate en el",
         "simpleChatLabel": "chat local"
-      }
+      },
+      "githubLabel": "Código fuente en GitHub",
+      "translateLabel": "Ayuda a traducir en Weblate",
+      "weblateCredit": "Traducido por la comunidad con {weblateLink}",
+      "installApp": "Instalar como app"
     },
     "about": {
       "history": {
         "label": "Historia",
-        "text": "El mapa de parques fue creado por {authorLink} como proyecto final de un {courseLink} — originalmente centrado en Berlín. Con el tiempo se desarrolló en un mapa genérico utilizable para cualquier región OSM.",
+        "text": "El mapa de parques infantiles fue creado por {authorLink} como proyecto final de un {courseLink} — originalmente centrado en Berlín. Con el tiempo se desarrolló en un mapa genérico utilizable para cualquier región OSM.",
         "courseUrl": "https://gis-trainer.com/de/gis_webmapping.php",
         "courseLabel": "curso de SIG y cartografía web"
       },
       "project": {
         "label": "El proyecto",
-        "text": "El mapa de parques es un mapa web libre e interactivo basado en datos de {osmLink}. No contiene datos propietarios, no requiere inicio de sesión y no rastrea usuarios. Quien mejora los datos en OSM mejora automáticamente este mapa.",
+        "text": "El mapa de parques infantiles es un mapa web libre e interactivo basado en datos de {osmLink}. No contiene datos propietarios, no requiere inicio de sesión, no instala cookies ni realiza análisis de datos. El mapa de fondo lo proporciona este mismo sitio web. Las fotos y las reseñas se cargan directamente desde servicios de terceros, que reciben tu dirección IP durante el proceso; en la política de privacidad se enumeran todos y cada uno de ellos. Quien mejora los datos en OSM mejora automáticamente este mapa.",
         "osmWikiUrl": "https://es.wikipedia.org/wiki/OpenStreetMap"
       },
       "source": {
@@ -379,7 +399,11 @@
     "importing": "actualizando",
     "bboxOverlap": "se superpone con {name}",
     "noPosition": "No se ha establecido ninguna posición",
-    "troubleshootingLink": "Solución de problemas"
+    "troubleshootingLink": "Solución de problemas",
+    "ringOffline": "offline",
+    "ringNoData": "sin datos",
+    "ringNoMatch": "no hay coincidencia",
+    "ringUnfiltered": "sin filtrar"
   },
   "details": {
     "sizeLabel": "Tamaño",
@@ -454,7 +478,16 @@
     "themedPlayground": "Parque temático de {theme}",
     "atGlance": "De un vistazo",
     "contactSection": "Contacto",
-    "equipmentSection": "Equipamiento"
+    "equipmentSection": "Equipamiento",
+    "wheelchairPlay": "Accesible en silla de ruedas",
+    "wheelchairPlayNone": "No hay equipo para sillas de ruedas",
+    "ageGroups": {
+      "toddler": "Niño pequeño",
+      "child": "Niño",
+      "preteen": "Preadolescente",
+      "teen": "Adolescente"
+    },
+    "treeShadow": "Árboles / filas"
   },
   "popup": {
     "clickForDetails": "Clic para detalles",
@@ -693,7 +726,7 @@
       "sport": "Deporte",
       "squirrel": "Ardilla",
       "swing": "Columpio",
-      "tent": "Tienda",
+      "tent": "Tienda de campaña",
       "tower": "Torre",
       "tractor": "Tractor",
       "train": "Tren",
@@ -710,5 +743,244 @@
   },
   "commons": {
     "viewSource": "Ver en Wikimedia Commons"
+  },
+  "map": {
+    "ariaLabel": "Mapa del parque infantil"
+  },
+  "mappingDetail": {
+    "detailed": "detallado",
+    "basic": "básico",
+    "hasPhoto": "tiene una foto",
+    "toggle": "Detalles del mapa",
+    "show": "Mostrar detalles del mapa",
+    "filterTitle": "Mostrar",
+    "legendTitle": "Detalles del mapa",
+    "noDetails": "Aún no hay detalles",
+    "hint": "Los parques infantiles se colorean según el grado de detalle con el que aparecen en OpenStreetMap; esto resulta útil si se añaden datos a OSM.",
+    "nextStep": {
+      "noInfo": "Aún no se ha mapeado: la superficie ni el horario de apertura (si lo tiene).",
+      "noEquipment": "Aún no se ha mapeado: el equipamiento de juegos.",
+      "noDetails": "Aún no se han mapeado: los juegos infantiles y la superficie o el horario de apertura (si los tiene)."
+    }
+  },
+  "legal": {
+    "title": "Legal",
+    "buttonLabel": "Aviso legal y política de privacidad",
+    "impressum": "Aviso legal",
+    "datenschutz": "Política de privacidad",
+    "contentTitle": "Información legal",
+    "loading": "Cargando…",
+    "noContent": "No hay contenido disponible.",
+    "loadError": "Error al cargar: {message}",
+    "none": "Sin información legal disponible.",
+    "datenschutzFor": "Política de privacidad de {name}",
+    "impressumFor": "Aviso legal de {name}",
+    "noneFor": "No hay información legal disponible para {name}."
+  },
+  "pitch": {
+    "sports": {
+      "soccer": "Fútbol",
+      "basketball": "Baloncesto",
+      "tennis": "Tenis",
+      "volleyball": "Voleibol",
+      "beachvolleyball": "Voleibol de playa",
+      "skateboard": "Monopatín",
+      "equestrian": "Equitación",
+      "athletics": "Atletismo",
+      "chess": "Ajedrez",
+      "baseball": "Béisbol",
+      "multi": "Multideporte",
+      "cycling": "Ciclismo",
+      "bmx": "BMX",
+      "archery": "Tiro con arco",
+      "shooting": "Tiro",
+      "handball": "Balonmano",
+      "kick_scooter": "Patinete",
+      "table_tennis": "Ping-pong",
+      "inlinehockey": "Hockey en línea",
+      "boules": "Petanca",
+      "ice_stock": "Juego de hielo",
+      "roller_skating": "Patinaje sobre ruedas"
+    },
+    "lit": {
+      "yes": "Iluminado",
+      "no": "No iluminado",
+      "limited": "Parcialmente iluminado",
+      "times": "Iluminado {times}"
+    },
+    "access": {
+      "public": "Público",
+      "customers": "Solo para clientes",
+      "members": "Solo para miembros",
+      "private": "Privado"
+    },
+    "fee": {
+      "no": "Gratis",
+      "yes": "De pago"
+    },
+    "sportsLabel": "Deportes",
+    "lightingLabel": "Iluminación",
+    "accessLabel": "Acceso",
+    "titles": {
+      "soccer": "Campo de fútbol",
+      "basketball": "Cancha de baloncesto",
+      "tennis": "Pista de tenis",
+      "table_tennis": "Mesa de ping-pong",
+      "volleyball": "Cancha de voleibol",
+      "beachvolleyball": "Cancha de voleibol de playa",
+      "athletics": "Pista de atletismo",
+      "skateboard": "Skatepark",
+      "boules": "Cancha de petanca",
+      "chess": "Ajedrez al aire libre",
+      "baseball": "Campo de béisbol",
+      "multi": "Campo multideporte",
+      "generic": "Campo deportivo",
+      "equestrian": "Pista de equitación"
+    },
+    "wheelchair": {
+      "yes": "Accesible en sillas de ruedas",
+      "limited": "Parcialmente accesible en silla de ruedas",
+      "no": "No accesible en silla de ruedas"
+    },
+    "addDetails": "¿Falta algo? Añade información sobre la superficie, la iluminación o fotos en MapComplete.",
+    "reservation": {
+      "recommended": "Se recomienda reservar",
+      "required": "Se requiere reserva"
+    },
+    "label": "Campo deportivo",
+    "hoops": "{count, plural, one {# aro} other {# aros}}"
+  },
+  "report": {
+    "button": "¿Falta un parque infantil?",
+    "infoCard": "Denunciar un parque infantil desaparecido",
+    "searchHint": "¿Falta un parque infantil? Infórmenos",
+    "cancel": "Cancelar",
+    "place": {
+      "title": "¿Dónde está el parque infantil?",
+      "hint": "Mueve el mapa hasta que la cruz quede sobre el área del parque infantil.",
+      "zoomIn": "Acercar la imagen",
+      "next": "Siguiente",
+      "checking": "Comprobando…",
+      "here": "Estoy delante de él"
+    },
+    "dupe": {
+      "title": "¿Te refieres a este parque infantil?",
+      "text": "“{name}” ya está en el mapa, justo al lado de este lugar.",
+      "show": "Sí, muéstralo",
+      "other": "No, es uno diferente"
+    },
+    "choose": {
+      "noteTitle": "Deja una pista",
+      "noteBadge": "No se necesita cuenta",
+      "noteText": "Cuéntanos brevemente qué hay allí. Los mapeadores locales añadirán el parque infantil a OpenStreetMap. Esto puede tardar algunos días.",
+      "limit": "Ya has enviado {count} sugerencias. Para reportar más, agrégalas tú mismo.",
+      "mcTitle": "Añádelo tú mismo",
+      "mcBadge": "Cuenta de OSM",
+      "mcText": "Mapea el área del parque infantil directamente en OpenStreetMap con MapComplete. Necesitas una cuenta gratuita de OpenStreetMap.",
+      "outside": "Este mapa no contiene datos de esta zona, por lo que no puede determinar si el parque infantil ya aparece en OpenStreetMap. MapComplete muestra la información disponible.",
+      "title": "¿Cómo quieres reportarlo?"
+    },
+    "form": {
+      "title": "¿Qué hay ahí?",
+      "equipmentLabel": "Equipamiento (opcional)",
+      "fenced": "Vallado",
+      "name": "Nombre (opcional)",
+      "details": "¿Algo más? (opcional)",
+      "privacyLabel": "Más información sobre la privacidad:",
+      "privacyOsmf": "Fundación OpenStreetMap",
+      "privacyThisSite": "este mapa",
+      "refused": "Actualmente, OpenStreetMap no acepta sugerencias sin una cuenta. Aún puedes añadir el área del parque infantil tú mismo:",
+      "intro": "Tu sugerencia va a OpenStreetMap como nota. Los mappers locales lo verifican y añaden el parque infantil. Ninguna cuenta necesaria.",
+      "detailsPlaceholder": "p. ej. detrás de la escuela primaria, entrada del aparcamiento",
+      "publicWarning": "Es bueno saber: su sugerencia aparece públicamente en OpenStreetMap sin su nombre, y no puede ser cambiado o eliminado después. Así que por favor no pongas nada personal en él. Como cualquier sitio web, OpenStreetMap ve su dirección IP y la mantiene para prevenir el abuso.",
+      "remember": "Recuerde esta sugerencia en este dispositivo, así que puedo comprobar más tarde si se agregó",
+      "rememberHint": "Solo permanece en su navegador. Sin esto, nada se almacena.",
+      "back": "Atrás",
+      "send": "Enviar sugerencia",
+      "sending": "Enviando…",
+      "error": "Enviar no funcionó. Pruebe de nuevo más tarde, o agregue el parque infantil en MapComplete."
+    },
+    "done": {
+      "title": "¡Gracias!",
+      "viewNote": "Vea su sugerencia en OpenStreetMap",
+      "close": "Volver al mapa",
+      "text": "Tu sugerencia está ahora en OpenStreetMap. Los mapeadores locales añadirán el parque infantil. Puede tardar unos días antes de que aparezca aquí."
+    },
+    "empty": {
+      "text": "Aquí no hay parques infantiles. ¿Conoces uno?",
+      "action": "Informen",
+      "dismiss": "Desestimación"
+    },
+    "own": {
+      "title": "Su sugerencia de {date}",
+      "checking": "Revisando el estado…",
+      "view": "Ver en OpenStreetMap",
+      "close": "Cerrar",
+      "status": {
+        "hidden": "Borrado por los moderadores de OpenStreetMap.",
+        "unknown": "El estado no puede ser revisado ahora mismo.",
+        "open": "Sigue abierto. Los mapeadores locales echarán un vistazo.",
+        "closed": "Cerrado por un mapeador. Si se agregó el parque infantil, aparecerá aquí después de la siguiente actualización de datos."
+      }
+    },
+    "hint": {
+      "title": "¿Qué hay en este parque infantil?",
+      "intro": "Toca lo que viste allí. Su sugerencia va a OpenStreetMap como nota; los mappers locales añadirlo al mapa. No necesitas una cuenta.",
+      "shadeLabel": "Sombra",
+      "open": "Díganos qué hay ahí",
+      "missing": "¿Te falta algo? Enviar una sugerencia",
+      "limit": "Has enviado {count} sugerencias en esta visita. Para añadir más, utilice MapComplete:"
+    }
+  },
+  "access": {
+    "private": "Privada – no abierta al público",
+    "privateShort": "Privado",
+    "customersShort": "Solo para clientes",
+    "customers": "Solo para clientes e invitados"
+  },
+  "panel": {
+    "noPhoto": "No hay foto todavía",
+    "fenced": "Vallado",
+    "dogsAllowed": "Perros permitidos",
+    "partlyShaded": "Parcialmente sombreado",
+    "activity": {
+      "slide": "Tobogán",
+      "rock": "Roca",
+      "swing": "Columpio",
+      "climb": "Escalada",
+      "balance": "Equilibrio",
+      "exercise": "Gimnasia",
+      "explore": "Explorar",
+      "spin": "Giro",
+      "bounce": "Rebote",
+      "dig": "Excavar"
+    },
+    "age": {
+      "baby": "Bebés",
+      "toddler": "Niños pequeños"
+    },
+    "activities": {
+      "label": "Lo que los niños pueden hacer"
+    },
+    "highlights": {
+      "label": "Aspectos destacados",
+      "water": "Juego de agua"
+    },
+    "invite": {
+      "text": "Aún sabemos poco sobre este parque infantil. ¿Has estado ahí?",
+      "addDetails": "Añadir detalles"
+    },
+    "hoursLabel": "Horario",
+    "goodToKnow": "Es bueno saberlo",
+    "nearby": "Cerca",
+    "allEquipment": "Todo el equipamiento",
+    "ratingLabel": "{rating} de 5 estrellas, {count, plural, one {# puntuación} other {# puntuaciones}}",
+    "ratingJump": "Mostrar opiniones y añadir una",
+    "linkCopied": "Enlace copiado",
+    "linkCopyFailed": "No se pudo copiar el enlace",
+    "share": "Compartir"
+  },
+  "basemap": {
+    "outsideCoverage": "Sin mapa detallado en esta zona."
   }
 }
