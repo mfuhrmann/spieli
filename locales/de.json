@@ -373,7 +373,7 @@
       },
       "project": {
         "label": "Das Projekt",
-        "text": "Die spieli ist eine freie, interaktive Webkarte auf Basis von {osmLink}-Daten. Sie enthält keine proprietären Daten, erfordert keine Anmeldung, setzt keine Cookies und wertet das Nutzerverhalten nicht aus. Die Hintergrundkarte liefert diese Seite selbst aus. Fotos und Bewertungen werden direkt von Diensten Dritter geladen, die dabei deine IP-Adresse erhalten; die Datenschutzerklärung führt sie alle auf. Wer Spielplatzdaten in OSM verbessert, verbessert damit automatisch auch diese Karte.",
+        "text": "Die spieli ist eine freie, interaktive Webkarte auf Basis von {osmLink}-Daten. Sie enthält keine proprietären Daten, erfordert zur Nutzung keine Anmeldung, setzt keine Cookies und wertet das Nutzerverhalten nicht aus. Nur zum Senden eines Hinweises meldest du dich an, mit deinem eigenen OpenStreetMap-Konto. Die Hintergrundkarte liefert diese Seite selbst aus. Fotos und Bewertungen werden direkt von Diensten Dritter geladen, die dabei deine IP-Adresse erhalten; die Datenschutzerklärung führt sie alle auf. Wer Spielplatzdaten in OSM verbessert, verbessert damit automatisch auch diese Karte.",
         "osmWikiUrl": "https://de.wikipedia.org/wiki/OpenStreetMap"
       },
       "source": {
@@ -872,36 +872,41 @@
       "show": "Ja, anzeigen",
       "other": "Nein, ein anderer"
     },
-    "choose": {
-      "title": "Wie möchtest du ihn melden?",
-      "noteTitle": "Hinweis geben",
-      "noteBadge": "ohne Konto",
-      "noteText": "Du beschreibst kurz, was es dort gibt. Mapper vor Ort tragen den Spielplatz in OpenStreetMap ein. Das kann ein paar Tage dauern.",
-      "limit": "Du hast schon {count} Hinweise gesendet. Weitere Spielplätze trag bitte selbst ein.",
-      "mcTitle": "Selbst eintragen",
-      "mcBadge": "OSM-Konto",
-      "mcText": "Mit MapComplete trägst du den Spielplatz direkt in OpenStreetMap ein. Dafür brauchst du ein kostenloses OpenStreetMap-Konto.",
-      "outside": "Für diese Gegend hat diese Karte keine Daten und kann nicht prüfen, ob der Spielplatz schon in OpenStreetMap ist. MapComplete zeigt, was dort eingetragen ist."
+    "mapcomplete": {
+      "title": "Selbst eintragen",
+      "text": "Mit MapComplete trägst du den Spielplatz direkt in OpenStreetMap ein. Dafür brauchst du ein kostenloses OpenStreetMap-Konto.",
+      "outside": "Für diese Gegend hat diese Karte keine Daten und kann nicht prüfen, ob der Spielplatz schon in OpenStreetMap ist. MapComplete zeigt, was dort eingetragen ist.",
+      "action": "MapComplete öffnen"
     },
     "form": {
       "title": "Was gibt es dort?",
-      "intro": "Dein Hinweis geht als Notiz an OpenStreetMap. Mapper vor Ort prüfen ihn und tragen den Spielplatz ein. Ein Konto brauchst du nicht.",
+      "intro": "Dein Hinweis geht als Notiz an OpenStreetMap. Mapper vor Ort prüfen ihn und tragen den Spielplatz ein.",
       "equipmentLabel": "Ausstattung (optional)",
       "fenced": "Eingezäunt",
       "name": "Name (optional)",
       "details": "Sonst noch etwas? (optional)",
       "detailsPlaceholder": "z. B. hinter der Grundschule, Eingang vom Parkplatz",
-      "publicWarning": "Gut zu wissen: Dein Hinweis erscheint ohne deinen Namen öffentlich auf OpenStreetMap und lässt sich danach nicht mehr ändern oder zurückziehen. Schreib deshalb bitte nichts Persönliches hinein. Wie jede Website sieht OpenStreetMap dabei deine IP-Adresse und hebt sie zum Schutz vor Missbrauch auf.",
+      "publicWarning": "Gut zu wissen: Dein Hinweis erscheint öffentlich auf OpenStreetMap, unter deinem OpenStreetMap-Benutzernamen, und lässt sich danach nicht mehr ändern oder zurückziehen. Schreib deshalb bitte nichts Persönliches hinein.",
       "privacyLabel": "Mehr zum Datenschutz:",
       "privacyOsmf": "OpenStreetMap Foundation",
       "privacyThisSite": "diese Karte",
-      "remember": "Hinweis auf diesem Gerät merken, damit ich später sehe, ob er eingetragen wurde",
-      "rememberHint": "Bleibt nur in deinem Browser. Ohne Haken wird nichts gespeichert.",
       "back": "Zurück",
       "send": "Hinweis senden",
       "sending": "Wird gesendet…",
       "error": "Das Senden hat nicht geklappt. Versuch es später noch einmal, oder trag den Spielplatz selbst in MapComplete ein.",
-      "refused": "OpenStreetMap nimmt gerade keine Hinweise ohne Konto an. Du kannst den Spielplatz aber selbst eintragen:"
+      "outside": "Für diese Gegend hat diese Karte keine Daten und kann nicht prüfen, ob der Spielplatz schon in OpenStreetMap ist. Schick deinen Hinweis trotzdem, Mapper vor Ort sehen ihn.",
+      "loginNeeded": "Zum Senden meldest du dich bei OpenStreetMap an. Noch kein Konto? Du kannst dir dabei kostenlos eins anlegen.",
+      "loggedIn": "Bei OpenStreetMap angemeldet.",
+      "loggedInAs": "Bei OpenStreetMap angemeldet als {user}.",
+      "logout": "Abmelden",
+      "sendLogin": "Anmelden und senden",
+      "waiting": "Warte auf deine Anmeldung bei OpenStreetMap …",
+      "popupFallback": "Kein Anmeldefenster? Anmeldung öffnen",
+      "cancelLogin": "Anmeldung abbrechen",
+      "declined": "Du hast spieli das Senden nicht erlaubt, deshalb wurde nichts gesendet.",
+      "relogin": "Deine Anmeldung bei OpenStreetMap ist abgelaufen. Tippe auf „Anmelden und senden“, um dich neu anzumelden.",
+      "mcPrompt": "Du kennst dich mit OpenStreetMap aus?",
+      "mcLink": "Direkt in MapComplete eintragen"
     },
     "done": {
       "title": "Danke!",
@@ -914,26 +919,23 @@
       "action": "Melden",
       "dismiss": "Ausblenden"
     },
-    "own": {
-      "title": "Dein Hinweis vom {date}",
-      "checking": "Status wird geprüft…",
-      "view": "Auf OpenStreetMap ansehen",
-      "close": "Schließen",
-      "status": {
-        "open": "Noch offen. Mapper vor Ort schauen sich das an.",
-        "closed": "Von einem Mapper abgeschlossen. Wurde der Spielplatz eingetragen, erscheint er hier nach der nächsten Datenaktualisierung.",
-        "hidden": "Von den OpenStreetMap-Moderatoren entfernt.",
-        "unknown": "Der Status ließ sich gerade nicht prüfen."
-      }
-    },
     "hint": {
       "title": "Was gibt es an diesem Spielplatz?",
-      "intro": "Tipp an, was du dort gesehen hast. Dein Hinweis geht als Notiz an OpenStreetMap, Mapper vor Ort tragen ihn ein. Ein Konto brauchst du nicht.",
+      "intro": "Tipp an, was du dort gesehen hast. Dein Hinweis geht als Notiz an OpenStreetMap, Mapper vor Ort tragen ihn ein.",
       "shadeLabel": "Schatten",
       "open": "Sag uns, was es dort gibt",
-      "missing": "Fehlt etwas? Hinweis geben",
-      "limit": "Du hast in diesem Besuch schon {count} Hinweise gesendet. Weiteres trag bitte selbst ein:"
+      "missing": "Fehlt etwas? Hinweis geben"
     }
+  },
+  "osmLogin": {
+    "title": "Anmeldung bei OpenStreetMap",
+    "working": "Anmeldung wird übernommen …",
+    "back": "Du bist angemeldet. Geh zurück zum spieli-Tab, dort wird dein Hinweis gesendet.",
+    "noTab": "Du bist bei OpenStreetMap angemeldet. Geh zurück zu spieli. Wird dein Hinweis dort nicht gesendet, tippe noch einmal auf „Anmelden und senden“. Ist spieli nicht mehr offen, öffne es und schreib den Hinweis neu.",
+    "elsewhere": "Dein OpenStreetMap-Konto ist bereit. Geh zurück zu spieli, dorthin, wo du den Hinweis geschrieben hast, vielleicht in einem anderen Browser oder auf einem anderen Gerät, und tippe dort noch einmal auf „Anmelden und senden“.",
+    "declined": "Du hast spieli den Zugriff nicht erlaubt, deshalb wurde nichts gesendet. Du kannst dieses Fenster schließen.",
+    "invalid": "Diese Seite gehört zur Anmeldung bei OpenStreetMap für spieli. Hier ist nichts zu tun.",
+    "openSpieli": "spieli öffnen"
   },
   "access": {
     "private": "Privat – nicht öffentlich zugänglich",

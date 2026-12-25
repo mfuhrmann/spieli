@@ -214,11 +214,17 @@ export const commonsApiUrl    = c.commonsApiUrl    || 'https://commons.wikimedia
 // see proxiedImageUrl for why the host cannot be assumed.
 export const commonsFileBase = c.commonsFileBase || '';
 export const mangroveApiUrl   = c.mangroveApiUrl   || 'https://api.mangrove.reviews';
-// OSM notes API for "missing playground" reports (#1000). The browser posts
-// to it directly, and only when the visitor presses Send. Empty disables the
-// anonymous hint; the MapComplete link stays. `??`, not `||`: an explicit ''
-// is the opt-out.
+// OSM notes API for hints (#1000, #1073). The browser posts to it directly,
+// and only when the visitor presses Send. Empty disables the hint; the
+// MapComplete link stays. `??`, not `||`: an explicit '' is the opt-out.
 export const osmNotesUrl      = c.osmNotesUrl ?? 'https://api.openstreetmap.org';
+// Client ID of the OAuth 2 application registered on the notes server
+// (#1151). Hints are sent with the visitor's own OSM account, so without it
+// there is no hint, only MapComplete. A client ID is bound to the redirect
+// URIs registered with it, so there is no built-in default.
+export const osmOauthClientId = c.osmOauthClientId || '';
+// Whether the hint form is offered at all: notes server and login both set.
+export const hintsEnabled     = !!(osmNotesUrl && osmOauthClientId);
 // Panoramax is intentionally absent: it cannot be proxied (its thumbnail
 // endpoint redirects to a per-instance derivative host, and its viewer is an
 // iframe). The host lives in app/src/lib/panoramax.js, which explains why.

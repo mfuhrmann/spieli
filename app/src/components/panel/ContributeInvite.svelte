@@ -1,7 +1,8 @@
 <script>
   // Zone A when nothing is known (#1077): for two thirds of playgrounds the
   // panel would otherwise be a title and nothing else. Invites the visitor to
-  // send a hint without an account (#1073), add a photo or the details.
+  // send a hint (#1073; with their OSM account since #1151), add a photo or
+  // the details.
   import { _ } from 'svelte-i18n';
   import { MessageCirclePlus, Camera, Pencil } from 'lucide-svelte';
 

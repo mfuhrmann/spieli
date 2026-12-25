@@ -84,12 +84,23 @@ test.describe('mapping detail control', () => {
   });
 
   test('toggling mapping detail with nothing hidden does not refetch', async ({ page }) => {
+    // Count only once the start-up has settled: no cluster request for 800 ms.
+    // A fixed wait after the first request was flaky, because the initial
+    // view can still move (region fit, auto-locate) after it, and how late
+    // depends on how fast the bundle loads.
+    let lastFetch = Date.now();
+    let refetches = 0;
+    let counting = false;
+    page.on('request', r => {
+      if (!r.url().includes('/rpc/get_playground_clusters')) return;
+      lastFetch = Date.now();
+      if (counting) refetches++;
+    });
     const first = page.waitForRequest(/\/rpc\/get_playground_clusters/);
     await load(page, '/', { clusterMaxZoom: 20 });
     await first;
-    await page.waitForTimeout(600); // let the initial tier fetch settle
-    let refetches = 0;
-    page.on('request', r => { if (r.url().includes('/rpc/get_playground_clusters')) refetches++; });
+    await expect.poll(() => Date.now() - lastFetch > 800, { timeout: 10_000 }).toBe(true);
+    counting = true;
     await switchDetail(page, true);
     await switchDetail(page, false);
     await page.waitForTimeout(800); // past the orchestrator's 300 ms debounce

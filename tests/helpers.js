@@ -303,3 +303,78 @@ export async function waitForHubSettled(page, { regions = 2 } = {}) {
   await expect(pill.locator('.pill__text--full')).toHaveText(new RegExp(`^\\s*${regions}\\s`), { timeout: 8000 });
   return pill;
 }
+
+/** OAuth client ID the hint tests configure (#1151). Any well-formed value. */
+export const TEST_OAUTH_CLIENT = 'e2e-test-client-0123456789';
+
+const OSM_CORS = {
+  'access-control-allow-origin': '*',
+  'access-control-allow-headers': 'authorization,content-type',
+  'access-control-allow-methods': 'GET, POST',
+};
+
+/**
+ * Stubs the OSM notes API on `notes` (an origin serving notes and OAuth, like
+ * the dev sandbox). Answers the CORS preflight a Bearer token triggers, and
+ * records every note with the Authorization header it came with.
+ * `answer(n)` may return a status for the n-th note (0-based) to fail it.
+ */
+export async function stubOsmNotes(page, notes, { user = 'devosm2', answer = () => 200, hold = null } = {}) {
+  const posts = [];
+  await page.route(`${notes}/api/0.6/notes.json`, async route => {
+    const req = route.request();
+    if (req.method() === 'OPTIONS') {
+      await route.fulfill({ status: 204, headers: OSM_CORS });
+      return;
+    }
+    const n = posts.length;
+    posts.push({ body: new URLSearchParams(req.postData() ?? ''), auth: req.headers().authorization ?? null });
+    if (hold) await hold;
+    const status = answer(n);
+    if (status !== 200) {
+      await route.fulfill({ status, headers: OSM_CORS, body: '' });
+      return;
+    }
+    await route.fulfill({
+      status: 200, contentType: 'application/json', headers: OSM_CORS,
+      body: JSON.stringify({ type: 'Feature', properties: { id: 4711 + n, status: 'open', comments: [{ user }] } }),
+    });
+  });
+  return posts;
+}
+
+/**
+ * Stubs the OSM login (#1151): authorize sends the popup straight back to
+ * spieli's landing page with a code (or `error=access_denied` with `deny`),
+ * as OSM does once the visitor allowed access. With `stay`, authorize shows a
+ * page instead, as if the visitor had not decided yet. Context-wide, because
+ * the popup is a page of its own.
+ */
+export async function stubOsmLogin(page, notes, { deny = false, stay = false, token = 'tok' } = {}) {
+  const calls = { authorize: [], token: [], revoke: [] };
+  await page.context().route(`${notes}/oauth2/authorize**`, async route => {
+    const u = new URL(route.request().url());
+    calls.authorize.push(u);
+    if (stay) {
+      await route.fulfill({ status: 200, contentType: 'text/html', body: '<!DOCTYPE html><title>OSM login</title><p>Log in</p>' });
+      return;
+    }
+    const back = new URL(u.searchParams.get('redirect_uri'));
+    back.searchParams.set('state', u.searchParams.get('state'));
+    if (deny) back.searchParams.set('error', 'access_denied');
+    else back.searchParams.set('code', 'c0de');
+    await route.fulfill({ status: 302, headers: { location: back.toString() } });
+  });
+  await page.route(`${notes}/oauth2/token`, async route => {
+    calls.token.push(new URLSearchParams(route.request().postData() ?? ''));
+    await route.fulfill({
+      status: 200, contentType: 'application/json', headers: OSM_CORS,
+      body: JSON.stringify({ access_token: token, token_type: 'Bearer', scope: 'write_notes' }),
+    });
+  });
+  await page.route(`${notes}/oauth2/revoke`, async route => {
+    calls.revoke.push(new URLSearchParams(route.request().postData() ?? ''));
+    await route.fulfill({ status: 200, headers: OSM_CORS, contentType: 'application/json', body: '{}' });
+  });
+  return calls;
+}

@@ -373,7 +373,7 @@
       },
       "project": {
         "label": "The project",
-        "text": "The playground map is a free, interactive web map based on {osmLink} data. It contains no proprietary data, requires no login, sets no cookies and runs no analytics. The background map is served by this site itself. Photos and reviews are loaded directly from third-party services, which receive your IP address in the process; the privacy policy lists every one of them. Anyone who improves playground data in OSM automatically improves this map.",
+        "text": "The playground map is a free, interactive web map based on {osmLink} data. It contains no proprietary data, needs no login to use, sets no cookies and runs no analytics. Only to send a hint do you log in, with your own OpenStreetMap account. The background map is served by this site itself. Photos and reviews are loaded directly from third-party services, which receive your IP address in the process; the privacy policy lists every one of them. Anyone who improves playground data in OSM automatically improves this map.",
         "osmWikiUrl": "https://en.wikipedia.org/wiki/OpenStreetMap"
       },
       "source": {
@@ -872,36 +872,41 @@
       "show": "Yes, show it",
       "other": "No, it's a different one"
     },
-    "choose": {
-      "title": "How would you like to report it?",
-      "noteTitle": "Leave a hint",
-      "noteBadge": "no account needed",
-      "noteText": "Tell us briefly what's there. Local mappers add the playground to OpenStreetMap. This can take a few days.",
-      "limit": "You've already sent {count} hints. To report more, please add them yourself.",
-      "mcTitle": "Add it yourself",
-      "mcBadge": "OSM account",
-      "mcText": "Map the playground directly in OpenStreetMap with MapComplete. You need a free OpenStreetMap account.",
-      "outside": "This map has no data for this area, so it cannot tell whether the playground is already in OpenStreetMap. MapComplete shows what is there."
+    "mapcomplete": {
+      "title": "Add it yourself",
+      "text": "Map the playground directly in OpenStreetMap with MapComplete. You need a free OpenStreetMap account.",
+      "outside": "This map has no data for this area, so it cannot tell whether the playground is already in OpenStreetMap. MapComplete shows what is there.",
+      "action": "Open MapComplete"
     },
     "form": {
       "title": "What's there?",
-      "intro": "Your hint goes to OpenStreetMap as a note. Local mappers check it and add the playground. No account needed.",
+      "intro": "Your hint goes to OpenStreetMap as a note. Local mappers check it and add the playground.",
       "equipmentLabel": "Equipment (optional)",
       "fenced": "Fenced",
       "name": "Name (optional)",
       "details": "Anything else? (optional)",
       "detailsPlaceholder": "e.g. behind the primary school, entrance from the car park",
-      "publicWarning": "Good to know: your hint appears publicly on OpenStreetMap without your name, and can't be changed or withdrawn afterwards. So please don't put anything personal in it. Like any website, OpenStreetMap sees your IP address and keeps it to prevent abuse.",
+      "publicWarning": "Good to know: your hint appears publicly on OpenStreetMap under your OpenStreetMap user name, and can't be changed or withdrawn afterwards. So please don't put anything personal in it.",
       "privacyLabel": "More about privacy:",
       "privacyOsmf": "OpenStreetMap Foundation",
       "privacyThisSite": "this map",
-      "remember": "Remember this hint on this device, so I can check later whether it was added",
-      "rememberHint": "Stays in your browser only. Without this, nothing is stored.",
       "back": "Back",
       "send": "Send hint",
       "sending": "Sending…",
       "error": "Sending didn't work. Please try again later, or add the playground yourself in MapComplete.",
-      "refused": "OpenStreetMap is not accepting hints without an account at the moment. You can still add the playground yourself:"
+      "outside": "This map has no data for this area, so it cannot check whether OpenStreetMap already has this playground. Send your hint anyway: local mappers will see it.",
+      "loginNeeded": "To send it, you log in to OpenStreetMap. No account yet? You can create one for free on the way.",
+      "loggedIn": "Logged in to OpenStreetMap.",
+      "loggedInAs": "Logged in to OpenStreetMap as {user}.",
+      "logout": "Log out",
+      "sendLogin": "Log in and send",
+      "waiting": "Waiting for your login at OpenStreetMap…",
+      "popupFallback": "No login window? Open the login",
+      "cancelLogin": "Cancel login",
+      "declined": "You did not allow spieli to send the note, so nothing was sent.",
+      "relogin": "Your OpenStreetMap login has expired. Press “Log in and send” to log in again.",
+      "mcPrompt": "Know your way around OpenStreetMap?",
+      "mcLink": "Add it directly in MapComplete"
     },
     "done": {
       "title": "Thank you!",
@@ -914,26 +919,23 @@
       "action": "Report it",
       "dismiss": "Dismiss"
     },
-    "own": {
-      "title": "Your hint from {date}",
-      "checking": "Checking status…",
-      "view": "View on OpenStreetMap",
-      "close": "Close",
-      "status": {
-        "open": "Still open. Local mappers will take a look.",
-        "closed": "Closed by a mapper. If the playground was added, it will show up here after the next data update.",
-        "hidden": "Removed by OpenStreetMap moderators.",
-        "unknown": "The status could not be checked right now."
-      }
-    },
     "hint": {
       "title": "What is at this playground?",
-      "intro": "Tap what you saw there. Your hint goes to OpenStreetMap as a note; local mappers add it to the map. You do not need an account.",
+      "intro": "Tap what you saw there. Your hint goes to OpenStreetMap as a note; local mappers add it to the map.",
       "shadeLabel": "Shade",
       "open": "Tell us what is there",
-      "missing": "Something missing? Send a hint",
-      "limit": "You have sent {count} hints in this visit. To add more, please use MapComplete:"
+      "missing": "Something missing? Send a hint"
     }
+  },
+  "osmLogin": {
+    "title": "Logging in to OpenStreetMap",
+    "working": "Passing on your login…",
+    "back": "You are logged in. Go back to the spieli tab: your hint is being sent there.",
+    "noTab": "You are logged in to OpenStreetMap. Go back to spieli. If your hint is not sent there, press “Log in and send” again. If spieli is no longer open, open it and write your hint again.",
+    "elsewhere": "Your OpenStreetMap account is ready. Go back to spieli where you wrote your hint, perhaps in another browser or on another device, and press “Log in and send” again.",
+    "declined": "You did not allow spieli access, so nothing was sent. You can close this window.",
+    "invalid": "This page is part of the OpenStreetMap login for spieli. There is nothing to do here.",
+    "openSpieli": "Open spieli"
   },
   "access": {
     "private": "Private – not open to the public",

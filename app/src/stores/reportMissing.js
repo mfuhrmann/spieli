@@ -6,8 +6,8 @@
 //   null    — no report in progress
 //   'place' — crosshair on the map; the map stays interactive
 //   'dupe'  — a known playground is close by; "do you mean this one?"
-//   'choose'— hint without an account, or add it yourself in MapComplete
-//   'form'  — the hint form
+//   'form'  — the hint form; placing ends here (#1151: no choose step)
+//   'mapcomplete' — instead of the form where the instance offers no hint
 //   'done'  — sent; the thank-you modal
 //
 // History (#997 rule): an open report owns one history entry, so the phone's

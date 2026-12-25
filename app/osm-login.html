@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Where OpenStreetMap sends the visitor back after logging in to send a
+       hint (#1151): the redirect URI registered with the OAuth application.
+       It hands the result to the spieli tab that holds the form; see
+       src/osmLogin/main.js. Not indexed, and no link preview: it is a step of
+       a login, not a page anyone should land on from outside. -->
+  <meta name="robots" content="noindex" />
+  <title>spieli</title>
+  <link rel="icon" type="image/png" href="/icons/favicon-96x96.png" sizes="96x96" />
+  <meta name="theme-color" content="#047857" />
+  <!-- Only for defaultLocale, so this page speaks the instance's language. -->
+  <script src="./config.js"></script>
+</head>
+<body>
+  <main class="osm-login">
+    <img class="osm-login__icon" src="/icons/icon-192.png" alt="" width="64" height="64" />
+    <h1 class="osm-login__title" id="title"></h1>
+    <p class="osm-login__text" id="message" role="status" aria-live="polite"></p>
+    <p class="osm-login__action" id="action" hidden><a href="/" id="open-spieli"></a></p>
+  </main>
+  <script type="module" src="/src/osmLogin/main.js"></script>
+</body>
+</html>

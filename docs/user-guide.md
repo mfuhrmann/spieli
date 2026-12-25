@@ -200,19 +200,29 @@ Some sites use a background map that only has detail for certain countries. If y
 
 Know a playground that is not on the map? Press the green map pin with a plus at the bottom right, below the zoom buttons. You can also use the offer that appears when a search finds nothing or when no playgrounds are in view, or open it from the About dialog. The back button or gesture closes the report again.
 
-1. **Mark the spot.** Move the map until the cross sits on the playground. If your location is known, "I'm standing in front of it" jumps there. If a known playground is right next to the spot, spieli asks whether you mean that one. Outside the area this map has data for, spieli cannot check that, so it only offers MapComplete, which shows what OpenStreetMap already has there.
-2. **Choose how to report it:**
-    - **Leave a hint — no account needed.** Tick what is there (swings, slide, …), add a name or a note if you like, and send. The hint becomes a public [OpenStreetMap note](https://wiki.openstreetmap.org/wiki/Notes) that local mappers review and use to add the playground. The OpenStreetMap Foundation stores your IP address with the note to prevent abuse; notes are public and you cannot delete them yourself afterwards, so don't include personal details.
-    - **Add it yourself** in [MapComplete](https://mapcomplete.org), with a free OpenStreetMap account.
-3. **Follow up.** If you tick "Remember this hint on this device" before sending, the hint shows up on your map as a small pin (in this browser only). Tap it to see whether a mapper has dealt with it yet. Without the tick, nothing is stored.
+1. **Mark the spot.** Move the map until the cross sits on the playground. If your location is known, "I'm standing in front of it" jumps there. If a known playground is right next to the spot, spieli asks whether you mean that one. Outside the area this map has data for, spieli cannot check that, and says so in the form.
+2. **Tell us what is there.** Tick what you saw (swings, slide, …), add a name or a note if you like.
+3. **Log in and send.** The hint becomes a public [OpenStreetMap note](https://wiki.openstreetmap.org/wiki/Notes) that local mappers review and use to add the playground. It is sent with your own OpenStreetMap account, because OpenStreetMap no longer wants notes without one. See [Your OpenStreetMap login](#your-openstreetmap-login).
 
-Nothing is sent until you press **Send hint**; opening or moving the map never contacts OpenStreetMap's notes service.
+Know your way around OpenStreetMap? The form also links to [MapComplete](https://mapcomplete.org), where you can add the playground yourself.
+
+Nothing is sent until you press **Log in and send** (or **Send hint** once you are logged in); opening or moving the map never contacts OpenStreetMap.
 
 ### Telling us what is at a playground
 
 Been to a playground the map knows little about? Open it and tap **Tell us what is there** in the panel, or **Something missing? Send a hint** right under "What kids can do" in any playground's panel.
 
-A short form opens over the panel. It offers only what the map does not know yet: equipment (swing, slide, sandpit, climbing frame, …), whether it is fenced, whether there is shade, and a name if it has none. Add a note if you like and press **Send hint**. Like a [missing-playground report](#reporting-a-missing-playground), the hint becomes a public OpenStreetMap note at the playground, with a link to it and the matching tags, so local mappers can add it quickly. No account is needed; the same notice about what the OpenStreetMap Foundation stores applies, and together with missing-playground reports you can send three per visit. The back button or gesture, or Escape, closes the form and leaves the panel open.
+A short form opens over the panel. It offers only what the map does not know yet: equipment (swing, slide, sandpit, climbing frame, …), whether it is fenced, whether there is shade, and a name if it has none. Add a note if you like and press **Log in and send**. Like a [missing-playground report](#reporting-a-missing-playground), the hint becomes a public OpenStreetMap note at the playground, with a link to it and the matching tags, so local mappers can add it quickly. It is sent with your OpenStreetMap account, like every hint. The back button or gesture, or Escape, closes the form and leaves the panel open.
+
+### Your OpenStreetMap login
+
+The first time you send a hint, a small window from openstreetmap.org opens. Log in there and allow spieli to create notes; the window closes and your hint is sent. The form stays open the whole time, so nothing you typed is lost.
+
+- **No account yet?** Register in that window. OpenStreetMap sends you an email to confirm the address; after confirming, continue the authorisation and you come back to spieli. If you opened the email in another browser or on your phone, go back to spieli where you wrote the hint and press **Log in and send** again.
+- **What spieli may do:** only create notes. It cannot edit the map, see your password or read your profile.
+- **Your hint is public under your OpenStreetMap user name** and cannot be changed or withdrawn afterwards, so don't include personal details. Mappers can reply to it, and OpenStreetMap emails you when they do. You find all your notes in your profile on openstreetmap.org.
+- **The login lasts until you close the tab.** While you are logged in, the form says so and offers **Log out**, which also withdraws spieli's access at OpenStreetMap.
+- No window? Your browser may have blocked it: the form then offers a link that opens the login in a new tab.
 
 ### Adding or improving data
 
@@ -282,9 +292,9 @@ There is also an info card the size of a business card, to hand out or leave lyi
 
 ## Privacy
 
-- No user accounts, no analytics, no cookies. A few settings are kept in your browser itself (for example whether mapping detail is on).
+- No spieli accounts, no analytics, no cookies. A few settings are kept in your browser itself (for example whether mapping detail is on).
 - By default your browser only talks to the spieli site you opened. Search, the background map, photos and reviews are fetched by that server for you, so those services never see your address.
-- The exceptions: street-level photo thumbnails (and the photo or 360° viewer, once you open it) come from Panoramax directly, and a "Missing a playground?" hint goes to OpenStreetMap when you send it.
+- The exceptions: street-level photo thumbnails (and the photo or 360° viewer, once you open it) come from Panoramax directly, and a hint goes to OpenStreetMap when you send it. Sending one is the only thing that needs a login: your own OpenStreetMap account, and the hint is public under its user name. spieli keeps the login only until you close the tab ([details](#your-openstreetmap-login)).
 - The server keeps no log of what you look at or search for.
 
 How and why: [Privacy by design](concepts/privacy.md). The full list of services: [External Services](reference/external-services.md).

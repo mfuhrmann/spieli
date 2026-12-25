@@ -369,19 +369,25 @@ jobs:
           reject "img-src 'self' data: https:;" "$P"
           reject "connect-src 'self' https:\"" "$P"
           # Since #853 the default proxies the fetch paths, so connect-src
-          # reduces to 'self' plus the OSM notes API (#1000), which is posted
-          # to only when a visitor sends a missing-playground hint and is
-          # deliberately not proxied. img-src keeps the Wikimedia and Panoramax
-          # sources deliberately — see the "External-service proxies" step.
-          want "connect-src 'self' https://api.openstreetmap.org\"" "$P"
+          # reduces to 'self'. The OSM notes and login hosts join it only when
+          # hints are on, which needs OSM_OAUTH_CLIENT_ID (#1151): without a
+          # client the browser never sends a note. img-src keeps the
+          # Wikimedia and Panoramax sources deliberately — see the
+          # "External-service proxies" step.
+          want "connect-src 'self'\"" "$P"
 
-          printf '\n── OSM notes: off removes the host, a custom origin is named\n'
-          P=$(csp -e APP_MODE=standalone -e OSM_NOTES_URL=false)
+          printf '\n── OSM notes: a client ID adds notes + login hosts, off removes them\n'
+          CID=ci-test-client-0123456789abcdef
+          # The public API: notes on api., OAuth token and revoke on www.
+          P=$(csp -e APP_MODE=standalone -e OSM_OAUTH_CLIENT_ID=$CID)
+          want "connect-src 'self' https://api.openstreetmap.org https://www.openstreetmap.org\"" "$P"
+          P=$(csp -e APP_MODE=standalone -e OSM_OAUTH_CLIENT_ID=$CID -e OSM_NOTES_URL=false)
           want "connect-src 'self'\"" "$P"
           # Case-insensitive like the PROXY_* switches, not a bad URL.
-          P=$(csp -e APP_MODE=standalone -e OSM_NOTES_URL=OFF)
+          P=$(csp -e APP_MODE=standalone -e OSM_OAUTH_CLIENT_ID=$CID -e OSM_NOTES_URL=OFF)
           want "connect-src 'self'\"" "$P"
-          P=$(csp -e APP_MODE=standalone -e OSM_NOTES_URL=https://master.apis.dev.openstreetmap.org)
+          # Any other server serves notes and OAuth from one origin: named once.
+          P=$(csp -e APP_MODE=standalone -e OSM_OAUTH_CLIENT_ID=$CID -e OSM_NOTES_URL=https://master.apis.dev.openstreetmap.org)
           want "connect-src 'self' https://master.apis.dev.openstreetmap.org\"" "$P"
           reject "https://api.openstreetmap.org" "$P"
 
@@ -532,9 +538,10 @@ jobs:
           want "nominatimBaseUrl:           '/ext/nominatim'" "$O"
           want "commonsFileBase:            '/ext/wikimedia'" "$O"
           want "mangroveApiUrl:             '/ext/mangrove'" "$O"
-          # connect-src reaches 'self': every fetch is same-origin, except the
-          # OSM notes API, which the browser posts to only on Send (#1000).
-          want "connect-src 'self' https://api.openstreetmap.org\"" "$O"
+          # connect-src reaches 'self': every fetch is same-origin. The OSM
+          # notes and login hosts join it only with OSM_OAUTH_CLIENT_ID set
+          # (#1151), which the "CSP" step covers.
+          want "connect-src 'self'\"" "$O"
           want "osmNotesUrl:                'https://api.openstreetmap.org'" "$O"
           # img-src reduces to 'self' data: plus Panoramax, and no further.
           # Since #862 the equipment illustrations resolve to real file URLs at
@@ -1025,6 +1032,12 @@ jobs:
           expect_fail "upstream carrying a path" \
             'must be an origin with no path' \
             -e BASEMAP_UPSTREAM='https://tiles.example.org/data'
+          expect_fail "OAuth client ID with a quote (config.js injection)" \
+            'OSM_OAUTH_CLIENT_ID may contain only' \
+            -e OSM_OAUTH_CLIENT_ID="abcdefghijklmnopqrst';alert(1)//"
+          expect_fail "OAuth client ID too short" \
+            'OSM_OAUTH_CLIENT_ID must be 20 to 128 characters' \
+            -e OSM_OAUTH_CLIENT_ID=short
           expect_fail "fractional cache size" \
             'at most one unit suffix' \
             -e BASEMAP_URL='https://tiles.example.org/a/{z}/{x}/{y}.png' \

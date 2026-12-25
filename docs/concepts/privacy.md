@@ -38,7 +38,7 @@ Three things still connect the browser to a third party. Each is deliberate, and
 |---|---|---|
 | Panoramax street-level photo **thumbnails** | When you open a playground that has street-level photos | The photo service redirects to hosts that change per installation; a proxy cannot follow them |
 | The Panoramax **viewer** | Only when you click the thumbnail to open it, and only until you close it | It is a full application from another site; running it under spieli's address would hand it spieli's privileges |
-| An OpenStreetMap **note** ("Missing a playground?") | Only when you press Send, and a sent hint's status only when you tap its pin | Sent through one server, every anonymous note would come from one address, which is what OpenStreetMap's spam protection blocks |
+| An OpenStreetMap **note** (a hint about a playground) and the OpenStreetMap **login** it needs | Only when you press Send: the login window (the first time in a tab), the access key, the note. And when you log out | The note is sent with your own OpenStreetMap account; passing it through spieli's server would put your access key in the server's hands and gain nothing |
 
 The viewer goes furthest of the three, which is why it waits for a click. An iframe gets its own browsing context on the provider's site, with cookies, storage and the provider's own scripts; the live viewer tries to set an analytics cookie. spieli loads it with `referrerpolicy="no-referrer"` and a sandbox, but the sandbox has to allow scripts and the frame's own origin, or the viewer renders nothing, so it does not stop that cookie. What protects visitors is that the iframe does not exist until they ask for it, and is destroyed again when they close it.
 
@@ -53,8 +53,8 @@ spieli stores a few things in the browser itself. None of them is sent anywhere:
 | What | Why | When |
 |---|---|---|
 | Whether mapping detail is on | So the map looks the same next time | When you switch it |
-| Number of hints sent in this session | Limits hints to three per session | When you send one; cleared when the tab closes |
-| Your sent hints, to show their status | So you can see whether someone added the playground | Only if you tick the box to keep them; off by default |
+| Your OpenStreetMap access key and user name | So a second hint in the same tab needs no new login. The key may only create notes | After you log in to send a hint; deleted when the tab closes or you log out (which also withdraws it at OpenStreetMap) |
+| A one-time check value for the login | Proves that the login answer belongs to the login you started | From pressing Send until you are logged in, at most 15 minutes |
 | A key pair for reviews | It is your identity to Mangrove, so your reviews can be signed | Only when you write your first review |
 
 ## Federation keeps it split

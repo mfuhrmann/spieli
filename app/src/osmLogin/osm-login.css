@@ -1,0 +1,30 @@
+/* The OSM login landing page (#1151): one centred card, palette from app.css. */
+.osm-login {
+  max-width: 28rem;
+  margin: 15vh auto 0;
+  padding: 1.5rem;
+  text-align: center;
+  font-family: var(--font-sans, inherit);
+  color: var(--color-foreground);
+}
+
+.osm-login__icon {
+  display: block;
+  margin: 0 auto 1rem;
+}
+
+.osm-login__title {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.osm-login__text {
+  margin: 0 0 1rem;
+  line-height: 1.5;
+}
+
+.osm-login__action a {
+  font-weight: 600;
+  color: var(--color-primary);
+}

@@ -34,7 +34,7 @@
   import { accessKind } from '../lib/access.js';
   import { shadeState } from '../lib/shade.js';
   import { deviceKeysOf, activitiesOf, highlightsOf } from '../lib/activities.js';
-  import { poiRadiusM, appMode, mapMinZoom, regionLang, osmNotesUrl } from '../lib/config.js';
+  import { poiRadiusM, appMode, mapMinZoom, regionLang, hintsEnabled } from '../lib/config.js';
   import { reportStep, startHint } from '../stores/reportMissing.js';
   import { getPlaygroundTitle, getPlaygroundLocation, hasOsmName, navigationUrl, isMobileUserAgent } from '../lib/playgroundHelpers.js';
   import { aggregatePlaygroundThemes, areaThemesOf } from '../lib/playgroundThemes.js';
@@ -393,7 +393,8 @@
       mcUrl,
     });
   }
-  $: onHint = osmNotesUrl ? openHint : null;
+  // Hints need the notes server and the OSM login (#1151).
+  $: onHint = hintsEnabled ? openHint : null;
 
   // ── Accordion state (zone B) ──────────────────────────────────────────────
   // Both start closed: the activities above already say what is there, and

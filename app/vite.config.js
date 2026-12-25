@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, createLogger } from 'vite';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 
@@ -19,6 +20,16 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
+    rollupOptions: {
+      // Two pages: the app, and the landing page OSM redirects to after a
+      // login to send a hint (#1151). A Vite entry rather than a file in
+      // public/, so its script is hashed (nginx caches *.js as immutable) and
+      // external (the CSP allows no inline script).
+      input: {
+        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        osmLogin: fileURLToPath(new URL('./osm-login.html', import.meta.url)),
+      },
+    },
   },
   server: {
     host: true, // bind to 0.0.0.0 so the app is reachable on the local network
