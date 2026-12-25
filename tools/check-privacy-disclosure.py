@@ -49,7 +49,8 @@ LINK_ONLY = {
     'mapcomplete.org',
     'www.wikidata.org',
     'wikidata.org',
-    'www.openstreetmap.org',
+    # www.openstreetmap.org is NOT here since #1151: the browser fetches the
+    # OAuth token from it when a visitor logs in to send a hint.
     'openstreetmap.org',
     'de.wikipedia.org',
     'en.wikipedia.org',

@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import {
-    buildNoteText, noteWebUrl, createNote, fetchNoteStatus, mapCompleteAddUrl,
-    readOwnNotes, addOwnNote, updateOwnNoteStatus,
-    canSendMore, countSent, SESSION_LIMIT, _resetSessionCount, DETAILS_MAX,
-    osmObjectUrl, REPORT_EQUIPMENT,
+    buildNoteText, noteWebUrl, osmWebOrigin, createNote, mapCompleteAddUrl, dropLegacyNoteStorage,
+    DETAILS_MAX, osmObjectUrl, REPORT_EQUIPMENT,
 } from './osmNotes.js';
 import { objDevices } from './objPlaygroundEquipment.js';
 
@@ -28,7 +26,7 @@ import { objDevices } from './objPlaygroundEquipment.js';
         'Zaun (eigene Linie):',
         'barrier=fence',
         '',
-        'Gemeldet ohne OSM-Konto. #spieli',
+        'Gesendet über spieli. #spieli',
     ].join('\n'));
 }
 {
@@ -66,7 +64,7 @@ import { objDevices } from './objPlaygroundEquipment.js';
         'Zaun (eigene Linie):',
         'barrier=fence',
         '',
-        'Gemeldet ohne OSM-Konto. #spieli',
+        'Gesendet über spieli. #spieli',
     ].join('\n'));
 }
 {
@@ -86,8 +84,22 @@ assert.equal(osmObjectUrl({ osmType: 'relation', osmId: 7 }), 'https://www.opens
 // Every chip is a known catalogue device, so it has a name and a valid tag.
 for (const k of REPORT_EQUIPMENT) assert.ok(objDevices[k], `REPORT_EQUIPMENT: ${k} not in the catalogue`);
 
+{
+    // #spieli stays (the Matrix feed of spieli notes searches for it); the
+    // note no longer claims to be anonymous (#1151).
+    for (const lang of ['de', 'en', 'sk']) {
+        for (const target of [null, { osmType: 'W', osmId: 1 }]) {
+            const text = buildNoteText({ lang, target });
+            assert.match(text, /#spieli$/);
+            assert.doesNotMatch(text, /OSM-Konto|OSM account/);
+        }
+    }
+}
+
 // --- URLs ------------------------------------------------------------------
 
+assert.equal(osmWebOrigin('https://api.openstreetmap.org/'), 'https://www.openstreetmap.org');
+assert.equal(osmWebOrigin('https://master.apis.dev.openstreetmap.org'), 'https://master.apis.dev.openstreetmap.org');
 assert.equal(noteWebUrl('https://api.openstreetmap.org', 7), 'https://www.openstreetmap.org/note/7');
 assert.equal(noteWebUrl('https://master.apis.dev.openstreetmap.org/', 7), 'https://master.apis.dev.openstreetmap.org/note/7');
 assert.equal(mapCompleteAddUrl(50.5, 9.67, 18.6), 'https://mapcomplete.org/playgrounds.html?z=19&lat=50.500000&lon=9.670000');
@@ -98,85 +110,63 @@ assert.equal(mapCompleteAddUrl(50.5, 9.67, 18.6), 'https://mapcomplete.org/playg
     let seen;
     const fetchImpl = async (url, opts) => {
         seen = { url, opts };
-        return { ok: true, json: async () => ({ properties: { id: 42, status: 'open' } }) };
+        return { ok: true, json: async () => ({ properties: { id: 42, status: 'open', comments: [{ user: 'devosm2' }] } }) };
     };
-    const note = await createNote({ lat: 50.123456789, lon: 9.5, text: 'hi', base: 'https://api.openstreetmap.org/', fetchImpl });
-    assert.deepEqual(note, { id: 42, url: 'https://www.openstreetmap.org/note/42' });
+    const note = await createNote({ lat: 50.123456789, lon: 9.5, text: 'hi', base: 'https://api.openstreetmap.org/', token: 'tok', fetchImpl });
+    assert.deepEqual(note, { id: 42, url: 'https://www.openstreetmap.org/note/42', user: 'devosm2' });
     assert.equal(seen.url, 'https://api.openstreetmap.org/api/0.6/notes.json');
     assert.equal(seen.opts.method, 'POST');
+    assert.equal(seen.opts.headers.Authorization, 'Bearer tok');
     assert.equal(seen.opts.credentials, 'omit');
     assert.equal(seen.opts.body.get('lat'), '50.123457');
     assert.equal(seen.opts.body.get('text'), 'hi');
 }
+{
+    // Never anonymous: without a token nothing goes out at all.
+    let called = false;
+    await assert.rejects(
+        createNote({ lat: 1, lon: 1, text: 'x', base: 'b', fetchImpl: async () => { called = true; } }),
+        /access token/,
+    );
+    assert.equal(called, false);
+}
+{
+    // A note filed under no user (an old server, an odd answer) still counts.
+    const note = await createNote({ lat: 1, lon: 1, text: 'x', base: 'b', token: 't',
+        fetchImpl: async () => ({ ok: true, json: async () => ({ properties: { id: 1 } }) }) });
+    assert.equal(note.user, null);
+}
 await assert.rejects(
-    createNote({ lat: 1, lon: 1, text: 'x', base: 'b', fetchImpl: async () => ({ ok: false, status: 429 }) }),
+    createNote({ lat: 1, lon: 1, text: 'x', base: 'b', token: 't', fetchImpl: async () => ({ ok: false, status: 429 }) }),
     /429/,
 );
 await assert.rejects(
-    createNote({ lat: 1, lon: 1, text: 'x', base: 'b', fetchImpl: async () => ({ ok: true, json: async () => ({}) }) }),
+    createNote({ lat: 1, lon: 1, text: 'x', base: 'b', token: 't', fetchImpl: async () => ({ ok: true, json: async () => ({}) }) }),
     /no note id/,
 );
-
-// --- fetchNoteStatus -------------------------------------------------------
-
-const answer = (status, body) => async () => ({ ok: status < 400, status, json: async () => body });
-assert.equal(await fetchNoteStatus(1, 'b', answer(200, { properties: { status: 'closed' } })), 'closed');
-assert.equal(await fetchNoteStatus(1, 'b', answer(410, null)), 'hidden');
-assert.equal(await fetchNoteStatus(1, 'b', answer(500, null)), null);
-assert.equal(await fetchNoteStatus(1, 'b', async () => { throw new Error('offline'); }), null);
-
-// --- own notes -------------------------------------------------------------
-
-function memStorage() {
-    const m = new Map();
-    return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) };
-}
 {
-    const s = memStorage();
-    assert.deepEqual(readOwnNotes(s), []);
-    addOwnNote({ id: 1, lat: 50, lon: 9, created: '2026-10-16', status: 'open', url: 'u' }, s);
-    addOwnNote({ id: 1, lat: 50, lon: 9, created: '2026-10-16', status: 'open', url: 'u' }, s);
-    assert.equal(readOwnNotes(s).length, 1);
-    assert.equal(updateOwnNoteStatus(1, 'closed', s)[0].status, 'closed');
-    for (let i = 2; i < 30; i++) addOwnNote({ id: i, lat: 50, lon: 9, created: '', status: 'open', url: '' }, s);
-    assert.equal(readOwnNotes(s).length, 20);
-    assert.equal(readOwnNotes(s).at(-1).id, 29);
-}
-{
-    // Garbage and unavailable storage read as "no notes", never throw.
-    const s = memStorage();
-    s.setItem('spieli.ownNotes', '{not json');
-    assert.deepEqual(readOwnNotes(s), []);
-    s.setItem('spieli.ownNotes', JSON.stringify([{ id: 'x' }, { id: 3, lat: 1, lon: 2 }]));
-    assert.equal(readOwnNotes(s).length, 1);
-    const broken = { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } };
-    assert.deepEqual(readOwnNotes(broken), []);
-    assert.doesNotThrow(() => addOwnNote({ id: 1, lat: 1, lon: 1 }, broken));
-    assert.deepEqual(readOwnNotes(null), []);
+    // A failing request carries its status, so the form can tell a rejected token.
+    const err = await createNote({ lat: 1, lon: 1, text: 'x', base: 'b', token: 't', fetchImpl: async () => ({ ok: false, status: 401 }) }).catch(e => e);
+    assert.equal(err.status, 401);
 }
 
-// --- session limit ---------------------------------------------------------
+// --- legacy storage --------------------------------------------------------
 
 {
-    // In memory (no storage available).
-    _resetSessionCount(null);
-    for (let i = 0; i < SESSION_LIMIT; i++) { assert.equal(canSendMore(null), true); countSent(null); }
-    assert.equal(canSendMore(null), false);
-}
-{
-    // Survives a reload: a fresh module state reading the same sessionStorage.
-    const s = { m: new Map(), getItem(k) { return this.m.get(k) ?? null; }, setItem(k, v) { this.m.set(k, v); }, removeItem(k) { this.m.delete(k); } };
-    _resetSessionCount(s);
-    countSent(s); countSent(s);
-    assert.equal(s.getItem('spieli.notesSent'), '2');
-    assert.equal(canSendMore(s), true);
-    countSent(s);
-    assert.equal(canSendMore(s), false);
-}
-{
-    // A failing request carries its status, so the form can tell a refusal.
-    const err = await createNote({ lat: 1, lon: 1, text: 'x', base: 'b', fetchImpl: async () => ({ ok: false, status: 403 }) }).catch(e => e);
-    assert.equal(err.status, 403);
+    const store = () => { const m = new Map(); return { m, getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, v), removeItem: k => m.delete(k) }; };
+    const local = store();
+    const session = store();
+    local.setItem('spieli.ownNotes', '[{"id":1}]');
+    local.setItem('spieli.mappingDetail', '1');
+    session.setItem('spieli.notesSent', '2');
+    dropLegacyNoteStorage(local, session);
+    assert.equal(local.getItem('spieli.ownNotes'), null);
+    assert.equal(session.getItem('spieli.notesSent'), null);
+    // Only the old hint keys: nothing else of the visitor's goes.
+    assert.equal(local.getItem('spieli.mappingDetail'), '1');
+    const broken = { removeItem() { throw new Error('blocked'); } };
+    assert.doesNotThrow(() => dropLegacyNoteStorage(broken, broken));
+    assert.doesNotThrow(() => dropLegacyNoteStorage(null, null));
 }
 
 console.log('osmNotes tests passed');

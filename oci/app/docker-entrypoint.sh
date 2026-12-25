@@ -150,12 +150,12 @@ case "${SAFE_BASEMAP_UPSTREAM#*://}" in
     */*) die "BASEMAP_UPSTREAM must be an origin with no path (scheme://host[:port]), got: $SAFE_BASEMAP_UPSTREAM. The bundled style already carries the provider's own paths; to target a differently-shaped tileserver, rebuild the style against it: tools/build-basemap-style.py --source <its style URL> --asset-base /basemap" ;;
 esac
 
-# OSM notes API for "missing playground" reports (#1000). Not proxied: the
-# browser posts to it directly, and only when the visitor presses Send, so
-# opening the map never contacts it. A proxy would send every anonymous note
-# from this one server address, which is what OSM's spam limits look for.
-# Empty means the public API; false/off turns the anonymous hint off (the
-# MapComplete link stays). Origin only, like BASEMAP_UPSTREAM: the client
+# OSM notes API for hints (#1000, #1073). Not proxied: the browser posts to
+# it directly, and only when the visitor presses Send, so opening the map
+# never contacts it. Notes are sent with the visitor's own OSM account since
+# #1151, so a proxy would gain nothing and would put every visitor's token
+# through this server. Empty means the public API; false/off turns the hint
+# off (the MapComplete link stays). Origin only, like BASEMAP_UPSTREAM: the client
 # appends /api/0.6/notes itself.
 # Case-insensitive like ext_enabled for the PROXY_* switches: False and OFF
 # turn it off, True and ON mean the default, rather than dying as a bad URL.
@@ -172,6 +172,33 @@ if [ -n "$SAFE_OSM_NOTES_URL" ]; then
     esac
     case "${SAFE_OSM_NOTES_URL#https://}" in
         ''|:*|*/*) die "OSM_NOTES_URL must be an origin with no path (https://host[:port]), got: $SAFE_OSM_NOTES_URL" ;;
+    esac
+fi
+
+# OAuth 2 client for hints (#1151): the client ID of a public (not
+# confidential) application with scope write_notes, registered on the notes
+# server with https://<this origin>/osm-login.html as a redirect URI. Without
+# it no hint is offered, only MapComplete. No default: a client ID only works
+# on the origins registered with it, so a built-in one would fail on every
+# other instance at OSM's authorize step.
+SAFE_OSM_OAUTH_CLIENT_ID="${OSM_OAUTH_CLIENT_ID:-}"
+if [ -n "$SAFE_OSM_OAUTH_CLIENT_ID" ]; then
+    case "$SAFE_OSM_OAUTH_CLIENT_ID" in
+        *[!A-Za-z0-9_-]*) die "OSM_OAUTH_CLIENT_ID may contain only letters, digits, _ and - (got: $SAFE_OSM_OAUTH_CLIENT_ID)" ;;
+    esac
+    if [ "${#SAFE_OSM_OAUTH_CLIENT_ID}" -lt 20 ] || [ "${#SAFE_OSM_OAUTH_CLIENT_ID}" -gt 128 ]; then
+        die "OSM_OAUTH_CLIENT_ID must be 20 to 128 characters long (got ${#SAFE_OSM_OAUTH_CLIENT_ID})"
+    fi
+fi
+# Where the login and the token exchange run. The public API lives on its own
+# host while OAuth runs on the website's; every other server (the dev sandbox,
+# a self-hosted one) serves both from one origin. Same rule as osmWebOrigin in
+# app/src/lib/osmNotes.js. Empty unless hints are on, which needs both values.
+SAFE_OSM_AUTH_ORIGIN=""
+if [ -n "$SAFE_OSM_NOTES_URL" ] && [ -n "$SAFE_OSM_OAUTH_CLIENT_ID" ]; then
+    case "$SAFE_OSM_NOTES_URL" in
+        https://api.openstreetmap.org) SAFE_OSM_AUTH_ORIGIN="https://www.openstreetmap.org" ;;
+        *)                             SAFE_OSM_AUTH_ORIGIN="$SAFE_OSM_NOTES_URL" ;;
     esac
 fi
 
@@ -1338,8 +1365,12 @@ fi
 if [ -z "$EXT_MANGROVE" ]; then
     _csp_connect=$(_csp_append "$_csp_connect" "https://api.mangrove.reviews")
 fi
-if [ -n "$SAFE_OSM_NOTES_URL" ]; then
+# Only while hints are on: without a client ID the browser never sends a note.
+if [ -n "$SAFE_OSM_AUTH_ORIGIN" ]; then
     _csp_connect=$(_csp_append "$_csp_connect" "$SAFE_OSM_NOTES_URL")
+    if [ "$SAFE_OSM_AUTH_ORIGIN" != "$SAFE_OSM_NOTES_URL" ]; then
+        _csp_connect=$(_csp_append "$_csp_connect" "$SAFE_OSM_AUTH_ORIGIN")
+    fi
 fi
 
 # Basemap hosts belong in BOTH directives, which is easy to get wrong: raster
@@ -1490,6 +1521,7 @@ window.APP_CONFIG = {
   commonsFileBase:   '${EXT_COMMONS_FILE_BASE}',
   mangroveApiUrl:    '${EXT_MANGROVE_URL}',
   osmNotesUrl:       '${SAFE_OSM_NOTES_URL}',
+  osmOauthClientId:  '${SAFE_OSM_OAUTH_CLIENT_ID}',
   defaultLocale:     '${SAFE_DEFAULT_LOCALE}',
   regionLang:        '${SAFE_REGION_LANG}',
   regionCountry:     '${SAFE_REGION_COUNTRY}',
@@ -1520,6 +1552,7 @@ window.APP_CONFIG = {
   commonsFileBase:            '${EXT_COMMONS_FILE_BASE}',
   mangroveApiUrl:             '${EXT_MANGROVE_URL}',
   osmNotesUrl:                '${SAFE_OSM_NOTES_URL}',
+  osmOauthClientId:           '${SAFE_OSM_OAUTH_CLIENT_ID}',
   defaultLocale:              '${SAFE_DEFAULT_LOCALE}',
   regionLang:                 '${SAFE_REGION_LANG}',
   regionCountry:              '${SAFE_REGION_COUNTRY}',
@@ -1727,20 +1760,20 @@ EXTROW_OSMWIKI
       </tr>
 EXTROW_MG
         fi
-        if [ -n "$SAFE_OSM_NOTES_URL" ]; then
-            # The default host is written out literally rather than through the
-            # variable, so tools/check-privacy-disclosure.py can see it.
+        if [ -n "$SAFE_OSM_AUTH_ORIGIN" ]; then
+            # The default hosts are written out literally rather than through
+            # the variables, so tools/check-privacy-disclosure.py can see them.
             if [ "$SAFE_OSM_NOTES_URL" = "https://api.openstreetmap.org" ]; then
-                _notes_code='<code>api.openstreetmap.org</code>'
+                _notes_code='<code>www.openstreetmap.org</code>, <code>api.openstreetmap.org</code>'
             else
                 _notes_code="<code>$(printf '%s' "${SAFE_OSM_NOTES_URL#https://}" | tr -cd 'A-Za-z0-9._:-')</code>"
             fi
             cat >> "$EXT_ROWS_FILE" <<EXTROW_NOTES
       <tr>
-        <td><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> – Notizen<br>${_notes_code}</td>
-        <td>Hinweis auf einen fehlenden Spielplatz als OSM-Notiz; Abruf des Bearbeitungsstands eigener Hinweise</td>
-        <td>Nur beim Absenden eines Hinweises sowie beim Antippen eines eigenen Hinweises auf der Karte. Nicht beim bloßen Aufrufen oder Bewegen der Karte</td>
-        <td>IP-Adresse, User-Agent, Koordinaten der markierten Stelle und der eingegebene Hinweistext. Ein Referer und Cookies werden nicht übertragen. Die OpenStreetMap Foundation (Vereinigtes Königreich; Daten in Großbritannien und den Niederlanden) ist dafür eigenständig verantwortlich und speichert die IP-Adresse zusammen mit der Notiz, um Missbrauch zu verhindern. Die Notiz ist auf openstreetmap.org dauerhaft öffentlich einsehbar und kann nicht durch Sie selbst gelöscht werden, nur durch die Moderation von OpenStreetMap. Siehe die <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Datenschutzerklärung der OpenStreetMap Foundation</a></td>
+        <td><a href="https://www.openstreetmap.org/" target="_blank" rel="noopener">OpenStreetMap</a> – Anmeldung und Notizen<br>${_notes_code}</td>
+        <td>Anmeldung mit Ihrem OpenStreetMap-Konto und Senden eines Hinweises zu einem Spielplatz als OSM-Notiz</td>
+        <td>Nur wenn Sie einen Hinweis absenden: Anmeldung in einem Fenster von openstreetmap.org (beim ersten Hinweis in einem Tab), Abruf des Zugangsschlüssels, Senden der Notiz. Außerdem beim Abmelden im Hinweisformular. Nicht beim bloßen Aufrufen oder Bewegen der Karte</td>
+        <td>IP-Adresse, User-Agent, Ihr OpenStreetMap-Konto, Koordinaten der markierten Stelle und der eingegebene Hinweistext. Die Anmeldung selbst findet auf openstreetmap.org statt; spieli erhält dabei nur einen Zugangsschlüssel, der ausschließlich Notizen anlegen darf, nie Ihr Passwort. Bei den Anfragen von spieli werden kein Referer und keine Cookies übertragen. Die Notiz erscheint auf openstreetmap.org dauerhaft öffentlich unter Ihrem Benutzernamen und kann nicht durch Sie selbst gelöscht werden, nur durch die Moderation von OpenStreetMap. Die OpenStreetMap Foundation (Vereinigtes Königreich; Daten in Großbritannien und den Niederlanden) ist dafür eigenständig verantwortlich. Siehe die <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener">Datenschutzerklärung der OpenStreetMap Foundation</a></td>
       </tr>
 EXTROW_NOTES
         fi

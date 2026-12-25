@@ -29,6 +29,10 @@ window.APP_CONFIG = {
   // OSM notes API for "missing playground" reports. Local dev points at the
   // OSM dev sandbox so testing never creates real notes. Empty = off.
   osmNotesUrl: 'https://master.apis.dev.openstreetmap.org',
+  // OAuth client for hints on the dev sandbox (#1151): a public client with
+  // scope write_notes and the redirect URI http://127.0.0.1:5173/osm-login.html,
+  // so open the dev server as 127.0.0.1, not localhost. Empty = no hint.
+  osmOauthClientId: 'rlcSwJN7gss5e5TS06Pwnzh7C4pOi75Kpn3gvFp8R2E',
 
   // --- Hub mode ---
   registryUrl: './registry.json',

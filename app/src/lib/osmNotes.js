@@ -1,9 +1,11 @@
-// Reporting a playground that is not in OpenStreetMap yet (#1000).
+// Hints about playgrounds: one that is not in OpenStreetMap yet (#1000), or
+// what is at one spieli knows (#1073).
 //
-// A report becomes an OSM note: a public pin on openstreetmap.org that local
-// mappers review. Notes can still be created without an account, which is the
-// whole point — MapComplete needs one. spieli stores nothing server-side; the
-// browser posts the note itself, and only when the visitor presses Send.
+// A hint becomes an OSM note: a public pin on openstreetmap.org that local
+// mappers review. It is sent with the visitor's own OSM account (#1151; the
+// login is in lib/osmLogin.js), because OSM is phasing out anonymous notes.
+// spieli stores nothing server-side; the browser posts the note itself, and
+// only when the visitor presses Send.
 //
 // The note is read by mappers, not by the visitor, so its text is written in
 // the region's language (`regionLang`) rather than the UI's, and names the
@@ -33,7 +35,7 @@ const NOTE_TEXT = {
         areaTags: 'Tags für die Spielplatzfläche',
         equipmentTags: 'Ausstattung (je ein eigener Punkt)',
         fenceTags: 'Zaun (eigene Linie)',
-        source: 'Gemeldet ohne OSM-Konto. #spieli',
+        source: 'Gesendet über spieli. #spieli',
         hintIntro: 'Ein Besucher von spieli ergänzt diesen Spielplatz:',
         hintAreaTags: 'Vorschlag für die Spielplatzfläche',
     },
@@ -43,7 +45,7 @@ const NOTE_TEXT = {
         areaTags: 'Tags for the playground area',
         equipmentTags: 'Equipment (one point each)',
         fenceTags: 'Fence (its own way)',
-        source: 'Reported without an OSM account. #spieli',
+        source: 'Sent via spieli. #spieli',
         hintIntro: 'A spieli visitor adds to this playground:',
         hintAreaTags: 'Suggested tags for the playground area',
     },
@@ -104,20 +106,29 @@ function trimBase(base) {
 }
 
 /**
- * The page a visitor can open to follow their note. The production API lives
- * on its own host, but notes are shown on the website; every other server
- * (the dev sandbox, a self-hosted one) serves both from one origin.
+ * The website origin that belongs to a notes API origin: where notes are
+ * shown and where the OAuth login runs. The production API lives on its own
+ * host; every other server (the dev sandbox, a self-hosted one) serves both
+ * from one origin. docker-entrypoint.sh applies the same rule for the CSP.
  */
+export function osmWebOrigin(base) {
+    return trimBase(base).replace('://api.openstreetmap.org', '://www.openstreetmap.org');
+}
+
+/** The page a visitor can open to follow their note. */
 export function noteWebUrl(base, id) {
-    const origin = trimBase(base).replace('://api.openstreetmap.org', '://www.openstreetmap.org');
-    return `${origin}/note/${id}`;
+    return `${osmWebOrigin(base)}/note/${id}`;
 }
 
 /**
- * Creates an anonymous note. Resolves to `{ id, url }`; throws on failure.
- * @param {{ lat: number, lon: number, text: string, base: string, fetchImpl?: typeof fetch }} args
+ * Creates a note with the visitor's access token. Resolves to
+ * `{ id, url, user }` (`user`: the OSM display name the note is filed under,
+ * or null); throws on failure, with the HTTP status as `err.status`.
+ * @param {{ lat: number, lon: number, text: string, base: string, token: string, fetchImpl?: typeof fetch }} args
  */
-export async function createNote({ lat, lon, text, base, fetchImpl = fetch }) {
+export async function createNote({ lat, lon, text, base, token, fetchImpl = fetch }) {
+    // Never anonymous (#1151), even where the server would still accept it.
+    if (!token) throw new Error('createNote needs an access token');
     const body = new URLSearchParams({
         lat: lat.toFixed(6),
         lon: lon.toFixed(6),
@@ -126,8 +137,9 @@ export async function createNote({ lat, lon, text, base, fetchImpl = fetch }) {
     const res = await fetchImpl(`${trimBase(base)}/api/0.6/notes.json`, {
         method: 'POST',
         body,
-        // No cookies: the note is anonymous even for a visitor who happens to
-        // be logged in to OSM in this browser.
+        headers: { Authorization: `Bearer ${token}` },
+        // The token says who sends it; OSM's own cookies in this browser must
+        // not, and the page the visitor was looking at is nobody's business.
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
     });
@@ -139,105 +151,25 @@ export async function createNote({ lat, lon, text, base, fetchImpl = fetch }) {
     const data = await res.json();
     const id = data?.properties?.id;
     if (!Number.isInteger(id)) throw new Error('OSM notes API returned no note id');
-    return { id, url: noteWebUrl(base, id) };
+    const user = data?.properties?.comments?.[0]?.user;
+    return { id, url: noteWebUrl(base, id), user: typeof user === 'string' && user ? user : null };
 }
 
-/**
- * A note's current status: 'open' | 'closed' | 'hidden', or null when it
- * could not be checked. Hidden notes (removed by a moderator) answer 410.
- */
-export async function fetchNoteStatus(id, base, fetchImpl = fetch) {
-    try {
-        const res = await fetchImpl(`${trimBase(base)}/api/0.6/notes/${id}.json`, {
-            credentials: 'omit',
-            referrerPolicy: 'no-referrer',
-        });
-        if (res.status === 410) return 'hidden';
-        if (!res.ok) return null;
-        const status = (await res.json())?.properties?.status;
-        return status === 'open' || status === 'closed' ? status : null;
-    } catch {
-        return null;
-    }
-}
-
-/** MapComplete's playground theme, opened at a spot, for visitors with an OSM account. */
+/** MapComplete's playground theme, opened at a spot, for visitors who map themselves. */
 export function mapCompleteAddUrl(lat, lon, zoom = 19) {
     return `https://mapcomplete.org/playgrounds.html?z=${Math.round(zoom)}&lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`;
 }
 
-// --- The visitor's own notes ------------------------------------------------
-// Kept in this browser only, so the visitor can see what became of a hint.
-// A convenience, not state anyone relies on: every access tolerates storage
-// being unavailable.
-
-const OWN_KEY = 'spieli.ownNotes';
-const OWN_MAX = 20;
-
-function storageOrNull() {
-    try { return globalThis.localStorage ?? null; } catch { return null; }
+/**
+ * Deletes what earlier versions kept in the browser: the opt-in list of sent
+ * hints (`spieli.ownNotes`) and the per-session count (`spieli.notesSent`).
+ * Both went with #1151; nothing of the old feature may stay behind.
+ */
+export function dropLegacyNoteStorage(local = storageOrNull('localStorage'), session = storageOrNull('sessionStorage')) {
+    try { local?.removeItem('spieli.ownNotes'); } catch { /* storage blocked */ }
+    try { session?.removeItem('spieli.notesSent'); } catch { /* storage blocked */ }
 }
 
-/** @returns {Array<{ id: number, lat: number, lon: number, created: string, status: string, url: string }>} */
-export function readOwnNotes(storage = storageOrNull()) {
-    try {
-        const list = JSON.parse(storage?.getItem(OWN_KEY) ?? '[]');
-        return Array.isArray(list)
-            ? list.filter(n => Number.isInteger(n?.id) && Number.isFinite(n?.lat) && Number.isFinite(n?.lon))
-            : [];
-    } catch {
-        return [];
-    }
-}
-
-function writeOwnNotes(list, storage) {
-    try { storage?.setItem(OWN_KEY, JSON.stringify(list.slice(-OWN_MAX))); } catch { /* storage full or blocked */ }
-}
-
-export function addOwnNote(note, storage = storageOrNull()) {
-    const list = readOwnNotes(storage).filter(n => n.id !== note.id);
-    list.push(note);
-    writeOwnNotes(list, storage);
-    return readOwnNotes(storage);
-}
-
-export function updateOwnNoteStatus(id, status, storage = storageOrNull()) {
-    const list = readOwnNotes(storage).map(n => (n.id === id ? { ...n, status } : n));
-    writeOwnNotes(list, storage);
-    return list;
-}
-
-// --- Session limit ----------------------------------------------------------
-// The one spam guard. Traffic is low, and a visitor reporting more than a
-// handful of playgrounds in one sitting is better served by MapComplete.
-// Kept in sessionStorage so a reload does not reset it; falls back to memory
-// where storage is unavailable.
-
-export const SESSION_LIMIT = 3;
-const SENT_KEY = 'spieli.notesSent';
-let sentInMemory = 0;
-
-function sessionOrNull() {
-    try { return globalThis.sessionStorage ?? null; } catch { return null; }
-}
-
-function sentCount(storage = sessionOrNull()) {
-    try {
-        const n = Number.parseInt(storage?.getItem(SENT_KEY) ?? '', 10);
-        return Number.isFinite(n) ? Math.max(n, sentInMemory) : sentInMemory;
-    } catch {
-        return sentInMemory;
-    }
-}
-
-export function canSendMore(storage = sessionOrNull()) { return sentCount(storage) < SESSION_LIMIT; }
-
-export function countSent(storage = sessionOrNull()) {
-    sentInMemory = sentCount(storage) + 1;
-    try { storage?.setItem(SENT_KEY, String(sentInMemory)); } catch { /* memory only */ }
-}
-
-export function _resetSessionCount(storage = sessionOrNull()) {
-    sentInMemory = 0;
-    try { storage?.removeItem(SENT_KEY); } catch { /* nothing to reset */ }
+function storageOrNull(kind) {
+    try { return globalThis[kind] ?? null; } catch { return null; }
 }

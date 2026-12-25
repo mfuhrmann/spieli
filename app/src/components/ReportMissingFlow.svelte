@@ -1,22 +1,18 @@
 <script>
   // "Missing a playground?" (#1000): crosshair placement, duplicate check,
-  // form, thank-you — plus the empty-area hint and the visitor's own sent
-  // hints as pins. The entry points only call startReport() — or, for a
-  // playground spieli already knows, startHint() (#1073), which opens the
-  // form directly over the panel; everything after that lives here. Note text, sending and storage are in
-  // lib/osmNotes.js.
+  // form, thank-you, plus the empty-area hint. The entry points only call
+  // startReport() or, for a playground spieli already knows, startHint()
+  // (#1073), which opens the form directly over the panel; everything after
+  // that lives here. A hint is sent with the visitor's own OSM account
+  // (#1151): the login runs on Send, in a popup, and the form waits for it.
+  // Note text and sending are in lib/osmNotes.js, the login in lib/osmLogin.js.
   import { onDestroy, tick } from 'svelte';
   import { get } from 'svelte/store';
   import { _ } from 'svelte-i18n';
-  import { MapPinPlus, Navigation2, X, Check, CircleHelp, Info, MessageSquarePlus, Pencil, ExternalLink } from 'lucide-svelte';
-  import VectorLayer from 'ol/layer/Vector.js';
-  import VectorSource from 'ol/source/Vector.js';
-  import Feature from 'ol/Feature.js';
-  import Point from 'ol/geom/Point.js';
+  import { MapPinPlus, Navigation2, X, Check, Info, Pencil, ExternalLink, LogOut } from 'lucide-svelte';
   import { fromLonLat, toLonLat } from 'ol/proj.js';
   import { buffer } from 'ol/extent.js';
   import GeoJSON from 'ol/format/GeoJSON.js';
-  import { Style, Circle as CircleStyle, Fill, Stroke, Text } from 'ol/style.js';
   import { modal, modalOpen } from '../stores/modalOpen.js';
   import { mapStore } from '../stores/map.js';
   import { playgroundSourceStore } from '../stores/playgroundSource.js';
@@ -31,12 +27,15 @@
   import { fetchPlaygroundsBbox } from '../lib/api.js';
   import { tagWithBackend } from '../hub/backendTag.js';
   import { getPlaygroundTitle, fitViewToSelection } from '../lib/playgroundHelpers.js';
-  import { osmNotesUrl, regionLang, privacyUrl, apiBaseUrl } from '../lib/config.js';
+  import { osmNotesUrl, osmOauthClientId, hintsEnabled, regionLang, privacyUrl, apiBaseUrl } from '../lib/config.js';
   import {
-    REPORT_EQUIPMENT, REPORT_SHADE, DETAILS_MAX, NAME_MAX, buildNoteText, createNote, fetchNoteStatus,
-    mapCompleteAddUrl, readOwnNotes, addOwnNote, updateOwnNoteStatus,
-    canSendMore, countSent, SESSION_LIMIT,
+    REPORT_EQUIPMENT, REPORT_SHADE, DETAILS_MAX, NAME_MAX, buildNoteText, createNote,
+    mapCompleteAddUrl, dropLegacyNoteStorage,
   } from '../lib/osmNotes.js';
+  import {
+    preparePkce, authorizeUrl, redirectUri, savePending, readPending, clearPending,
+    readResult, clearResult, exchangeCode, revokeToken, readLogin, saveLogin, forgetLogin, RESULT_KEY,
+  } from '../lib/osmLogin.js';
 
   /** Fallback backend URL for a duplicate hit that carries no `_backendUrl`. */
   export let defaultBackendUrl = '';
@@ -59,54 +58,15 @@
   let shade = null;         // hint form only: 'yes' | 'partial' | null
   let name = '';
   let details = '';
-  // Opt-in: keeping the hint in localStorage is not something the visitor
-  // asked for by sending it, so it needs their say-so (TDDDG § 25).
-  let remember = false;
   let sending = false;
-  let sendError = false;
-  let sentNote = null;      // { id, url }
+  let sendError = false;    // false | 'failed' | 'relogin'
+  let sentNote = null;      // { id, url, user }
+
+  // Earlier versions could keep sent hints on the device and counted them per
+  // session; both went with #1151, and so does what they stored.
+  dropLegacyNoteStorage();
 
   // ── map wiring ────────────────────────────────────────────────────────────
-
-  const ownSource = new VectorSource();
-  const ownLayer = new VectorLayer({ source: ownSource, zIndex: 25, minZoom: 11 });
-  // Map.svelte's click handler skips features on this layer: a tap on an own
-  // pin is ours alone, not also a playground selection or an empty-map click.
-  ownLayer.set('spieliOwnNotes', true);
-  ownLayer.setStyle(ownNoteStyle);
-
-  const ownStyles = new Map();
-  function ownNoteStyle(feature) {
-    const status = feature.get('status') === 'closed' ? 'closed'
-      : feature.get('status') === 'hidden' ? 'hidden' : 'open';
-    let style = ownStyles.get(status);
-    if (!style) {
-      const colour = status === 'closed' ? '#059669' : status === 'hidden' ? '#9ca3af' : '#d97706';
-      style = new Style({
-        image: new CircleStyle({
-          radius: 10,
-          fill: new Fill({ color: colour }),
-          stroke: new Stroke({ color: '#ffffff', width: 2 }),
-        }),
-        text: new Text({
-          text: status === 'closed' ? '✓' : '?',
-          font: 'bold 12px system-ui, sans-serif',
-          fill: new Fill({ color: '#ffffff' }),
-        }),
-      });
-      ownStyles.set(status, style);
-    }
-    return style;
-  }
-
-  function refreshOwnPins(list = readOwnNotes()) {
-    ownSource.clear();
-    ownSource.addFeatures(list.map(n => {
-      const f = new Feature({ geometry: new Point(fromLonLat([n.lon, n.lat])) });
-      f.setProperties({ noteId: n.id, status: n.status, created: n.created, url: n.url });
-      return f;
-    }));
-  }
 
   let attachedMap = null;
   let emptyTimer = null;
@@ -151,38 +111,23 @@
     watchedSource?.on('change', onSourceChange);
   }
 
-  function onMapClick(evt) {
-    if (get(reportStep)) return;
-    const hit = attachedMap.forEachFeatureAtPixel(evt.pixel, f => f, {
-      layerFilter: l => l === ownLayer,
-      hitTolerance: 6,
-    });
-    if (hit) openOwnNote(hit);
-    else ownPopup = null;
-  }
-
   function attach(map) {
     if (attachedMap === map) return;
     detach();
     if (!map) return;
     attachedMap = map;
-    map.addLayer(ownLayer);
     map.on('moveend', onMoveEnd);
-    map.on('click', onMapClick);
     zoom = map.getView().getZoom() ?? 0;
-    refreshOwnPins();
   }
 
   function detach() {
     if (!attachedMap) return;
-    attachedMap.removeLayer(ownLayer);
     attachedMap.un('moveend', onMoveEnd);
-    attachedMap.un('click', onMapClick);
     attachedMap = null;
   }
 
   $: attach($mapStore);
-  onDestroy(() => { detach(); watchSource(null); clearTimeout(emptyTimer); });
+  onDestroy(() => { detach(); watchSource(null); clearTimeout(emptyTimer); if (awaitingLogin) cancelLogin(); });
 
   // ── place step ────────────────────────────────────────────────────────────
 
@@ -192,6 +137,9 @@
   $: onStepChange($reportStep);
   function onStepChange(step) {
     if (step && lastStep === null) beginReport();
+    // Closed (or moved off the form) while waiting for the login: the login
+    // is abandoned, so its verifier must not stay behind.
+    if (step !== 'form' && awaitingLogin) cancelLogin();
     if (step !== lastStep) moveFocus(step);
     lastStep = step;
   }
@@ -210,14 +158,13 @@
 
   function beginReport() {
     showEmptyHint = false;
-    ownPopup = null;
     equipment = [];
     fenced = false;
     shade = null;
     name = '';
     details = '';
-    remember = false;
     sendError = false;
+    loginNote = null;
     sentNote = null;
     dupeFeature = null;
     checking = false;
@@ -227,7 +174,10 @@
     // button does not change under the visitor's finger.
     const target = get(reportTarget);
     spot = target ? { lat: target.lat, lon: target.lon } : null;
-    limitAtOpen = !canSendMore();
+    outside = false;
+    login = readLogin();
+    // Ready before Send, so Send can open the login popup within the click.
+    if (hintsEnabled && !login) preparePkceNow();
   }
 
   function useMyLocation() {
@@ -262,10 +212,11 @@
     const coverage = get(dataCoverage);
     outside = !isCovered(coverage, lon, lat);
     if (outside) {
-      // No data here: no duplicate check is possible, so only MapComplete,
-      // which shows what OSM already has, is offered.
+      // No data here, so no duplicate check is possible. The form still
+      // comes, with a sentence saying so: a duplicate note costs a local
+      // mapper one click, an editor costs the visitor their hint.
       dupeFeature = null;
-      reportStep.set('choose');
+      afterPlace();
       return;
     }
     const id = flowId;
@@ -278,7 +229,14 @@
     checking = false;
     if (id !== flowId || get(reportStep) !== 'place') return;
     dupeFeature = nearbyPlayground(center, lat, nearby);
-    reportStep.set(dupeFeature ? 'dupe' : 'choose');
+    if (dupeFeature) reportStep.set('dupe');
+    else afterPlace();
+  }
+
+  // Placing ends in the hint form (#1151: no choose step, the hint is the main
+  // way). Without hints on this instance, in the one MapComplete card.
+  function afterPlace() {
+    reportStep.set(hintsEnabled ? 'form' : 'mapcomplete');
   }
 
   // Ask the backend(s) holding this spot for playgrounds right around it.
@@ -336,7 +294,6 @@
   // ── form step ─────────────────────────────────────────────────────────────
 
   // Hint about a known playground: offer only what is not known yet (#1073).
-  let limitAtOpen = false;
   $: target = $reportTarget;
   $: chipKeys = target
     ? REPORT_EQUIPMENT.filter(k => !(target.knownDevices ?? []).includes(k))
@@ -354,8 +311,117 @@
     equipment = equipment.includes(key) ? equipment.filter(k => k !== key) : [...equipment, key];
   }
 
+  // ── login and sending (#1151) ─────────────────────────────────────────────
+
+  let login = null;         // { token, user } for this tab, or null
+  let pkce = null;          // { verifier, state, challenge }, prepared before Send
+  let pkcePending = null;   // the promise preparing it
+  let awaitingLogin = false;
+  let loginUrl = '';
+  let loginWindow = null;
+  let loginNote = null;     // 'declined' | null
+  const redirect = redirectUri();
+
+  function preparePkceNow() {
+    pkce = null;
+    pkcePending = preparePkce()
+      .then(p => (pkce = p))
+      .catch((err) => {
+        // No Web Crypto: plain http to a LAN address, or a very old browser.
+        console.warn('[report] the OSM login is not available here:', err);
+        return null;
+      });
+  }
+
   async function send() {
-    if (!spot || sending || !canSendMore()) return;
+    if (!spot || sending || awaitingLogin) return;
+    sendError = false;
+    loginNote = null;
+    login = readLogin();
+    if (login) {
+      await sendWith(login.token);
+      return;
+    }
+    // Not logged in yet. Everything up to window.open stays synchronous when
+    // the pair is ready: a popup opened after an await is blocked.
+    const p = pkce ?? await pkcePending;
+    if (!p || !savePending(p)) {
+      // Without Web Crypto or storage the login cannot complete.
+      sendError = 'failed';
+      return;
+    }
+    loginUrl = authorizeUrl({
+      base: osmNotesUrl, clientId: osmOauthClientId, redirect, challenge: p.challenge, state: p.state,
+    });
+    loginWindow = window.open(loginUrl, 'spieli-osm-login', 'popup,width=600,height=720');
+    awaitingLogin = true;
+  }
+
+  // The landing page hands the answer over through localStorage. A tab in the
+  // background (a phone that froze it while the visitor confirmed their
+  // email) may miss the storage event, so returning to it checks as well.
+  function onStorage(e) {
+    if (e.key === RESULT_KEY && e.newValue) takeLoginResult();
+  }
+  function onReturn() {
+    if (document.visibilityState === 'visible') takeLoginResult();
+  }
+
+  async function takeLoginResult() {
+    if (!awaitingLogin) return;
+    const result = readResult();
+    const pending = readPending();
+    // Not ours: an abandoned attempt, or another spieli tab's login.
+    if (!result || !pending || result.state !== pending.state) return;
+    // Taking it is the acknowledgement the landing page waits for.
+    clearResult();
+    clearPending();
+    awaitingLogin = false;
+    loginWindow = null;
+    preparePkceNow();
+    if (result.error || !result.code) {
+      loginNote = 'declined';
+      return;
+    }
+    const id = flowId;
+    sending = true;
+    reportBusy.set(true);
+    try {
+      const token = await exchangeCode({
+        base: osmNotesUrl, clientId: osmOauthClientId, code: result.code, verifier: pending.verifier, redirect,
+      });
+      login = { token, user: null };
+      saveLogin(login);
+    } catch (err) {
+      console.warn('[report] the OSM login failed:', err);
+      sendError = 'failed';
+      return;
+    } finally {
+      sending = false;
+      reportBusy.set(false);
+    }
+    if (id !== flowId) return;
+    await sendWith(login.token);
+  }
+
+  function cancelLogin() {
+    awaitingLogin = false;
+    clearPending();
+    try { loginWindow?.close(); } catch { /* already gone */ }
+    loginWindow = null;
+    preparePkceNow();
+  }
+
+  function logout() {
+    const token = login?.token;
+    forgetLogin();
+    login = null;
+    sendError = false;
+    if (token) revokeToken({ base: osmNotesUrl, clientId: osmOauthClientId, token });
+    preparePkceNow();
+  }
+
+  async function sendWith(token) {
     const id = flowId;
     sending = true;
     reportBusy.set(true);
@@ -364,32 +430,30 @@
       const text = buildNoteText({
         equipment, fenced, shade, name: offerName ? name : '', details, lang: regionLang, target,
       });
-      const note = await createNote({ lat: spot.lat, lon: spot.lon, text, base: osmNotesUrl });
-      countSent();
+      const note = await createNote({ lat: spot.lat, lon: spot.lon, text, base: osmNotesUrl, token });
+      // The note names the account: from now on the form can say who is
+      // logged in, without asking for read access to the profile.
+      if (note.user) {
+        login = { token, user: note.user };
+        saveLogin(login);
+      }
       // Closing is blocked while sending, but a restart in between would
       // still be overtaken by this answer.
       if (id !== flowId) return;
       sentNote = note;
-      // Hints about a known playground get no own pin: the playground is on
-      // the map already, and a pin on its interior point would swallow taps
-      // meant for it.
-      if (remember && !target) {
-        refreshOwnPins(addOwnNote({
-          id: sentNote.id,
-          lat: spot.lat,
-          lon: spot.lon,
-          created: new Date().toISOString().slice(0, 10),
-          status: 'open',
-          url: sentNote.url,
-        }));
-      }
       reportStep.set('done');
     } catch (err) {
       console.warn('[report] sending the note failed:', err);
-      // 401/403: OSM no longer takes notes without an account (a change the
-      // community has debated). Say so and point to MapComplete instead of a
-      // generic "try again later".
-      sendError = err?.status === 401 || err?.status === 403 ? 'refused' : 'failed';
+      if (err?.status === 401 || err?.status === 403) {
+        // The token is no longer accepted (revoked on openstreetmap.org, say):
+        // forget it, and the next Send logs in again. The form stays.
+        forgetLogin();
+        login = null;
+        preparePkceNow();
+        sendError = 'relogin';
+      } else {
+        sendError = 'failed';
+      }
     } finally {
       sending = false;
       reportBusy.set(false);
@@ -397,27 +461,6 @@
   }
 
   $: mcUrl = target?.mcUrl || (spot ? mapCompleteAddUrl(spot.lat, spot.lon) : '');
-  $: limitReached = $reportStep === 'choose' && !canSendMore();
-
-  // ── own notes ─────────────────────────────────────────────────────────────
-
-  let ownPopup = null;   // { id, created, url, status, checking }
-
-  // The status is fetched on click, never on load: opening the map must not
-  // contact OSM on the visitor's behalf.
-  async function openOwnNote(f) {
-    const id = f.get('noteId');
-    ownPopup = { id, created: f.get('created'), url: f.get('url'), status: f.get('status'), checking: true };
-    const status = await fetchNoteStatus(id, osmNotesUrl);
-    if (ownPopup?.id !== id) return;
-    ownPopup = { ...ownPopup, status: status ?? 'unknown', checking: false };
-    if (status) refreshOwnPins(updateOwnNoteStatus(id, status));
-  }
-
-  function formatDate(iso) {
-    const d = new Date(iso);
-    return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString();
-  }
 
   // ── keyboard ──────────────────────────────────────────────────────────────
 
@@ -429,11 +472,11 @@
       e.preventDefault();
       cancelReport();   // a no-op while sending
     }
-    else if (ownPopup) ownPopup = null;
   }
 </script>
 
-<svelte:window onkeydown={onKeydown} />
+<svelte:window onkeydown={onKeydown} onstorage={onStorage} onfocus={onReturn} />
+<svelte:document onvisibilitychange={onReturn} />
 
 {#if $reportStep === 'place' || $reportStep === 'dupe'}
   <div class="crosshair" aria-hidden="true">
@@ -479,57 +522,37 @@
     <h2 class="card-title" tabindex="-1" data-report-focus>{$_('report.dupe.title')}</h2>
     <p class="card-text">{$_('report.dupe.text', { values: { name: dupeTitle } })}</p>
     <div class="card-actions">
-      <button type="button" class="btn btn-secondary" onclick={() => reportStep.set('choose')}>{$_('report.dupe.other')}</button>
+      <button type="button" class="btn btn-secondary" onclick={afterPlace}>{$_('report.dupe.other')}</button>
       <button type="button" class="btn btn-primary" onclick={showDupe}>{$_('report.dupe.show')}</button>
     </div>
   </div>
 {/if}
 
-{#if $reportStep === 'choose' || $reportStep === 'form' || $reportStep === 'done'}
+{#if $reportStep === 'mapcomplete' || $reportStep === 'form' || $reportStep === 'done'}
   <!-- svelte-ignore a11y-click-events-have-key-events -->
   <!-- svelte-ignore a11y-no-static-element-interactions -->
   <div class="modal-backdrop" onclick={(e) => { if (e.target === e.currentTarget) cancelReport(); }}>
     <div class="modal-box" role="dialog" aria-modal="true" use:modal aria-labelledby="report-title">
-      {#if $reportStep === 'choose'}
+      {#if $reportStep === 'mapcomplete'}
+        <!-- Only where this instance offers no hint: MapComplete at the spot. -->
         <div class="modal-header">
-          <h2 class="modal-title" id="report-title" tabindex="-1" data-report-focus>{$_('report.choose.title')}</h2>
+          <h2 class="modal-title" id="report-title" tabindex="-1" data-report-focus>{$_('report.mapcomplete.title')}</h2>
           <button type="button" class="icon-btn" onclick={cancelReport} aria-label={$_('report.cancel')}>
             <X class="h-4 w-4" />
           </button>
         </div>
         <div class="modal-body">
           {#if outside}
-            <p class="card-text">{$_('report.choose.outside')}</p>
+            <p class="card-text">{$_('report.mapcomplete.outside')}</p>
           {/if}
-          <div class="options">
-            {#if osmNotesUrl && !outside}
-              <button type="button" class="option" onclick={() => reportStep.set('form')} disabled={limitReached}>
-                <span class="option-icon"><MessageSquarePlus class="h-5 w-5" aria-hidden="true" /></span>
-                <span class="option-body">
-                  <span class="option-head">
-                    <span class="option-title">{$_('report.choose.noteTitle')}</span>
-                    <span class="badge badge-free">{$_('report.choose.noteBadge')}</span>
-                  </span>
-                  <span class="option-text">
-                    {limitReached
-                      ? $_('report.choose.limit', { values: { count: SESSION_LIMIT } })
-                      : $_('report.choose.noteText')}
-                  </span>
-                </span>
-              </button>
-            {/if}
-            <a class="option" href={mcUrl} target="_blank" rel="noopener noreferrer" onclick={cancelReport}>
-              <span class="option-icon"><Pencil class="h-5 w-5" aria-hidden="true" /></span>
-              <span class="option-body">
-                <span class="option-head">
-                  <span class="option-title">{$_('report.choose.mcTitle')}</span>
-                  <span class="badge">{$_('report.choose.mcBadge')}</span>
-                </span>
-                <span class="option-text">{$_('report.choose.mcText')}</span>
-              </span>
-              <ExternalLink class="h-4 w-4 option-ext" aria-hidden="true" />
-            </a>
-          </div>
+          <a class="option" href={mcUrl} target="_blank" rel="noopener noreferrer" onclick={() => cancelReport()}>
+            <span class="option-icon"><Pencil class="h-5 w-5" aria-hidden="true" /></span>
+            <span class="option-body">
+              <span class="option-title">{$_('report.mapcomplete.action')}</span>
+              <span class="option-text">{$_('report.mapcomplete.text')}</span>
+            </span>
+            <ExternalLink class="h-4 w-4 option-ext" aria-hidden="true" />
+          </a>
           <div class="card-actions">
             <button type="button" class="btn btn-secondary" onclick={() => reportStep.set('place')}>{$_('report.form.back')}</button>
           </div>
@@ -543,14 +566,8 @@
         </div>
         <div class="modal-body">
           <p class="card-text">{target ? $_('report.hint.intro') : $_('report.form.intro')}</p>
-
-          {#if limitAtOpen}
-            <p class="error" role="alert" data-testid="hint-limit">
-              {target
-                ? $_('report.hint.limit', { values: { count: SESSION_LIMIT } })
-                : $_('report.choose.limit', { values: { count: SESSION_LIMIT } })}
-              <a href={mcUrl} target="_blank" rel="noopener noreferrer">{$_('report.choose.mcTitle')}</a>
-            </p>
+          {#if outside && !target}
+            <p class="card-text" data-testid="report-outside">{$_('report.form.outside')}</p>
           {/if}
 
           {#if chipKeys.length || offerFence}
@@ -618,32 +635,51 @@
             </div>
           </div>
 
-          {#if !target}
-            <label class="remember">
-              <input type="checkbox" bind:checked={remember} />
-              <span>
-                {$_('report.form.remember')}
-                <span class="remember-hint">{$_('report.form.rememberHint')}</span>
-              </span>
-            </label>
-          {/if}
+          <p class="login-line" data-testid="login-line">
+            {#if login}
+              {login.user ? $_('report.form.loggedInAs', { values: { user: login.user } }) : $_('report.form.loggedIn')}
+              <button type="button" class="link-btn" onclick={logout} disabled={sending} data-testid="logout">
+                <LogOut class="h-3 w-3" aria-hidden="true" />{$_('report.form.logout')}
+              </button>
+            {:else}
+              {$_('report.form.loginNeeded')}
+            {/if}
+          </p>
 
-          {#if sendError === 'refused'}
-            <p class="error" role="alert">
-              {$_('report.form.refused')}
-              <a href={mcUrl} target="_blank" rel="noopener noreferrer">{$_('report.choose.mcTitle')}</a>
-            </p>
+          {#if loginNote === 'declined'}
+            <p class="note" role="status">{$_('report.form.declined')}</p>
+          {/if}
+          {#if sendError === 'relogin'}
+            <p class="error" role="alert">{$_('report.form.relogin')}</p>
           {:else if sendError}
             <p class="error" role="alert">{$_('report.form.error')}</p>
           {/if}
 
-          <div class="card-actions">
-            <button type="button" class="btn btn-secondary" disabled={sending}
-              onclick={() => target ? cancelReport() : reportStep.set('choose')}>{$_('report.form.back')}</button>
-            <button type="button" class="btn btn-primary" onclick={send} disabled={sending || limitAtOpen || hintEmpty}>
-              {sending ? $_('report.form.sending') : $_('report.form.send')}
-            </button>
-          </div>
+          {#if awaitingLogin}
+            <div class="waiting" role="status" data-testid="login-waiting">
+              <p>{$_('report.form.waiting')}</p>
+              <!-- Always offered: a blocked popup is not always reported as one. -->
+              <a href={loginUrl} target="_blank" rel="noopener">{$_('report.form.popupFallback')}</a>
+            </div>
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary" onclick={cancelLogin}>{$_('report.form.cancelLogin')}</button>
+            </div>
+          {:else}
+            <div class="card-actions">
+              <button type="button" class="btn btn-secondary" disabled={sending}
+                onclick={() => target ? cancelReport() : reportStep.set('place')}>{$_('report.form.back')}</button>
+              <button type="button" class="btn btn-primary" onclick={send} disabled={sending || hintEmpty}>
+                {sending ? $_('report.form.sending') : login ? $_('report.form.send') : $_('report.form.sendLogin')}
+              </button>
+            </div>
+          {/if}
+
+          {#if mcUrl}
+            <p class="mc-line">
+              {$_('report.form.mcPrompt')}
+              <a href={mcUrl} target="_blank" rel="noopener noreferrer" data-testid="form-mapcomplete">{$_('report.form.mcLink')}</a>
+            </p>
+          {/if}
         </div>
       {:else}
         <div class="modal-header">
@@ -675,26 +711,6 @@
       onclick={() => { emptyHintDismissed = true; showEmptyHint = false; }}>
       <X class="h-4 w-4" />
     </button>
-  </div>
-{/if}
-
-{#if ownPopup && !$reportStep}
-  <div class="report-card" role="region" aria-label={$_('report.own.title', { values: { date: formatDate(ownPopup.created) } })}>
-    <div class="card-head">
-      <h2 class="card-title">
-        {#if ownPopup.status === 'closed'}<Check class="h-4 w-4 text-ok" aria-hidden="true" />{:else}<CircleHelp class="h-4 w-4 text-open" aria-hidden="true" />{/if}
-        {$_('report.own.title', { values: { date: formatDate(ownPopup.created) } })}
-      </h2>
-      <button type="button" class="icon-btn" onclick={() => ownPopup = null} aria-label={$_('report.own.close')}>
-        <X class="h-4 w-4" />
-      </button>
-    </div>
-    <p class="card-text" aria-live="polite">
-      {ownPopup.checking ? $_('report.own.checking') : $_(`report.own.status.${ownPopup.status}`)}
-    </p>
-    <div class="card-actions">
-      <a class="btn btn-secondary" href={ownPopup.url} target="_blank" rel="noopener noreferrer">{$_('report.own.view')}</a>
-    </div>
   </div>
 {/if}
 
@@ -886,31 +902,60 @@
   .good-to-know a { color: var(--color-primary); font-weight: 600; }
   :global(.good-to-know-icon) { flex-shrink: 0; margin-top: 0.125rem; color: var(--color-muted-foreground); }
 
-  .remember {
+  .login-line {
     display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
     margin: 0 0 0.875rem;
     font-size: 0.8125rem;
     line-height: 1.45;
-    color: var(--color-foreground);
+    color: var(--color-muted-foreground);
+  }
+  .link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    color: var(--color-primary);
     cursor: pointer;
   }
-  .remember input { margin-top: 0.2rem; accent-color: var(--color-primary); width: 16px; height: 16px; flex-shrink: 0; }
-  .remember-hint { display: block; color: var(--color-muted-foreground); }
+  .link-btn:disabled { cursor: not-allowed; opacity: 0.65; }
 
+  .note {
+    margin: 0 0 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--color-foreground);
+  }
+
+  .waiting {
+    margin: 0 0 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .waiting p { margin: 0 0 0.25rem; font-weight: 600; }
+  .waiting a,
+  .mc-line a { color: var(--color-primary); font-weight: 600; }
+
+  .mc-line {
+    margin: 0.875rem 0 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-muted-foreground);
+  }
 
   .error {
     margin: 0 0 0.75rem;
     font-size: 0.8125rem;
     color: #b91c1c;
   }
-  .error a { color: var(--color-primary); font-weight: 600; }
 
   [data-report-focus]:focus { outline: none; }
   [data-report-focus]:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; border-radius: 4px; }
-
-  .options { display: flex; flex-direction: column; gap: 0.625rem; margin-bottom: 1rem; }
 
   .option {
     display: flex;
@@ -925,11 +970,11 @@
     text-align: left;
     color: var(--color-foreground);
     text-decoration: none;
+    margin-bottom: 1rem;
     cursor: pointer;
     transition: border-color 0.12s, background 0.12s;
   }
-  .option:hover:not(:disabled) { border-color: var(--color-primary); background: #f0fdf4; }
-  .option:disabled { cursor: not-allowed; opacity: 0.65; }
+  .option:hover { border-color: var(--color-primary); background: #f0fdf4; }
 
   .option-icon {
     display: flex;
@@ -944,20 +989,9 @@
   }
 
   .option-body { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; min-width: 0; }
-  .option-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
   .option-title { font-size: 0.9375rem; font-weight: 700; }
   .option-text { font-size: 0.8125rem; line-height: 1.45; color: var(--color-muted-foreground); }
   :global(.option-ext) { flex-shrink: 0; color: var(--color-muted-foreground); margin-top: 0.125rem; }
-
-  .badge {
-    padding: 0.0625rem 0.5rem;
-    border-radius: 999px;
-    background: var(--color-muted);
-    color: var(--color-muted-foreground);
-    font-size: 0.6875rem;
-    font-weight: 600;
-  }
-  .badge-free { background: #d1fae5; color: var(--color-primary-hover); }
 
   .done-links { display: flex; flex-direction: column; gap: 0.5rem; }
 
@@ -979,9 +1013,6 @@
     font-size: 0.8125rem;
     color: var(--color-foreground);
   }
-
-  :global(.text-ok) { color: var(--color-primary); }
-  :global(.text-open) { color: #d97706; }
 
   @media (max-width: 1023px) {
     .report-card { bottom: 1rem; }

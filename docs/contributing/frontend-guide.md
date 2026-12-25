@@ -37,9 +37,9 @@ The app uses Svelte writable stores (`src/stores/`). Components import stores di
 | `macroFilteredStore` | `Map<backendUrl, {count, complete, partial, missing}> \| null` | hubOrchestrator (macro tier, filter active) | MacroView |
 | `macroCoverageStore` | `{ answered, total, cantFilter[], settling } \| null` | hubOrchestrator (macro tier, filter active) | MacroView, MacroCoverageBanner |
 | `outsideBasemapCoverage` | `null \| boolean` (no limit declared / inside / outside `BASEMAP_COVERAGE_BBOX`) | Map.svelte (moveend) | BasemapCoverageNotice |
-| `dataCoverage` | `[{ url, bbox, slug?, name? }] \| null` — where this map has data | StandaloneApp, HubApp | ReportMissingFlow (outside it: no duplicate check, MapComplete only) |
+| `dataCoverage` | `[{ url, bbox, slug?, name? }] \| null` — where this map has data | StandaloneApp, HubApp | ReportMissingFlow (outside it: no duplicate check; the form says so) |
 | `installPrompt` | the browser's `beforeinstallprompt` event \| null | the store module itself (listens for the event) | DataContributionModal (**Install as app**) |
-| `reportStep` / `reportPlacing` | `null \| 'place' \| 'dupe' \| 'choose' \| 'form' \| 'done'` / derived boolean | `startReport()` from every entry point (AppShell button, SearchBar no-hits, About dialog, ReportMissingFlow's empty-area hint) | ReportMissingFlow (the steps), AppShell (hides controls), Map.svelte (click does not select while placing) |
+| `reportStep` / `reportPlacing` | `null \| 'place' \| 'dupe' \| 'form' \| 'mapcomplete' \| 'done'` / derived boolean (`'mapcomplete'` only where the instance offers no hint) | `startReport()` from every entry point (AppShell button, SearchBar no-hits, About dialog, ReportMissingFlow's empty-area hint) | ReportMissingFlow (the steps), AppShell (hides controls), Map.svelte (click does not select while placing) |
 
 ### Selection flow
 
@@ -150,7 +150,6 @@ See [API reference — `get_playground_clusters`](../reference/api.md#get_playgr
 | `macroLayer` | 14 | Map.svelte | `$activeTierStore === 'macro'` (hub) |
 | `treeLayer` | 15 | Map.svelte | A playground is selected |
 | `equipmentLayer` | 20 | Map.svelte | A playground is selected |
-| own sent hints | 25 | ReportMissingFlow.svelte | The visitor kept sent hints; zoom ≥ 11 |
 | `locationLayer` | 30 | Map.svelte | A GPS position is known |
 
 Layer visibility is driven by reactive `$:`  statements that subscribe to the stores above.
@@ -215,7 +214,24 @@ Rules:
 
 The "missing playground" flow (`ReportMissingFlow`, `stores/reportMissing.js`) has a second entry: `startHint(target)` opens the dialog at its form step with `reportTarget` set (OSM type and id, interior point, known device keys, fence/shade/name known, MapComplete URL). Unlike `startReport()` it keeps the selection, so the dialog's history entry sits on top of the panel's and back returns to the panel. The panel's Escape handler stands down while a report step is open (`ReportMissingFlow` marks the event with `preventDefault`).
 
-The form hides what is known, offers shade and a name only for a target, and `buildNoteText({ target })` writes a note with the object link and area tags (`playground:<device>=yes`, `shade=*`). Chips come from `REPORT_EQUIPMENT` (14 devices, shared by both flows) with the icon of the device's activity (`deviceIcon()` in `lib/activities.js`). The session limit is shared. A hint cannot be sent empty, gets no own-note pin (it would sit on the playground's interior point and swallow taps meant for it), and its link under the activities appears only once equipment has loaded. `selection.js` ignores landing on a report entry, and `reportMissing.js` steps back off a stale one, so browser Forward after closing a hint does not close the panel.
+The form hides what is known, offers shade and a name only for a target, and `buildNoteText({ target })` writes a note with the object link and area tags (`playground:<device>=yes`, `shade=*`). Chips come from `REPORT_EQUIPMENT` (14 devices, shared by both flows) with the icon of the device's activity (`deviceIcon()` in `lib/activities.js`). A hint cannot be sent empty, and its link under the activities appears only once equipment has loaded. `selection.js` ignores landing on a report entry, and `reportMissing.js` steps back off a stale one, so browser Forward after closing a hint does not close the panel.
+
+### Sending a hint with the visitor's OSM account (#1151)
+
+Every hint is an OSM note sent with the visitor's own account; nothing goes out anonymously. Hints are offered only when both `osmNotesUrl` and `osmOauthClientId` are set (`hintsEnabled` in `lib/config.js`). Otherwise placing ends in a single MapComplete card (`reportStep` `'mapcomplete'`) and the panel shows no hint link. There is no choose step: placing (and the duplicate check, and "it's a different one") leads straight to the form, which carries MapComplete as one secondary line. Outside the data coverage the form says that no duplicate check was possible.
+
+The login (`lib/osmLogin.js`) is OAuth 2.0 authorisation code with PKCE as a public client, scope `write_notes`:
+
+1. When the form opens, `preparePkce()` makes the verifier, state and S256 challenge. That has to happen in advance: computing the challenge is asynchronous, and a popup opened after an `await` is blocked (iOS Safari first of all).
+2. On Send without a login, the verifier and state go to `localStorage` (`spieli.osmLogin.pending`, ignored after 15 minutes) and `window.open` starts the authorize URL in the same click. The form shows a waiting state with a fallback link to the same URL (a blocked popup is not always reported as one) and "Cancel login".
+3. OSM redirects to `/osm-login.html`, a second Vite entry (`src/osmLogin/main.js`, decision logic in `landingOutcome`). **The popup has no `window.opener` by then**: openstreetmap.org severs it. So the landing page writes `{code, state}` to `localStorage` (`spieli.osmLogin.result`), and the form tab picks it up from the `storage` event, or on `focus`/`visibilitychange` for a tab a phone froze meanwhile. Taking the result out of storage is the acknowledgement the landing page waits for (about 2.5 s). Then it closes itself if it is the popup, or says where to go if it is the tab OSM's signup confirmation email opened.
+4. The form tab exchanges the code at `/oauth2/token` (no secret) and keeps `{token, user}` in `sessionStorage` (`spieli.osmLogin.token`). `user` comes from the first note's answer, so no `read_prefs` scope is needed to say "logged in as …".
+
+A 401/403 on a note means the token is no longer accepted: it is forgotten and the next Send logs in again, keeping the form. Logging out revokes the token (`/oauth2/revoke`) and forgets it. The auth origin is derived from the notes URL by `osmWebOrigin` (`api.openstreetmap.org` → `www.openstreetmap.org`, any other server is one origin); the entrypoint applies the same rule for the CSP. The note text keeps `#spieli`, which the Matrix feed of spieli notes searches for.
+
+Earlier versions kept a per-session count (`spieli.notesSent`) and, opt-in, the visitor's sent hints as pins (`spieli.ownNotes`); `dropLegacyNoteStorage()` deletes both on load.
+
+Testing: `tests/helpers.js` has `stubOsmNotes` (answers the CORS preflight a Bearer header triggers, records each note's `Authorization`) and `stubOsmLogin` (authorize redirects the popup straight back to the landing page; context-wide, since the popup is a page of its own). For a manual run against the OSM dev server, `app/public/config.js` carries a dev-server test client whose redirect URI is `http://127.0.0.1:5173/osm-login.html`, so open `make dev` as `127.0.0.1`, not `localhost`.
 
 ## Internationalisation
 
