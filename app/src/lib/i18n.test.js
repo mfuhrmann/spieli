@@ -167,10 +167,11 @@ const supported = JSON.parse(
 // 0.8 is the documented graduation bar (docs/contributing/translations.md),
 // applied to key coverage rather than byte size for the reason given above.
 //
-// es and fr sit just under the bar (79% on 2026-10-20) and are translated in
-// Weblate, but no backend serves a Spanish- or French-speaking region, so
-// shipping them was declined (#752). Remove an entry to graduate it.
-const DECLINED = { es: '#752', fr: '#752' };
+// fr was declined in #752 because no backend serves a French-speaking
+// region. es was declined for the same reason and graduated in #1166, once
+// it reached 97%: Swedish (#1163) had just graduated without a backend of its
+// own, and the two are treated alike. Remove an entry to graduate it.
+const DECLINED = { fr: '#752' };
 {
     const enKeys = leafKeys(load('en'));
 
