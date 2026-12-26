@@ -31,7 +31,7 @@ When you add a new key, Weblate automatically marks it as needing translation in
 
 ## Language graduation
 
-Weblate collects translations for every registered language, but the app loads only the languages listed in `SUPPORTED` in `app/src/lib/i18n.js` — today that is `de`, `en` and `sk`. There is no automatic threshold: reaching 100% in Weblate does not by itself make a language visible. Until a maintainer registers it, the locale file sits in the repo and users with that browser language fall back to English.
+Weblate collects translations for every registered language, but the app loads only the languages listed in `SUPPORTED` in `app/src/lib/i18n.js` — today that is `de`, `en`, `sk` and `sv`. There is no automatic threshold: reaching 100% in Weblate does not by itself make a language visible. Until a maintainer registers it, the locale file sits in the repo and users with that browser language fall back to English.
 
 **≥ 80% completion** is the bar a maintainer uses to decide a language is ready to activate. When a language crosses it:
 

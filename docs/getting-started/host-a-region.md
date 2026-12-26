@@ -58,7 +58,7 @@ The data is © OpenStreetMap contributors and licensed under the ODbL. spieli.ap
 
 ## Languages
 
-The map is available in German, English and Slovak. Other languages are being translated on [Weblate](https://hosted.weblate.org/engage/spieli/), where help is welcome; a language appears in the map once it has been switched on in a release. A region in another language is still fine: the playground names come from OpenStreetMap as mapped.
+The map is available in German, English, Slovak and Swedish. Other languages are being translated on [Weblate](https://hosted.weblate.org/engage/spieli/), where help is welcome; a language appears in the map once it has been switched on in a release. A region in another language is still fine: the playground names come from OpenStreetMap as mapped.
 
 ## See also
 
