@@ -2,14 +2,14 @@
   "appTitle": "Aree gioco – {regionName}",
   "search": {
     "placeholder": "Cerca …",
-    "found": "\"{query}\" a {location}",
+    "found": "\"{query}\" in {location}",
     "foundGeneric": "\"{query}\" trovato",
     "notFound": "Nessun risultato trovato!",
-    "ariaLabel": "Location search",
-    "clearLabel": "Clear search"
+    "ariaLabel": "Cerca posizione",
+    "clearLabel": "Cancella ricerca"
   },
   "nav": {
-    "addData": "Contribuisci",
+    "addData": "Aggiungi dati",
     "about": "Informazioni",
     "menu": "Menu"
   },
@@ -18,7 +18,9 @@
     "shareBtn": "Condividi parco",
     "osmBtn": "Visualizza su OpenStreetMap",
     "closeBtn": "Chiudi",
-    "backToMap": "Torna alla mappa"
+    "backToMap": "Torna alla mappa",
+    "copyLink": "Copia link",
+    "navigateHere": "Portami li"
   },
   "accordion": {
     "photos": "Foto",
@@ -129,5 +131,50 @@
   },
   "commons": {
     "viewSource": "Vedi su Wikimedia Commons"
+  },
+  "basemap": {
+    "outsideCoverage": "Nessuna dato dettagliato per quest'area."
+  },
+  "locate": {
+    "title": "Mostra la mia posizione",
+    "denied": "Accesso alla posizione negato.",
+    "unavailable": "Posizione non disponibile.",
+    "notSupported": "Posizione geografica non disponibile."
+  },
+  "filter": {
+    "title": "Filtro",
+    "clearAll": "Resetta tutto",
+    "clearChips": "Pulisci tutto",
+    "removeChip": "Rimuovi {label}",
+    "layers": "Livelli",
+    "labels": {
+      "private": "Solo pubblico",
+      "bench": "Con panchine",
+      "picnic": "Con tavolo da picnic",
+      "tableTennis": "Tavolo da ping pong",
+      "soccer": "Con campo da calcio",
+      "basketball": "Campo da basket",
+      "fence": "Recintato",
+      "shade": "Con ombra",
+      "lit": "Luce di notte",
+      "hasDogs": "Cani permessi"
+    }
+  },
+  "hover": {
+    "tagWater": "Acqua",
+    "tagBaby": "Bambino",
+    "tagTrees": "Alberi",
+    "tagWheelchair": "Sedia a rotelle"
+  },
+  "panoramax": {
+    "noPhotos": "Ancora nessuna foto.",
+    "fullscreen": "Mostra a pieno schermo",
+    "openInPanoramax": "Apri in Panoramax"
+  },
+  "mappingDetail": {
+    "legendTitle": "Dettagli di mappatura",
+    "noDetails": "ancora nessun dettaglio",
+    "hasPhoto": "ha una foto",
+    "filterTitle": "Mostra"
   }
 }
