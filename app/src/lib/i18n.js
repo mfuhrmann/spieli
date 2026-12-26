@@ -21,17 +21,17 @@ import { defaultLocale as configuredLocale } from './config.js';
 // stops parsing, registered or not, #751):
 //
 //   de, en, sk  registered — complete and ICU-clean
-//   sv          registered — 97% in Weblate (#1163); the missing keys are the
-//               OSM login strings of #1151, which fall back to English
-//   fr, es      ~79% complete; not shipped by decision, no backend serves
-//               those languages (#752, DECLINED in i18n.test.js)
+//   sv, es      registered — 97% in Weblate (#1163, #1166); the missing keys
+//               are the OSM login strings of #1151, which fall back to English
+//   fr          ~75% complete; not shipped (#752, DECLINED in i18n.test.js)
 //   others      ~10–20% translated
-const SUPPORTED = ['de', 'en', 'sk', 'sv'];
+const SUPPORTED = ['de', 'en', 'sk', 'sv', 'es'];
 
 register('de', () => import('../../../locales/de.json'));
 register('en', () => import('../../../locales/en.json'));
 register('sk', () => import('../../../locales/sk.json'));
 register('sv', () => import('../../../locales/sv.json'));
+register('es', () => import('../../../locales/es.json'));
 
 /**
  * Resolve the locale to use, in order:

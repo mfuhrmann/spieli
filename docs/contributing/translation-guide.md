@@ -99,7 +99,7 @@ Weblate will warn you if the plural structure is broken — fix any flagged stri
 
 ## When does my translation go live?
 
-The app currently ships **German, English, Slovak and Swedish**. Other languages are collected in Weblate and switched on by a maintainer once they reach **80% completion**. That is a manual step: crossing 80% does not switch your language on by itself, but the project's tests then flag it, so it does not get forgotten. Until then your work is saved in the repository and visible to other translators.
+The app currently ships **German, English, Slovak, Swedish and Spanish**. Other languages are collected in Weblate and switched on by a maintainer once they reach **80% completion**. That is a manual step: crossing 80% does not switch your language on by itself, but the project's tests then flag it, so it does not get forgotten. Until then your work is saved in the repository and visible to other translators.
 
 A language can also be held back on purpose. French and Spanish currently are ([#752](https://github.com/mfuhrmann/spieli/issues/752)): no region on the map serves those languages yet, so they wait until one does. Your work is kept and goes live with it.
 
