@@ -889,6 +889,23 @@ jobs:
             && { echo "FAIL: a request was written to the access log"; exit 1; }
           echo "   ok"
 
+          echo "-- HTML is revalidated, and keeps the CSP (#1161)"
+          # Without Cache-Control browsers reuse index.html heuristically and
+          # keep running the previous app after a deploy. The header is set at
+          # server level through a content-type map: an add_header in
+          # location / would drop the CSP, so both are checked on each page.
+          for p in / /osm-login.html /some/deep/link; do
+            cc=$(hdr "$p" Cache-Control)
+            [ "$cc" = "Cache-Control: no-cache" ] || { echo "FAIL: $p sent '$cc', expected 'Cache-Control: no-cache'"; exit 1; }
+            hdr "$p" Content-Security-Policy | grep -q "script-src 'self'" \
+              || { echo "FAIL: $p lost its Content-Security-Policy"; exit 1; }
+          done
+          # Everything else keeps exactly its own header, not a second one.
+          n=$(curl -sD- -o /dev/null --max-time 20 http://127.0.0.1:18099/config.js | tr -d '\r' | grep -ci '^cache-control:')
+          [ "$n" = 1 ] || { echo "FAIL: config.js sent $n Cache-Control headers"; exit 1; }
+          hdr /config.js Cache-Control | grep -q "no-store" || { echo "FAIL: config.js lost no-store"; exit 1; }
+          echo "   ok"
+
       - name: Shared basemap cache must preserve the same-origin rewrite
         run: |
           set -eu
