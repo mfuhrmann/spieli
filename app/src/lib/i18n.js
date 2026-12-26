@@ -17,18 +17,21 @@ import { defaultLocale as configuredLocale } from './config.js';
 //      `{{placeholder}}` form. That is a render-time throw, not a graceful
 //      fallback, so a single bad string breaks the view that uses it.
 //
-// Current state (2026-10-20; i18n.test.js fails the build if any locale file
+// Current state (2026-12-26; i18n.test.js fails the build if any locale file
 // stops parsing, registered or not, #751):
 //
 //   de, en, sk  registered — complete and ICU-clean
+//   sv          registered — 97% in Weblate (#1163); the missing keys are the
+//               OSM login strings of #1151, which fall back to English
 //   fr, es      ~79% complete; not shipped by decision, no backend serves
 //               those languages (#752, DECLINED in i18n.test.js)
 //   others      ~10–20% translated
-const SUPPORTED = ['de', 'en', 'sk'];
+const SUPPORTED = ['de', 'en', 'sk', 'sv'];
 
 register('de', () => import('../../../locales/de.json'));
 register('en', () => import('../../../locales/en.json'));
 register('sk', () => import('../../../locales/sk.json'));
+register('sv', () => import('../../../locales/sv.json'));
 
 /**
  * Resolve the locale to use, in order:
