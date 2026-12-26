@@ -22,7 +22,7 @@ Every variable a stack reads from `.env`. The installer writes most of them; edi
 | Variable | Default | Applies to | Description |
 |---|---|---|---|
 | `APP_NAME` | `spieli` | app | Name of the installed app (Chrome/Edge "Install app", Safari "Add to Dock", iOS "Add to Home Screen") — what the Dock, start menu and home screen show. Each stack installs as its own app, so give each region its own, e.g. `spieli Fulda`. Written into `/manifest.webmanifest` at container start. Also the title of the link preview messengers show for a shared link. |
-| `DEFAULT_LOCALE` | *(browser)* | app | UI language. Leave empty to auto-detect from the visitor's browser. Supported: `de`, `en`, `sk`, `sv`. An unsupported value falls back to `en`. |
+| `DEFAULT_LOCALE` | *(browser)* | app | UI language. Leave empty to auto-detect from the visitor's browser. Supported: `de`, `en`, `sk`, `sv`, `es`. An unsupported value falls back to `en`. |
 | `REGION_LANG` | `de` | app | Language your region's playgrounds are **named** in (BCP 47). Not the same as `DEFAULT_LOCALE` — see [Language settings](configure.md#language-settings). |
 | `REGION_COUNTRY` | `de` | app | Country whose public-holiday calendar `opening_hours` values are evaluated against (ISO 3166-1 alpha-2). |
 | `REGION_STATE` | *(unset)* | app | State for holiday calendars that vary by state: the ISO 3166-2 code (`he` or `DE-HE`) or the state's name (`Hessen`, `Thüringen`; letter case does not matter). Leave empty to keep the library default. Must be a state the [`opening_hours` library](https://github.com/opening-hours/opening_hours.js#holidays) has holidays for; anything else is ignored with a console warning. |

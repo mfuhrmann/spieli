@@ -162,7 +162,7 @@ If one region is offline, every other region keeps working.
 
 ### Language
 
-spieli shows its buttons and texts in German, English, Slovak or Swedish, following your browser's language; any other browser language gets English. A site can also be set to one language by whoever runs it. There is no switch in the map itself.
+spieli shows its buttons and texts in German, English, Slovak, Swedish or Spanish, following your browser's language; any other browser language gets English. A site can also be set to one language by whoever runs it. There is no switch in the map itself.
 
 Playground names and other details come from OpenStreetMap and are shown as mapped, usually in the local language.
 
