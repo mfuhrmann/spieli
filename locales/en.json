@@ -373,7 +373,7 @@
       },
       "project": {
         "label": "The project",
-        "text": "The playground map is a free, interactive web map based on {osmLink} data. It contains no proprietary data, needs no login to use, sets no cookies and runs no analytics. Only to send a hint do you log in, with your own OpenStreetMap account. The background map is served by this site itself. Photos and reviews are loaded directly from third-party services, which receive your IP address in the process; the privacy policy lists every one of them. Anyone who improves playground data in OSM automatically improves this map.",
+        "text": "The playground map is a free, interactive web map based on {osmLink} data. It contains no proprietary data, needs no login to use, sets no cookies and runs no analytics. Only to send a hint do you log in, with your own OpenStreetMap account. The background map comes from this site itself, and by default search, photos and reviews are fetched through it too. Some content, such as street-level photos, still loads directly from other services, which receive your IP address in the process; the privacy policy lists every one of them. Anyone who improves playground data in OSM automatically improves this map.",
         "osmWikiUrl": "https://en.wikipedia.org/wiki/OpenStreetMap"
       },
       "source": {

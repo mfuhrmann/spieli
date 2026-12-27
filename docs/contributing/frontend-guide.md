@@ -106,7 +106,7 @@ Config constants used across the codebase:
 | Constant | Default | Notes |
 |---|---|---|
 | `appMode` | `'standalone'` | `'standalone'` or `'hub'` |
-| `apiBaseUrl` | `''` | Empty → Overpass fallback |
+| `apiBaseUrl` | `''` | PostgREST base URL. Empty → no playground data (no Overpass fallback, #1157) |
 | `osmRelationId` | `62700` | Fulda (dev default) |
 | `clusterMaxZoom` | `13` | Zoom threshold for tier switch |
 | `macroMaxZoom` | `7` | Hub macro view threshold |

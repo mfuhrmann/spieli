@@ -242,7 +242,7 @@ curl 'https://example.com/api/rpc/get_equipment?min_lon=9.70&min_lat=50.53&max_l
 
 Returns pitches, benches, shelters, picnic tables, and fitness stations that do **not** lie within any `leisure=playground` polygon. Used by the standalone pitch layer (`filterStore.standalonePitches`).
 
-Same parameter and response shape as `get_equipment`. Returns an empty `FeatureCollection` when `apiBaseUrl` is empty (Overpass fallback, used in local frontend dev without a database).
+Same parameter and response shape as `get_equipment`. The frontend does not call it when `apiBaseUrl` is empty and uses an empty `FeatureCollection` instead.
 
 Each feature's `properties` carry `osm_id`, `osm_type`, `name`, `amenity`, `leisure`, `sport`, `surface`, `access`, `operator`, plus **every other OSM tag** of the object merged in (`lit`, `panoramax`, `hoops`, `reservation`, `fee`, `opening_hours`, `wheelchair`, …). `access` and `operator` were added for the pitch panel (#934) — they are osm2pgsql columns, so the merged tags never contained them.
 
