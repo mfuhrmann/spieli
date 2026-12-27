@@ -73,22 +73,32 @@ The second backend uses `OSM_RELATION_ID2` from `.env` (default `454881` = Neuho
 
 ## Frontend-only (no database)
 
-When `apiBaseUrl` is empty in `app/public/config.js`, the frontend falls back to the Overpass API — no database required for basic frontend work:
+`make dev` needs no database, but it needs a data source: there is **no Overpass fallback** any more. With `apiBaseUrl` empty in `app/public/config.js` the map loads, but shows no playgrounds.
+
+To work on the frontend with real data, point `apiBaseUrl` at a live data node. The data nodes allow cross-origin reads, so the dev server can use them directly:
+
+```js
+// app/public/config.js — do not commit this change
+apiBaseUrl: 'https://hessen.spieli.osm-fulda.de/api',
+```
 
 ```bash
 make install
 make dev
 ```
 
+Any node from the hub's [registry](https://spieli.app/registry.json) works; pick the one for the region you are looking at. Reset `apiBaseUrl` to `''` before committing.
+
+For an offline setup, start the Docker stack and load the seed fixture instead (`make up`, `make seed-load`, see above), then set `apiBaseUrl` to `http://localhost:8080/api`.
+
 ```mermaid
 flowchart TD
     browser["Browser"] --> vite["Vite dev server<br/>(hot-reload JS/CSS)"]
-    vite --> q{"apiBaseUrl empty?"}
-    q -- yes --> overpass["Overpass<br/>(live OSM queries)"]
-    q -- no --> postgrest["PostgREST<br/>(Docker stack via make up)"]
+    vite --> q{"apiBaseUrl"}
+    q -- "empty" --> none["No playground data"]
+    q -- "live data node" --> node["Data node's PostgREST<br/>(real data, read-only)"]
+    q -- "localhost:8080/api" --> postgrest["Local PostgREST<br/>(Docker stack, seed data)"]
 ```
-
-To test against the full PostgREST backend instead, start `make up` and set `apiBaseUrl` in `app/public/config.js`.
 
 ## Testing on a phone
 

@@ -42,7 +42,7 @@ All common operations are via `make`. Run `make help` to list all targets.
 
 ```bash
 make install      # install all deps (root + app/)
-make dev          # Vite dev server at http://localhost:5173 (hot-reload, Overpass fallback)
+make dev          # Vite dev server at http://localhost:5173 (hot-reload; set `apiBaseUrl` for data, see below)
 make build        # production build → app/dist/
 make serve        # preview production build locally
 make test         # unit tests + Playwright E2E tests
@@ -89,7 +89,7 @@ docker compose build --no-cache app && docker compose up -d app
 ```
 This happens because Docker sometimes fails to detect that `app/` files changed. Symptom: code changes have no effect despite a successful `make docker-build`.
 
-**Local dev note**: When `apiBaseUrl` is empty in `app/public/config.js`, the frontend falls back to Overpass — no database required for basic frontend dev.
+**Local dev note**: there is no Overpass fallback any more (#1157). With `apiBaseUrl` empty in `app/public/config.js`, `make dev` shows the map but no playgrounds. For data without a database, point `apiBaseUrl` at a live data node (they allow cross-origin reads), e.g. `https://hessen.spieli.osm-fulda.de/api`, and do not commit it; or use the Docker stack with `make seed-load`.
 
 ## Architecture
 

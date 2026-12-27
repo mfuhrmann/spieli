@@ -130,7 +130,7 @@ if (_operatorConfiguredSource && !c.basemapAttribution && typeof console !== 'un
 export const basemapIsVector = !!basemapStyleUrl;
 
 // Base URL for the PostgREST API (e.g. "/api" in Docker, empty string for local dev).
-// When empty, the app falls back to Overpass for playground data.
+// When empty, no playground data is loaded (there is no Overpass fallback).
 export const apiBaseUrl = c.apiBaseUrl || '';
 
 // Default locale for the UI. When empty, falls back to navigator.language → 'en'.
