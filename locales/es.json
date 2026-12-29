@@ -878,13 +878,24 @@
       "privacyLabel": "Más información sobre la privacidad:",
       "privacyOsmf": "Fundación OpenStreetMap",
       "privacyThisSite": "este mapa",
-      "intro": "Tu sugerencia va a OpenStreetMap como nota. Los mappers locales lo verifican y añaden el parque infantil. Ninguna cuenta necesaria.",
+      "intro": "Tu sugerencia va a OpenStreetMap como nota. Los mappers locales lo verifican y añaden el parque infantil.",
       "detailsPlaceholder": "p. ej. detrás de la escuela primaria, entrada del aparcamiento",
-      "publicWarning": "Es bueno saber: su sugerencia aparece públicamente en OpenStreetMap sin su nombre, y no puede ser cambiado o eliminado después. Así que por favor no pongas nada personal en él. Como cualquier sitio web, OpenStreetMap ve su dirección IP y la mantiene para prevenir el abuso.",
+      "publicWarning": "Es bueno saber: su sugerencia aparece públicamente en OpenStreetMap con tu nombre de usuario de OpenStreetMap, y no se podrá modificar ni retirar posteriormente. Así que por favor no pongas nada personal en él.",
       "back": "Atrás",
       "send": "Enviar sugerencia",
       "sending": "Enviando…",
-      "error": "Enviar no funcionó. Pruebe de nuevo más tarde, o agregue el parque infantil en MapComplete."
+      "error": "Enviar no funcionó. Pruebe de nuevo más tarde, o agregue el parque infantil en MapComplete.",
+      "outside": "Este mapa no tiene datos para esta área, por lo que no puede comprobar si OpenStreetMap ya tiene este parque infantil. Envía tu pista de todos modos: los mappers locales lo verán.",
+      "loginNeeded": "Para enviarlo, entra a OpenStreetMap. ¿Todavía no tiene cuenta? Puedes crear uno gratis en el camino.",
+      "logout": "Cerrar sesión",
+      "waiting": "Esperando tu login en OpenStreetMap…",
+      "declined": "No permitiste que Spieli enviara la nota, así que nada fue enviado.",
+      "mcLink": "Añadirlo directamente en MapComplete",
+      "loggedIn": "Inicie sesión en OpenStreetMap.",
+      "loggedInAs": "Inicio de sesión en OpenSreetMap como {user}.",
+      "sendLogin": "Inicia sesión y envía",
+      "cancelLogin": "Anular inicio de sesión",
+      "relogin": "Su sesión de OpenStreetMap ha expirado. Presione “Iniciar sesión y envía” para iniciar sesión de nuevo."
     },
     "done": {
       "title": "¡Gracias!",
@@ -899,10 +910,16 @@
     },
     "hint": {
       "title": "¿Qué hay en este parque infantil?",
-      "intro": "Toca lo que viste allí. Su sugerencia va a OpenStreetMap como nota; los mappers locales añadirlo al mapa. No necesitas una cuenta.",
+      "intro": "Toca lo que viste allí. Su sugerencia va a OpenStreetMap como nota; los mappers locales añadirlo al mapa.",
       "shadeLabel": "Sombra",
       "open": "Díganos qué hay ahí",
       "missing": "¿Te falta algo? Enviar una sugerencia"
+    },
+    "mapcomplete": {
+      "title": "Añádelo tú mismo",
+      "text": "Mapea el área del parque infantil directamente en OpenStreetMap con MapComplete. Necesitas una cuenta gratuita de OpenStreetMap.",
+      "outside": "Este mapa no contiene datos de esta zona, por lo que no puede determinar si el parque infantil ya aparece en OpenStreetMap. MapComplete muestra la información disponible.",
+      "action": "Abrir MapComplete"
     }
   },
   "access": {
@@ -955,5 +972,13 @@
   },
   "basemap": {
     "outsideCoverage": "Sin mapa detallado en esta zona."
+  },
+  "osmLogin": {
+    "title": "Inicie sesión en OpenStreetMap",
+    "back": "Estás conectado. Vuelva a la ficha spieli: su sugerencia está siendo enviada allí.",
+    "elsewhere": "Su cuenta OpenStreetMap está lista. Vuelve a spieli donde escribiste tu sugerencia, quizás en otro navegador o en otro dispositivo, y presione “Iniciar sesión y envía” de nuevo.",
+    "declined": "No permitiste el acceso a spieli, así que nada fue enviado. Puedes cerrar esta ventana.",
+    "invalid": "Esta página es parte de la conexión OpenStreetMap para spieli. No hay nada que hacer aquí.",
+    "openSpieli": "Abrir spieli"
   }
 }
