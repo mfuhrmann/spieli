@@ -121,6 +121,12 @@ By default spieli calls third-party services **from the server**, not from the v
 
 What matters for hardening is that the default is a setting you can leave. Opting any `PROXY_*` variable out, or pointing `BASEMAP_URL` / `BASEMAP_STYLE_URL` at a third party, moves that service back into the browser. The generated Content Security Policy (above) and the generated privacy page both follow that choice automatically, so neither has to be edited by hand. Settings: [Basemap and external services](basemap-and-services.md).
 
+### What a proxied service can and cannot do to you
+
+- **Certificates are verified** against the system CA bundle ([#1181](https://github.com/mfuhrmann/spieli/issues/1181)). If your network intercepts outbound TLS with its own CA, mount a bundle that contains it at `/etc/ssl/certs/ca-certificates.crt`, or every `/ext/` request answers 502.
+- **Headers that act on the whole origin are dropped** (HSTS, `Clear-Site-Data`, `Alt-Svc`, `NEL` and others), and `X-Accel-*` commands are ignored ([#1178](https://github.com/mfuhrmann/spieli/issues/1178), [#1182](https://github.com/mfuhrmann/spieli/issues/1182)).
+- **Panoramax chooses where the server goes next.** Its redirect is followed only to an `https` DNS name on port 443 and a path ending in `.jpg`. nginx cannot check which address that name resolves to, so a federation member could name a host in your internal network. That host would have to present a publicly trusted certificate for exactly that name before any request is sent, which rules out nearly everything ([#1183](https://github.com/mfuhrmann/spieli/issues/1183)). If internal hosts do hold public certificates, block outbound traffic from the app container to private address ranges, except to the other containers of the stack.
+
 ## CORS for Hub data-nodes
 
 Data-nodes (`data-node-ui` mode) respond with `Access-Control-Allow-Origin: *` on all `/api/` endpoints. This is intentional — the Hub's browser must be able to query data-nodes cross-origin. Restricting it to specific hub origins needs your own image: see [Customise your own image → Restrict CORS](customise-image.md#restrict-cors).

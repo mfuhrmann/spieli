@@ -873,7 +873,7 @@ fi
 # strings outright and rewrites a TileJSON body; Nominatim is nothing but query
 # string; Mangrove needs PUT. A function taking all of that would have more
 # parameters than lines.
-_ext_common=$(cat <<EXTCOMMON
+_ext_base=$(cat <<EXTCOMMON
     # Access logging is OFF, and this is a correctness property rather than a
     # tuning choice. Proxying moves the visitor's request stream onto this
     # server; logging it would rebuild, on the operator's disk, the per-visitor
@@ -887,6 +887,11 @@ _ext_common=$(cat <<EXTCOMMON
     # without this the handshake lands on someone else's default vhost.
     proxy_ssl_server_name on;
     proxy_ssl_name \$proxy_host;
+    # The visitor's browser checked these certificates before the services were
+    # proxied; nginx does not unless told to (#1181).
+    proxy_ssl_verify on;
+    proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+    proxy_ssl_verify_depth 3;
     proxy_set_header Host            \$proxy_host;
 
     # This server is the client now, not a browser. It identifies itself and
@@ -924,14 +929,13 @@ _ext_common=$(cat <<EXTCOMMON
     # silently useless cache in front of the servers this exists to spare.
     # Nothing varies per visitor here: the request carries no cookie, no
     # Referer and no Accept-Language, because they were all cleared above.
-    proxy_ignore_headers Set-Cookie Vary Cache-Control Expires X-Accel-Expires;
-    # Collapse duplicate misses into one upstream request, and keep serving
-    # through an outage instead of amplifying it. http_429 is in the stale list
-    # deliberately: being rate limited is exactly when a stale answer beats no
-    # answer.
+    # The X-Accel-* ones are commands to nginx, not information: an upstream
+    # could answer with X-Accel-Redirect and have this server run any local
+    # path instead, past the allowlist of the location (#1182).
+    proxy_ignore_headers Set-Cookie Vary Cache-Control Expires X-Accel-Expires
+                         X-Accel-Redirect X-Accel-Limit-Rate X-Accel-Buffering X-Accel-Charset;
+    # Collapse duplicate misses into one upstream request.
     proxy_cache_lock on;
-    proxy_cache_use_stale error timeout updating http_429 http_500 http_502 http_503 http_504;
-    proxy_cache_background_update on;
 
     proxy_connect_timeout 5s;
     proxy_read_timeout   20s;
@@ -946,6 +950,18 @@ _ext_common=$(cat <<EXTCOMMON
     # CORS from the upstream is meaningless once this is same-origin, and a
     # wildcard passed through would let any page read these responses.
     proxy_hide_header Access-Control-Allow-Origin;
+    # These act on the whole origin, or send the browser to another host, and
+    # the browser would take them as coming from this site: HSTS with
+    # includeSubDomains breaks the operator's HTTP-only subdomains for a year,
+    # Clear-Site-Data wipes the visitor's localStorage (#1178).
+    proxy_hide_header Strict-Transport-Security;
+    proxy_hide_header Clear-Site-Data;
+    proxy_hide_header Alt-Svc;
+    proxy_hide_header NEL;
+    proxy_hide_header Report-To;
+    proxy_hide_header Reporting-Endpoints;
+    proxy_hide_header Link;
+    proxy_hide_header Refresh;
 
     # add_header does not inherit into a level that declares its own, so the
     # server-level security headers are repeated rather than silently dropped.
@@ -954,7 +970,7 @@ _ext_common=$(cat <<EXTCOMMON
     add_header Permissions-Policy      "geolocation=(self)"               always;
     add_header Content-Security-Policy "default-src 'none'; img-src 'self' data:; sandbox" always;
 
-    # \$ext_cache_control is \$ext_cc on success and "no-store" on a 4xx/5xx —
+    # \$ext_cache_control is \$ext_cc on success and "no-store" on a redirect or error —
     # see the map in 11-ext-cache.conf. Each location sets \$ext_cc to its own
     # TTL. 'always' is required so the header survives an error response, and
     # that is exactly why the status has to be consulted: without the map, a
@@ -963,6 +979,18 @@ _ext_common=$(cat <<EXTCOMMON
     # The basemap block hit this and fixed it the same way.
     add_header Cache-Control \$ext_cache_control always;
 EXTCOMMON
+)
+
+# What the /ext/ locations use, except Panoramax: keep serving through an outage
+# instead of amplifying it. http_429 is in the stale list deliberately: being
+# rate limited is exactly when a stale answer beats no answer. Panoramax takes
+# _ext_base alone, because a stale copy there can be a photo somebody had
+# removed (#1179).
+_ext_common=$(cat <<EXTSTALE
+${_ext_base}
+    proxy_cache_use_stale error timeout updating http_429 http_500 http_502 http_503 http_504;
+    proxy_cache_background_update on;
+EXTSTALE
 )
 
 # Always written, so the include in nginx.conf cannot fail.
@@ -979,14 +1007,18 @@ proxy_cache_path /var/cache/nginx/ext levels=2:2 keys_zone=ext:${EXT_CACHE_KEYS_
                  max_size=${EXT_CACHE_MAX_SIZE} inactive=${EXT_CACHE_INACTIVE} use_temp_path=off;
 
 # What the VISITOR's browser is told to cache. Each /ext/ location sets
-# \$ext_cc to its own TTL; this turns any 4xx/5xx into no-store.
+# \$ext_cc to its own TTL; this turns any 4xx/5xx into no-store, and any
+# redirect: browsers cache a 301 or 308 too, and would keep a photo broken for
+# the whole TTL after the upstream is repaired (#1180). 304 is not a redirect
+# and keeps the TTL.
 #
 # Keyed on \$status, never on \$upstream_status: that is empty on a cache hit,
 # so a map keyed on it falls to its default on every hit — the bug that once
 # served cached 404s with a 30-day max-age on the basemap path.
 map \$status \$ext_cache_control {
-    default  \$ext_cc;
-    "~^[45]" "no-store";
+    default             \$ext_cc;
+    "~^(30[1278]|303)\$" "no-store";
+    "~^[45]"            "no-store";
 }
 
 EXTCACHEEOF
@@ -1038,6 +1070,12 @@ server {
         proxy_http_version 1.1;
         proxy_ssl_server_name on;
         proxy_ssl_name \$proxy_host;
+        # Repeated from _ext_base: the /ext/nominatim/ location only talks to
+        # this server over loopback, so the checks have to happen here.
+        proxy_ssl_verify on;
+        proxy_ssl_trusted_certificate /etc/ssl/certs/ca-certificates.crt;
+        proxy_ssl_verify_depth 3;
+        proxy_ignore_headers X-Accel-Redirect X-Accel-Limit-Rate X-Accel-Buffering X-Accel-Charset;
         proxy_set_header Host            \$proxy_host;
         # The OSMF usage policy requires a real identifying User-Agent. This is
         # the hop that actually talks to them, so it is set here.
@@ -1219,7 +1257,7 @@ fi
 # wildcard — the thing #861 removes. Thumbnails are small and only fetched for
 # playgrounds that carry a panoramax tag, so there is no egress argument for
 # one either. Since #1119 the photo dialog shows sd.jpg (about 200 KB), which
-# redirects the same way and goes through the same two locations.
+# redirects the same way and goes through the same locations.
 #
 # The thumbnail endpoint REDIRECTS, and following that redirect is the whole
 # trick (#863). nginx's proxy module does not follow redirects itself, but it
@@ -1233,18 +1271,24 @@ fi
 #   * The 308 must NOT be cached. On a cache hit $upstream_http_location is
 #     empty (same trap as $upstream_status, see 11-ext-cache.conf), so a cached
 #     redirect is intercepted with nothing to follow and every later request
-#     fails with 502. proxy_cache_valid lists only 200, and Cache-Control is
-#     ignored by _ext_common, so nothing else can make it cacheable.
-#   * Both locations share ONE cache key, which is what makes the cache work
-#     at all. The image is stored by the follow location under the visitor's
+#     fails with 502. proxy_cache_valid lists no 3xx, and Cache-Control is
+#     ignored by _ext_base, so nothing else can make it cacheable.
+#   * All three locations share ONE cache key, which is what makes the cache work
+#     at all. The image is stored by a follow location under the visitor's
 #     request URI; the outer location looks up the same key, finds the image
 #     and answers without contacting api.panoramax.xyz. With nginx's default
 #     key (which includes $proxy_host) every view would still cost one
 #     upstream round trip for the redirect.
-#   * The follow location must not relay a redirect of its own: the derivative
-#     host could answer 3xx too, and that would hand the browser an
-#     undisclosed host again. Its Location header is hidden, so the browser
-#     gets a 3xx with nowhere to go and shows the photo as missing.
+#   * The last follow location must not relay a redirect of its own: that would
+#     hand the browser an undisclosed host again. Its Location header is
+#     hidden, so the browser gets a 3xx with nowhere to go and shows the photo
+#     as missing. The map in 11-ext-cache.conf makes that answer no-store.
+#
+# One day, on the server and in the browser, and never stale: the URL names the
+# photo, not its revision, so a photo that was removed or blurred again stays
+# visible here until the cached copy expires (#1179). That is also why these
+# locations use _ext_base without the stale directives: nginx would hand
+# out the old image once more, possibly weeks later, before it asks upstream.
 #
 # A regex location, like /ext/wikimedia/, so the same ordering applies: this
 # include must stay above the static-asset block in nginx.conf, which would
@@ -1262,19 +1306,37 @@ location ~ "^/ext/panoramax/api/pictures/[0-9a-f-]{36}/(thumb|sd)\.jpg\$" {
     # Set BEFORE the rewrite below: 'break' stops the rewrite module, and
     # 'set' is one of its directives, so a set placed after it never runs —
     # the header then renders empty and no Cache-Control is sent at all.
-    set \$ext_cc "public, max-age=2592000";
+    set \$ext_cc "public, max-age=86400";
     rewrite ^/ext/panoramax/(.*)\$ /\$1 break;
     proxy_pass \$ext_panoramax;
-${_ext_common}
+${_ext_base}
     proxy_cache_key "panoramax-img\$request_uri";
-    proxy_cache_valid 200 30d;
-    proxy_cache_valid 404 1h;
+    proxy_cache_valid 200 1d;
+    proxy_cache_valid 403 404 410 1h;
 
     proxy_intercept_errors on;
     error_page 301 302 303 307 308 = @ext_panoramax_follow;
+    # For the second hop, but it has to be HERE: nginx decides when it takes
+    # the first error_page whether the request may take another one.
+    recursive_error_pages on;
 }
+EXTPXEOF
 
-location @ext_panoramax_follow {
+# The follow location exists twice, because some instances redirect once more:
+# panoramax.ign.fr answers 302 to its object storage, so with one hop every IGN
+# photo was missing. Two written-out hops rather than one location that points
+# at itself: a redirect loop ends here after two requests. The last hop has no
+# error_page, so a third redirect reaches the browser, without its Location.
+#   $1 = location name, $2 = where its own redirects go (empty = nowhere)
+_panoramax_follow() {
+    _pf_next=""
+    if [ -n "$2" ]; then
+        _pf_next="
+    proxy_intercept_errors on;
+    error_page 301 302 303 307 308 = $2;"
+    fi
+    cat <<EXTPXFOLLOWEOF
+location $1 {
     # Copied out first: proxy_pass below starts a new upstream request, which
     # replaces the one \$upstream_http_location belongs to.
     set \$ext_panoramax_target \$upstream_http_location;
@@ -1283,18 +1345,29 @@ location @ext_panoramax_follow {
     # TLD (no IP literal, no port, no userinfo), a plain path ending in .jpg.
     # An upstream that answered anything else would have this server fetch a
     # URL nobody chose; it gets a 502 instead.
+    #
+    # The shape does NOT keep the target out of private networks: a DNS name can
+    # resolve to any address, and nginx cannot check which. What stops that is
+    # proxy_ssl_verify in _ext_base: no request is sent unless the host proves a
+    # publicly trusted certificate for exactly this name (#1183).
     if (\$ext_panoramax_target !~ "^https://[a-z0-9.-]+\.[a-z]{2,}/[A-Za-z0-9/._-]+\.jpe?g\$") {
         return 502;
     }
-    set \$ext_cc "public, max-age=2592000";
+    set \$ext_cc "public, max-age=86400";
     proxy_pass \$ext_panoramax_target;
-${_ext_common}
+${_ext_base}
     proxy_cache_key "panoramax-img\$request_uri";
-    proxy_cache_valid 200 30d;
-    proxy_hide_header Location;
+    proxy_cache_valid 200 1d;
+    # Stored so that it REPLACES the image: the derivative host may be the only
+    # one that knows the photo is gone.
+    proxy_cache_valid 403 404 410 1h;
+    proxy_hide_header Location;${_pf_next}
 }
 
-EXTPXEOF
+EXTPXFOLLOWEOF
+}
+_panoramax_follow @ext_panoramax_follow  @ext_panoramax_follow2 >> /etc/nginx/ext-locations.conf.new
+_panoramax_follow @ext_panoramax_follow2 ""                     >> /etc/nginx/ext-locations.conf.new
 
 # The Panoramax VIEWER stays cross-origin, and that one is not a limitation of
 # nginx: it is an interactive application in an <iframe>, and serving it from
