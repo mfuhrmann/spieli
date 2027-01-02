@@ -83,6 +83,8 @@ That is a deliberate choice. With an accompanying adult, nearly every playground
 
 The third row is by far the most common. Accessibility tagging is patchy in OpenStreetMap and tends to exist only where a mapper has walked the site with it in mind, so entire regions can show nothing at all. That is a gap in the map, not a finding about the playgrounds.
 
+**Single devices can say more.** Open a device in the equipment list, or hover over it on the map, to see what is recorded about that one device: whether it suits wheelchair users, people with a walking disability, people who cannot sit unsupported, and blind or visually impaired people. Few devices carry these details yet, and a device without them is simply not recorded. You can add them in OpenStreetMap; the tags are listed under [OSM tags](reference/osm-tags.md#who-can-use-a-device).
+
 **Please check before relying on it.** Everything above reflects what mappers recorded. It is not a substitute for looking at the playground, and "usable with assistance" covers a wide range of ability. If you find a playground tagged wrongly — in either direction — the **Edit on MapComplete** link in the detail panel opens the playground in an editor.
 
 ### Who can use a playground

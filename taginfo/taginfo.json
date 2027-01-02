@@ -36,6 +36,8 @@
         { "key": "capacity:baby", "object_types": ["node","way","area","relation"], "description": "Baby target-group detection and equipment detail" },
         { "key": "provided_for:toddler", "object_types": ["node","way","area","relation"], "description": "Toddler target-group filter and equipment detail" },
         { "key": "blind", "object_types": ["node","way","area","relation"], "description": "Accessibility detail for playground equipment" },
+        { "key": "walking_disability", "object_types": ["node","way","area","relation"], "description": "Showing whether playground equipment can be used by people with a walking disability" },
+        { "key": "sitting_disability", "object_types": ["node","way","area","relation"], "description": "Showing whether playground equipment can be used by people who cannot sit unsupported" },
         { "key": "playground:theme", "object_types": ["node","way","area","relation"], "description": "Highlighting and labelling themed playgrounds/equipment" },
         { "key": "capacity", "object_types": ["node","way","area","relation"], "description": "Displaying playground equipment capacity" },
         { "key": "height", "object_types": ["node","way","area","relation"], "description": "Displaying playground equipment height" },

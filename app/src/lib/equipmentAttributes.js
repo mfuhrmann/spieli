@@ -9,6 +9,7 @@ import { proxiedImageUrl } from './commons.js';
 import equipmentImages from './equipmentImages.generated.json' with { type: 'json' };
 import { escapeHtml, tl } from './utils.js';
 import { deviceLabel, humanizeTagValue } from './deviceLabel.js';
+import { deviceAccessibilityKeys } from './deviceAccessibility.js';
 
 // Resolve a `File:` name to a same-origin image URL, or null.
 //
@@ -164,12 +165,7 @@ export function getEquipmentAttributesFromProps(props, t) {
     if (g('baby') === 'yes') content.push(t('equipAttr.suitableBaby'));
     if (g('provided_for:toddler') === 'yes') content.push(t('equipAttr.suitableToddler'));
 
-    const wc = g('wheelchair');
-    if (wc === 'yes') content.push(t('equipAttr.wheelchairYes'));
-    else if (wc === 'limited') content.push(t('equipAttr.wheelchairLimited'));
-    else if (wc === 'no') content.push(t('equipAttr.wheelchairNo'));
-
-    if (g('blind') === 'yes') content.push(t('equipAttr.blind'));
+    for (const key of deviceAccessibilityKeys(props)) content.push(t(key));
 
     if (pump_status && g('check_date'))
         content.push(`${t('equipAttr.lastChecked')}: ${escapeHtml(g('check_date'))}`);

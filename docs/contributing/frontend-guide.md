@@ -249,6 +249,10 @@ Translations live in `locales/*.json` and are loaded by `lib/i18n.js` using svel
 
 Translation to other languages happens via [Weblate](translation-guide.md).
 
+### Accessibility tags on devices
+
+`lib/deviceAccessibility.js` turns a device's `wheelchair`, `walking_disability`, `sitting_disability` and `blind` tags into i18n keys. The equipment list and the map tooltip both use it; do not read these tags directly. Rows that merge several devices use `accessibilitySummary`, which counts the devices per statement. Unset or unrecognised values give no text, because unknown must not read as "no" (#1185).
+
 ### Example illustrations and failed images
 
 Device and pitch illustrations are HTML strings from `lib/equipmentAttributes.js`

@@ -5,6 +5,7 @@
   import PanoramaxPhotoDialog from './PanoramaxPhotoDialog.svelte';
   import { objColors } from '../lib/vectorStyles.js';
   import { getEquipmentAttributesFromProps } from '../lib/equipmentAttributes.js';
+  import { deviceAccessibilityKeys, accessibilitySummary } from '../lib/deviceAccessibility.js';
   import { themeOf, themeIcon, themeName } from '../lib/playgroundThemes.js';
   import { dedupeByOsmId } from '../lib/utils.js';
   import { _ } from 'svelte-i18n';
@@ -163,7 +164,14 @@
                   {@const childCat = childKey ? (objDevices[childKey]?.category ?? 'fallback') : 'fallback'}
                   {@const childColor = objColors[childCat] ?? objColors['fallback']}
                   {@const childTheme = themeOf(child.properties)}
-                  <li><span style="color:{childColor}">◦</span> {childName}{#if childTheme}<span class="dev-theme" title={themeName(childTheme, $_)} aria-label={themeName(childTheme, $_)}>{themeIcon(childTheme)}</span>{/if}</li>
+                  {@const childAccessibility = deviceAccessibilityKeys(child.properties)}
+                  <li><span style="color:{childColor}">◦</span> {childName}{#if childTheme}<span class="dev-theme" title={themeName(childTheme, $_)} aria-label={themeName(childTheme, $_)}>{themeIcon(childTheme)}</span>{/if}
+                    {#if childAccessibility.length}
+                      <ul data-accessibility-summary>
+                        {#each childAccessibility as textKey (textKey)}<li>{$_(textKey)}</li>{/each}
+                      </ul>
+                    {/if}
+                  </li>
                 {/each}
               </ul>
             </div>
@@ -189,6 +197,7 @@
         {@const color = objColors[cat] ?? objColors['fallback']}
         {#if collapsed}
           {@const groupId = `type-${key}`}
+          {@const accessibility = accessibilitySummary(items.map(f => f.properties))}
           {@const uuids = collectUuids(items)}
           {@const firstDetail = getEquipmentAttributesFromProps(items[0].properties, $_)}
           <li>
@@ -201,6 +210,15 @@
               <div class="device-detail">
                 {#if uuids.length}
                   <PanoramaxViewer {uuids} mcUrl={firstDetail.mcUrl} />
+                {/if}
+                <!-- A merged row must not hide the one swing with a supportive
+                     seat among ordinary ones, hence a count per statement. -->
+                {#if accessibility.length}
+                  <ul data-accessibility-summary>
+                    {#each accessibility as { key: textKey, count } (textKey)}
+                      <li><span class="item-count">{count}×</span> {$_(textKey)}</li>
+                    {/each}
+                  </ul>
                 {/if}
                 {#each items as f (f.properties.osm_id)}
                   {@const detail = getEquipmentAttributesFromProps(f.properties, $_)}
