@@ -84,6 +84,19 @@ Structure parts (`structure`, `platform`, `ladder`, `steps`, `bridge`) and water
 
 **Highlights**, in this order: the playground's theme; *Water play* once for any water device (category `water`, or the server's water flag); then, in catalogue order, `aerialrotator`, `hamster_wheel`, `zipwire`, `trampoline`, `speaking_tube`, `funnel_ball`, `ball_pool`, `marble_run`, `musical_instrument`, `sledding`.
 
+### Who can use a device
+
+Shown for a single device, in the equipment list and the map tooltip. None of these tags on its own makes a filter or a badge, except `wheelchair` as described under [Filters](#filters).
+
+| Tag on the device | Meaning |
+|---|---|
+| `wheelchair` | Usable by wheelchair users |
+| `walking_disability` | Usable by people with a walking disability |
+| `sitting_disability` | Usable by people who cannot sit unsupported, e.g. a basket swing or a swing with a supportive seat |
+| `blind` | Usable by blind and visually impaired people |
+
+`yes` and `designated` read as suitable, `limited` as partly usable or usable with help (the tag does not say which), `no` as not suitable. Unset, or anything else, is unknown and shown as nothing. Where several devices of one type share a row, each statement carries the number of devices it holds for. The same tags on the playground area are not read here.
+
 ### Lighting (`lit`)
 
 Read case-insensitively, on playgrounds and on standalone pitches alike:

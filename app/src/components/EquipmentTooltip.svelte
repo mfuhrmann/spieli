@@ -1,6 +1,7 @@
 <script>
   import { objFitnessStation } from '../lib/objPlaygroundEquipment.js';
   import { deviceLabel, tagValuesLabel } from '../lib/deviceLabel.js';
+  import { deviceAccessibilityKeys } from '../lib/deviceAccessibility.js';
   import { panoramaxThumbUrl, panoramaxUuidsFromTags } from '../lib/panoramax.js';
   import { themeOf, themeIcon, themeName } from '../lib/playgroundThemes.js';
   import { _ } from 'svelte-i18n';
@@ -47,10 +48,7 @@
       items.push(`${$_('equipAttr.material')}: ${label}`);
     }
     if (props.capacity) items.push(`${$_('equipAttr.capacity')}: ${props.capacity}`);
-    const wc = props.wheelchair;
-    if (wc === 'yes') items.push($_('equipAttr.wheelchairYes'));
-    else if (wc === 'limited') items.push($_('equipAttr.wheelchairLimited'));
-    else if (wc === 'no') items.push($_('equipAttr.wheelchairNo'));
+    for (const key of deviceAccessibilityKeys(props)) items.push($_(key));
     return items;
   })();
 
