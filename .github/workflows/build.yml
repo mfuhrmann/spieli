@@ -371,10 +371,10 @@ jobs:
           # Since #853 the default proxies the fetch paths, so connect-src
           # reduces to 'self'. The OSM notes and login hosts join it only when
           # hints are on, which needs OSM_OAUTH_CLIENT_ID (#1151): without a
-          # client the browser never sends a note. img-src keeps the
-          # Wikimedia and Panoramax sources deliberately — see the
-          # "External-service proxies" step.
+          # client the browser never sends a note. img-src reduces to
+          # 'self' data: since #863 — see the "External-service proxies" step.
           want "connect-src 'self'\"" "$P"
+          want "img-src 'self' data:;" "$P"
 
           printf '\n── OSM notes: a client ID adds notes + login hosts, off removes them\n'
           CID=ci-test-client-0123456789abcdef
@@ -397,7 +397,9 @@ jobs:
           want "https://nominatim.openstreetmap.org" "$P"
           want "https://api.mangrove.reviews" "$P"
           want "https://*.wikimedia.org" "$P"
-          want "https://api.panoramax.xyz" "$P"
+          # Panoramax thumbnails have no opt-out (#863), so its host never
+          # comes back to img-src; only frame-src names it, for the viewer.
+          reject "data: https://api.panoramax.xyz" "$P"
           reject "img-src 'self' data: https:;" "$P"
 
           printf '\n── raster opt-out: the configured provider is named\n'
@@ -516,10 +518,11 @@ jobs:
               # Every grep here is a diagnostic dump, so a legitimately empty
               # file (all proxies disabled) must not fail the container and
               # abort the caller mid-assertion.
-              echo "=== config.js"; grep -E "nominatimBaseUrl|commonsApiUrl|commonsFileBase|mangroveApiUrl|panoramaxApiUrl|osmNotesUrl" /usr/share/nginx/html/config.js || true
+              echo "=== config.js"; grep -E "nominatimBaseUrl|commonsApiUrl|commonsFileBase|mangroveApiUrl|panoramaxImageBase|osmNotesUrl" /usr/share/nginx/html/config.js || true
               echo "=== csp"; grep -A1 Content-Security-Policy-Report-Only /etc/nginx/csp.conf | tail -1
               echo "=== locations"; grep -E "^location" /etc/nginx/ext-locations.conf || true
               echo "=== access_log_count=$(grep -c access_log /etc/nginx/ext-locations.conf || echo 0)"
+              echo "=== panoramax"; grep -E "panoramax|error_page|proxy_intercept_errors|proxy_cache_key|proxy_cache_valid|proxy_hide_header Location" /etc/nginx/ext-locations.conf | grep -v "^ *#" || true
               echo "=== limiter"; grep -E "server_name ext-nominatim-internal|limit_req zone=ext_nominatim" /etc/nginx/conf.d/11-ext-cache.conf || true
             '
           }
@@ -543,13 +546,13 @@ jobs:
           # (#1151), which the "CSP" step covers.
           want "connect-src 'self'\"" "$O"
           want "osmNotesUrl:                'https://api.openstreetmap.org'" "$O"
-          # img-src reduces to 'self' data: plus Panoramax, and no further.
-          # Since #862 the equipment illustrations resolve to real file URLs at
-          # build time and go through /ext/wikimedia/, so no Wikimedia host is
-          # fetched by the browser. Panoramax stays because its thumbnail
-          # endpoint redirects to a per-instance derivative host nginx cannot
-          # follow (#863).
-          want "img-src 'self' data: https://api.panoramax.xyz https://panoramax.mapcomplete.org https://panoramax.openstreetmap.fr;" "$O"
+          # img-src reduces to 'self' data:, and no further. Since #862 the
+          # equipment illustrations resolve to real file URLs at build time and
+          # go through /ext/wikimedia/, and since #863 Panoramax thumbnails and photos go
+          # through /ext/panoramax/, so no image host is contacted by the
+          # browser.
+          want "img-src 'self' data:;" "$O"
+          want "panoramaxImageBase:         '/ext/panoramax'" "$O"
           reject "wikimedia.org" "$O"
           reject "wiki.openstreetmap.org" "$O"
           # The viewer iframe is never proxied, so its host must remain framed.
@@ -559,7 +562,28 @@ jobs:
           # Not a tuning choice: proxying moves the visitor's request stream
           # onto the operator's disk, and logging it is worse than the exposure
           # being removed. One per location, plus the catch-all.
-          want "access_log_count=5" "$O"
+          want "access_log_count=8" "$O"
+
+          printf '\n── Panoramax: the redirect is followed server-side, never relayed\n'
+          # nginx does not follow redirects itself; it intercepts the 308 and
+          # proxies to its Location from a named location. Each line below
+          # was measured to matter (#863):
+          # Thumbnail and photo (#1119) both go through it; the regex is quoted
+          # because nginx reads {36} as a block otherwise.
+          want 'location ~ "^/ext/panoramax/api/pictures/[0-9a-f-]{36}/(thumb|sd)\.jpg$"' "$O"
+          want "location @ext_panoramax_follow" "$O"
+          want "error_page 301 302 303 307 308 = @ext_panoramax_follow;" "$O"
+          want "proxy_intercept_errors on;" "$O"
+          # The follow location must not hand the browser a redirect of its own.
+          want "proxy_hide_header Location;" "$O"
+          # One key for all locations: without it every view costs an
+          # upstream round trip for the redirect.
+          test "$(printf '%s\n' "$O" | grep -c 'proxy_cache_key "panoramax-img$request_uri";')" -eq 3 \
+            || { echo 'all Panoramax locations must share one proxy_cache_key' >&2; exit 1; }
+          # A cached 308 has an empty $upstream_http_location on every later
+          # hit, so caching a redirect turns the proxy into a 502 machine.
+          reject "proxy_cache_valid 30" "$O"
+          reject "proxy_cache_valid any" "$O"
 
           printf '\n── the rate limiter is on the loopback server and has a non-empty key\n'
           # nginx silently skips limit_req when its key is empty, and
@@ -591,11 +615,19 @@ jobs:
           reject "server_name ext-nominatim-internal;" "$O"
           want "commonsApiUrl:              '/ext/commons/w/api.php'" "$O"
 
-          printf '\n── all proxies off: no locations, no cache zone\n'
+          printf '\n── all proxies off: only the Panoramax image location is left\n'
           O=$(ext -e APP_MODE=standalone -e PROXY_NOMINATIM=false -e PROXY_COMMONS=false \
                 -e PROXY_MANGROVE=false)
           reject "location ^~ /ext/nominatim/" "$O"
           want "https://nominatim.openstreetmap.org" "$O"
+          want "location @ext_panoramax_follow" "$O"
+          # Commons is off here, so its hosts are back in img-src, but
+          # Panoramax must not be: thumbnails have no opt-out. Only the
+          # img-src directive is checked, because frame-src names the host
+          # for the viewer.
+          if printf '%s' "$O" | grep -o "img-src[^;]*" | grep -q panoramax; then
+            echo 'Panoramax is in img-src although its thumbnails are always proxied' >&2; exit 1
+          fi
 
           printf '\n── a value with whitespace fails closed with the intended message\n'
           # An unquoted eval word-splits "true junk" and runs the second word,
@@ -905,6 +937,131 @@ jobs:
           [ "$n" = 1 ] || { echo "FAIL: config.js sent $n Cache-Control headers"; exit 1; }
           hdr /config.js Cache-Control | grep -q "no-store" || { echo "FAIL: config.js lost no-store"; exit 1; }
           echo "   ok"
+
+      - name: Panoramax proxy must follow, forget and distrust
+        run: |
+          set -eu
+          # A stub stands in for api.panoramax.xyz and the derivative hosts, on
+          # a network where those names resolve to it, with a throwaway CA. It
+          # covers what a grep over the generated config cannot: which answers
+          # are followed, what is forgotten, which headers get through.
+          cleanup() {
+            rc=$?
+            if [ "$rc" != 0 ]; then
+              for c in pxapp pxstub; do echo "── $c ──"; docker logs "$c" 2>&1 | tail -30 || true; done
+            fi
+            docker rm -f pxapp pxstub >/dev/null 2>&1 || true
+            docker network rm pxnet >/dev/null 2>&1 || true
+            exit "$rc"
+          }
+          trap cleanup EXIT
+          T=$(mktemp -d); chmod 755 "$T"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=px test CA' \
+            -keyout "$T/ca.key" -out "$T/ca.crt" 2>/dev/null
+          cert() {  # <file> <names>, signed by the test CA
+            openssl req -newkey rsa:2048 -nodes -subj "/CN=$1" -keyout "$T/$1.key" -out "$T/$1.csr" 2>/dev/null
+            printf 'subjectAltName=%s' "$2" > "$T/ext"
+            openssl x509 -req -in "$T/$1.csr" -CA "$T/ca.crt" -CAkey "$T/ca.key" -CAcreateserial \
+              -days 2 -extfile "$T/ext" -out "$T/$1.crt" 2>/dev/null
+          }
+          # wrong.pxtest.example is served with this certificate, but not in it.
+          cert stub 'DNS:api.panoramax.xyz,DNS:img.pxtest.example,DNS:hop.pxtest.example'
+          chmod 644 "$T"/*
+          id() { printf '%s0000000-0000-0000-0000-000000000000' "$1"; }
+          cat > "$T/stub.conf" <<STUB
+          ssl_certificate /px/stub.crt;
+          ssl_certificate_key /px/stub.key;
+          server {
+              listen 443 ssl;
+              server_name api.panoramax.xyz;
+              location /api/pictures/$(id 1)/ { return 308 https://img.pxtest.example/ok.jpg; }
+              location /api/pictures/$(id 2)/ { return 308 https://hop.pxtest.example/two.jpg; }
+              location /api/pictures/$(id 3)/ { return 308 https://hop.pxtest.example/loop.jpg; }
+              location /api/pictures/$(id 4)/ { return 308 https://wrong.pxtest.example/ok.jpg; }
+              location /api/pictures/$(id 5)/ { return 308 https://img.pxtest.example/accel.jpg; }
+              location /api/pictures/$(id 6)/ { return 308 https://img.pxtest.example/gone.jpg; }
+              location /api/pictures/$(id 7)/ { return 308 https://img.pxtest.example:8443/ok.jpg; }
+          }
+          server {
+              listen 443 ssl;
+              server_name hop.pxtest.example;
+              location = /two.jpg  { return 302 https://img.pxtest.example/ok.jpg; }
+              location = /loop.jpg { return 301 https://hop.pxtest.example/loop.jpg; }
+          }
+          server {
+              listen 443 ssl;
+              server_name img.pxtest.example wrong.pxtest.example;
+              default_type image/jpeg;
+              add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+              add_header Clear-Site-Data '"*"' always;
+              add_header Alt-Svc 'h3=":443"' always;
+              add_header Link '<https://img.pxtest.example/x>; rel=preload' always;
+              location = /ok.jpg    { return 200 'stub-image'; }
+              location = /accel.jpg { add_header X-Accel-Redirect /config.js; return 200 'stub-image'; }
+              # Exists until the test removes the file: the photo somebody had
+              # taken down.
+              location = /gone.jpg  { root /tmp/px; }
+          }
+          STUB
+          sed -i 's/^          //' "$T/stub.conf"
+          docker network create pxnet >/dev/null
+          docker run -d --name pxstub --network pxnet \
+            --network-alias api.panoramax.xyz --network-alias img.pxtest.example \
+            --network-alias hop.pxtest.example --network-alias wrong.pxtest.example \
+            -v "$T:/px:ro" nginx:alpine \
+            sh -c 'mkdir -p /tmp/px; echo stub-image > /tmp/px/gone.jpg; cp /px/stub.conf /etc/nginx/conf.d/default.conf; exec nginx -g "daemon off;"' >/dev/null
+          docker run -d --name pxapp --network pxnet -p 18098:80 -e APP_MODE=standalone \
+            -v "$T/ca.crt:/etc/ssl/certs/ca-certificates.crt:ro" spieli-app:citest >/dev/null
+          ready=
+          for _ in $(seq 1 40); do
+            if curl -sf -o /dev/null http://127.0.0.1:18098/config.js; then ready=1; break; fi
+            sleep 1
+          done
+          [ -n "$ready" ] || { echo "FAIL: app container never became ready"; exit 1; }
+
+          # get <n>: status in $code, headers in $T/h, body in $T/b
+          get() {
+            code=$(curl -s -D "$T/h" -o "$T/b" -w '%{http_code}' --max-time 20 \
+              "http://127.0.0.1:18098/ext/panoramax/api/pictures/$(id "$1")/thumb.jpg" || echo 000)
+            echo "   photo $1: $code $(tr -d '\r' < "$T/h" | grep -i '^cache-control' || true)"
+          }
+          fail() { echo "FAIL: $1"; cat "$T/h"; exit 1; }
+
+          echo "-- one redirect and two redirects both end at the image"
+          for n in 1 2; do
+            get $n; [ "$code" = 200 ] && grep -q stub-image "$T/b" || fail "photo $n was not delivered"
+            grep -qi '^cache-control: public, max-age=86400' "$T/h" || fail "photo $n is not cached for one day"
+          done
+
+          echo "-- headers that act on the whole origin are dropped (#1178)"
+          if grep -iE '^(strict-transport-security|clear-site-data|alt-svc|link|location):' "$T/h"; then
+            fail "an upstream header was relayed"
+          fi
+
+          echo "-- a redirect loop ends, names no host and is not cached (#1180)"
+          get 3; [ "$code" != 200 ] || fail "a redirect loop answered 200"
+          grep -qi '^location:' "$T/h" && fail "the browser was sent to another host"
+          grep -qi '^cache-control: no-store' "$T/h" || fail "a dead redirect may be cached"
+
+          echo "-- a certificate for another name is refused (#1181)"
+          get 4; [ "$code" = 502 ] || fail "expected 502 for a wrong certificate"
+
+          echo "-- X-Accel-Redirect is not obeyed (#1182)"
+          get 5; grep -q stub-image "$T/b" || fail "the upstream chose a local path"
+
+          echo "-- a target with a port is refused"
+          get 7; [ "$code" = 502 ] || fail "expected 502 for a target with a port"
+
+          echo "-- a removed photo is gone once its day is over (#1179)"
+          # The day is shortened to two seconds, in the generated config only.
+          docker exec pxapp sh -c 'sed -i "s/proxy_cache_valid 200 1d;/proxy_cache_valid 200 2s;/" /etc/nginx/ext-locations.conf && nginx -s reload' 2>/dev/null
+          sleep 2
+          get 6; [ "$code" = 200 ] || fail "the photo should exist at first"
+          docker exec pxstub rm /tmp/px/gone.jpg
+          sleep 3
+          # The very next view, not the one after a background refresh.
+          get 6; [ "$code" = 404 ] || fail "a removed photo is still served"
+          get 6; [ "$code" = 404 ] || fail "a removed photo came back"
 
       - name: Shared basemap cache must preserve the same-origin rewrite
         run: |

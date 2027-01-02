@@ -225,6 +225,8 @@ export const osmNotesUrl      = c.osmNotesUrl ?? 'https://api.openstreetmap.org'
 export const osmOauthClientId = c.osmOauthClientId || '';
 // Whether the hint form is offered at all: notes server and login both set.
 export const hintsEnabled     = !!(osmNotesUrl && osmOauthClientId);
-// Panoramax is intentionally absent: it cannot be proxied (its thumbnail
-// endpoint redirects to a per-instance derivative host, and its viewer is an
-// iframe). The host lives in app/src/lib/panoramax.js, which explains why.
+// Base for Panoramax thumbnails and photos: '/ext/panoramax' in the
+// container, which follows the endpoint's redirect server-side (#863), or the
+// public API for `make dev`. Not the viewer: it is an iframe and stays on the
+// provider's origin — see app/src/lib/panoramax.js.
+export const panoramaxImageBase = c.panoramaxImageBase || 'https://api.panoramax.xyz';

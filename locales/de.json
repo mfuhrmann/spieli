@@ -373,7 +373,7 @@
       },
       "project": {
         "label": "Das Projekt",
-        "text": "Die spieli ist eine freie, interaktive Webkarte auf Basis von {osmLink}-Daten. Sie enthält keine proprietären Daten, erfordert zur Nutzung keine Anmeldung, setzt keine Cookies und wertet das Nutzerverhalten nicht aus. Nur zum Senden eines Hinweises meldest du dich an, mit deinem eigenen OpenStreetMap-Konto. Die Hintergrundkarte liefert diese Seite selbst aus, und standardmäßig laufen auch Suche, Fotos und Bewertungen über sie. Manche Inhalte, etwa Straßenansichten, kommen weiterhin direkt von anderen Diensten, die dabei deine IP-Adresse erhalten; die Datenschutzerklärung führt sie alle auf. Wer Spielplatzdaten in OSM verbessert, verbessert damit automatisch auch diese Karte.",
+        "text": "Die spieli ist eine freie, interaktive Webkarte auf Basis von {osmLink}-Daten. Sie enthält keine proprietären Daten, erfordert zur Nutzung keine Anmeldung, setzt keine Cookies und wertet das Nutzerverhalten nicht aus. Nur zum Senden eines Hinweises meldest du dich an, mit deinem eigenen OpenStreetMap-Konto. Die Hintergrundkarte liefert diese Seite selbst aus, und standardmäßig laufen auch Suche, Fotos und Bewertungen über sie. Manche Inhalte, etwa der Betrachter für 360°-Fotos, kommen weiterhin direkt von anderen Diensten, die dabei deine IP-Adresse erhalten; die Datenschutzerklärung führt sie alle auf. Wer Spielplatzdaten in OSM verbessert, verbessert damit automatisch auch diese Karte.",
         "osmWikiUrl": "https://de.wikipedia.org/wiki/OpenStreetMap"
       },
       "source": {

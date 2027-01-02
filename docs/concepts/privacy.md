@@ -32,15 +32,14 @@ spieli sets no cookies, runs no analytics and has no user accounts.
 
 ## What still leaves, and when
 
-Three things still connect the browser to a third party. Each is deliberate, and each happens only in a specific situation:
+Two things still connect the browser to a third party. Each is deliberate, and each happens only in a specific situation:
 
 | What | When | Why it is not proxied |
 |---|---|---|
-| Panoramax street-level photo **thumbnails** | When you open a playground that has street-level photos | The photo service redirects to hosts that change per installation; a proxy cannot follow them |
-| The Panoramax **viewer** | Only when you click the thumbnail to open it, and only until you close it | It is a full application from another site; running it under spieli's address would hand it spieli's privileges |
+| The Panoramax **viewer** for 360° photos | Only when you open a 360° photo, and only until you close it. Thumbnails and ordinary photos come through spieli's server | It is a full application from another site; running it under spieli's address would hand it spieli's privileges |
 | An OpenStreetMap **note** (a hint about a playground) and the OpenStreetMap **login** it needs | Only when you press Send: the login window (the first time in a tab), the access key, the note. And when you log out | The note is sent with your own OpenStreetMap account; passing it through spieli's server would put your access key in the server's hands and gain nothing |
 
-The viewer goes furthest of the three, which is why it waits for a click. An iframe gets its own browsing context on the provider's site, with cookies, storage and the provider's own scripts; the live viewer tries to set an analytics cookie. spieli loads it with `referrerpolicy="no-referrer"` and a sandbox, but the sandbox has to allow scripts and the frame's own origin, or the viewer renders nothing, so it does not stop that cookie. What protects visitors is that the iframe does not exist until they ask for it, and is destroyed again when they close it.
+The viewer goes furthest of the two, which is why it waits for a click. An iframe gets its own browsing context on the provider's site, with cookies, storage and the provider's own scripts; the live viewer tries to set an analytics cookie. spieli loads it with `referrerpolicy="no-referrer"` and a sandbox, but the sandbox has to allow scripts and the frame's own origin, or the viewer renders nothing, so it does not stop that cookie. What protects visitors is that the iframe does not exist until they ask for it, and is destroyed again when they close it.
 
 Links to MapComplete, OpenStreetMap or Wikidata transfer nothing until they are clicked.
 
