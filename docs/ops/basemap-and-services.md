@@ -138,14 +138,16 @@ A malformed value is ignored rather than fatal: a typo costs the notice, not the
 By default the visitor's browser contacts **no third party**. Geocoding, playground photos and reviews are all fetched by this instance and served from its own origin, cached on disk. This is the same mechanism as the basemap, extended to the rest.
 
 ```
-Browser ──► this instance ──► nginx cache ──► Nominatim / Commons / Mangrove
+Browser ──► this instance ──► nginx cache ──► Nominatim / Commons / Mangrove / Panoramax images
 ```
 
 Each service can be opted out individually with the `PROXY_*` variables ([Configuration Reference](configuration.md)). Opting out restores direct browser requests for that service and adds its host to the generated Content Security Policy; the others stay proxied.
 
-### One exception
+### Panoramax
 
-**Panoramax is not proxied at all.** Its thumbnail endpoint answers `308` with a `Location` on a per-instance derivative host, and nginx cannot follow a redirect — relaying it would send the browser to a host the privacy page does not name and the CSP does not allow. Its viewer is an `<iframe>`, and serving a whole interactive third-party application from this origin would grant it same-origin privileges here. Both stay cross-origin, are named in the CSP, and keep their privacy-page rows.
+**Thumbnails and photos are always proxied**, with no `PROXY_*` switch. The endpoint answers `308` to a per-instance derivative host, which nginx follows server-side (#863). Going direct would send the browser to that derivative host, and no CSP can name it in advance. How it works: [External Services → Panoramax images](../reference/external-services.md#panoramax-images-follow-a-redirect-server-side).
+
+**The 360° viewer is not proxied.** It is an `<iframe>`, and serving a whole interactive third-party application from this origin would grant it same-origin privileges here. It loads only after the visitor opens a 360° photo, is named in `frame-src`, and keeps its privacy-page row.
 
 Equipment illustrations used to be a second exception, because they were rendered from `Special:FilePath` redirects. Since #867 their file names are resolved at build time (`make equipment-images`), and the images are served through `/ext/wikimedia/` like the photo gallery. See [External Services → Equipment illustrations](../reference/external-services.md#fetched-server-side-proxied).
 

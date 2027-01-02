@@ -10,8 +10,8 @@
   // real photos), and as a flat picture it is an unreadable strip.
   //
   // The picture comes from the same endpoint and redirect as the thumbnail
-  // (/api/pictures/<uuid>/sd.jpg, 308 to the instance's derivative host), so
-  // it needs no new CSP origin and no new privacy-page row. The viewer iframe
+  // (/api/pictures/<uuid>/sd.jpg, 308 to the instance's derivative host), and
+  // goes through the same /ext/panoramax/ proxy (#863). The viewer iframe
   // keeps its gate (#852): the dialog exists only after the visitor opened it.
   import { onMount } from 'svelte';
   import { _ } from 'svelte-i18n';
